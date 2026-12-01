@@ -4,7 +4,8 @@ description: >-
   Adds PyTorch FSDP2 (fully_shard) to a training script with correct init order,
   sharding, mixed-precision and offload policies, and distributed checkpointing (DCP). Use when a
   model no longer fits on one GPU or a script needs DTensor sharding over a DeviceMesh: "FSDP2
-  分片训练", "多卡显存不够".
+  分片训练", "多卡显存不够". Distinct from ml-training-recipes, which debugs OOM and other
+  training failures on one device before sharding is the answer.
 license: MIT
 compatibility: "local-tools — PyTorch with torch.distributed (2.15 current) on two or more CUDA GPUs; no network or credentials"
 allowed-tools: Read Write Edit Bash

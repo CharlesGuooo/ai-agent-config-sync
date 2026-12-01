@@ -4,7 +4,7 @@ description: >-
   Launches training, evaluation and batch jobs on cloud GPUs or Kubernetes with SkyPilot:
   task YAML, spot instances with recovery, managed jobs, autostop, multi-node runs, cost checks.
   Use when the project has chosen rented cloud compute and committed a budget: "租云 GPU 跑实验",
-  "SkyPilot 起集群".
+  "SkyPilot 起集群". Distinct from modal, which runs Python functions on Modal's own serverless GPUs.
 license: MIT
 compatibility: "paid — needs credentials for at least one cloud or a Kubernetes cluster (sky check); every launch bills that account; skypilot 0.14.3"
 allowed-tools: Read Write Edit Bash

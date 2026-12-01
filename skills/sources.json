@@ -30,7 +30,7 @@
     "license": "MIT"
   },
   "global/markitdown": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/markitdown",
     "commit": "f7a50ed2956fb45e32bd44cc5c713d4f0ac99f93",
     "date": "2026-10-01",
@@ -265,7 +265,7 @@
     "license": "MIT"
   },
   "project-packs/data-analysis-project/skills/dask": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/dask",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
@@ -279,84 +279,84 @@
     "license": "MIT"
   },
   "project-packs/data-analysis-project/skills/exploratory-data-analysis": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/exploratory-data-analysis",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
   "project-packs/data-analysis-project/skills/matplotlib": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/matplotlib",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
   "project-packs/data-analysis-project/skills/networkx": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/networkx",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
   "project-packs/data-analysis-project/skills/polars": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/polars",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
   "project-packs/data-analysis-project/skills/pymc": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/pymc",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
   "project-packs/data-analysis-project/skills/seaborn": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/seaborn",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
   "project-packs/data-analysis-project/skills/statistical-analysis": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/statistical-analysis",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
   "project-packs/data-analysis-project/skills/statsmodels": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/statsmodels",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
   "project-packs/data-analysis-project/skills/sympy": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/sympy",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
   "project-packs/data-analysis-project/skills/timesfm-forecasting": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/timesfm-forecasting",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
   "project-packs/data-analysis-project/skills/vaex": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/vaex",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
   "project-packs/data-analysis-project/skills/zarr-python": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/zarr-python",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
@@ -727,7 +727,7 @@
     "license": "MIT"
   },
   "project-packs/dev-project/ml/skills/get-available-resources": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/get-available-resources",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
@@ -871,7 +871,7 @@
     "license": "MIT"
   },
   "project-packs/dev-project/ml/skills/pufferlib": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/pufferlib",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
@@ -920,14 +920,14 @@
     "license": "MIT"
   },
   "project-packs/dev-project/ml/skills/stable-baselines3": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/stable-baselines3",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
   "project-packs/dev-project/ml/skills/torch-geometric": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/torch-geometric",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
@@ -1515,7 +1515,7 @@
     "license": "MIT"
   },
   "project-packs/marketing-project/skills/generate-image": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/generate-image",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
@@ -1557,7 +1557,7 @@
     "license": "MIT"
   },
   "project-packs/marketing-project/skills/market-research-reports": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/market-research-reports",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
@@ -1753,7 +1753,7 @@
     "license": "MIT"
   },
   "project-packs/productivity-project/skills/markdown-mermaid-writing": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/markdown-mermaid-writing",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
@@ -1788,7 +1788,7 @@
     "license": "MIT"
   },
   "project-packs/productivity-project/skills/open-notebook": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/open-notebook",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
@@ -1816,7 +1816,7 @@
     "license": "MIT"
   },
   "project-packs/productivity-project/skills/what-if-oracle": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/what-if-oracle",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",

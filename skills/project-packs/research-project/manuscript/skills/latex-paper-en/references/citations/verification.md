@@ -3,7 +3,7 @@
 ## Table of Contents
 - [AI Citation Error Warning](#ai-citation-error-warning)
 - [6-Step Verification Workflow](#6-step-verification-workflow)
-- [Independent Verification Pass](#independent-verification-pass)
+- [Checking the citing sentences](#checking-the-citing-sentences)
 - [API-Based Verification](#api-based-verification)
 - [Citation Rules Quick Reference](#citation-rules-quick-reference)
 
@@ -43,57 +43,46 @@ A local citation key, `.bib` match, DOI, or metadata hit is not enough to claim
 Layer 3. When Layer 3 is not checked, write `CITATION_SUPPORT_NEEDED` or tell
 the author that claim-level support remains unverified.
 
-## Independent Verification Pass
+## Checking the citing sentences
 
-A check run in the same context that wrote the citations consults the same memory
-that produced them, so it tends to confirm its own mistakes. Check by retrieval,
-and as independently as the session allows. `bibtex-manager` (in
-`~/research-project/literature/`) checks each `.bib` entry against its record;
-this pass checks the sentences that cite them.
+Whatever drafted the citations remembers them the same way when asked to check them, so a check
+counts only when it rests on what was retrieved now and on the source text actually held. Two
+steps, in this order.
 
-**When.** Every full or multi-section draft and anything about to be submitted,
-and any shorter draft that carries three or more citations.
+**1. Is each entry real and correct?** That is `bibtex-manager`'s job (in
+`~/research-project/literature/`): run its `scripts/verify_entries.py` on the `.bib`. Only entries
+it marks `verified` may be cited. Correct `check` and `needs-fix` entries from the record it shows.
+`inconclusive` means the lookup failed (a timeout, a rate limit), not that the paper is missing:
+retry it, and never delete a reference for it.
 
-**How independent** (state which applied in the delivery note):
+**2. Does each citing sentence stay within what you hold of its source?** Grade the support with the
+scale `bibtex-manager` uses:
 
-1. **A fresh agent.** If the session can start a subagent with a clean context, give
-   it only the drafted prose with its citation marks and the reference list, not
-   the drafting conversation, and have it check every entry by retrieval. Preferred.
-2. **The same agent, by retrieval.** Rebuild every entry from what the search
-   returns now, never from memory, and check each citing sentence against it.
-   Weaker; say so.
-3. **No retrieval available.** Cite only references the author supplied, only at
-   citation level, add none, and say that the citations were not independently
-   verified.
+| Support | What you hold | What the sentence may say |
+|---|---|---|
+| strong | the passage in the source's text that states it | the claim, its number, its method detail |
+| partial | text that states part of it | only that part |
+| background | the source is about the topic, not this claim | "see X for Y", never "X shows Y" |
+| contradictory / limiting | text that cuts against it | cite it as the counterpoint, or drop the sentence |
+| metadata-only | the record, not the text | "X studied Y", nothing more |
 
-**Per entry.**
+A sentence that says more than its grade allows is lowered to what the grade allows, or gets a source
+that supports it.
 
-- Search with more than one query form: the exact title; the first author with key
-  terms and year; the key terms alone. Compare title, authors, year and venue with
-  what comes back.
-- A failed search is not a missing paper. Errors, timeouts, rate limits, or every
-  query coming back empty at once mean the search failed: the entry is
-  `INCONCLUSIVE`, never `NOT_FOUND`.
-- Check the citing sentence against the level of source you hold. "X et al.
-  studied Y" needs only a matching record. A number, a method detail or a
-  limitation of theirs needs their text.
+**Who checks.** Best is a reviewer that did not write the draft: a subagent given only the drafted
+text with its citation marks and the `.bib`. Otherwise you check, from retrieval and never from
+memory, and the delivery note says the check ran in the drafting context. With no retrieval at all,
+cite only references the author supplied, at the "X studied Y" level, add none, and say the citations
+were not checked.
 
-| Status | Means | Do |
-|--------|-------|----|
-| `VERIFIED` | Record found, metadata match, sentence at the right level | Keep |
-| `METADATA_MISMATCH` | The work exists, but authors, year or venue differ | Correct the entry from the record; if the sources disagree with each other, hold it for the author |
-| `NOT_FOUND` | The searches ran normally and none found it | Remove the citation and the claim resting on it, or replace it with a real source found by search |
-| `OVERCLAIM` | Real work, but the sentence says more than the source you hold supports | Rewrite the sentence down to what the source supports |
-| `INCONCLUSIVE` | The search itself failed | Retry; if it keeps failing, hold the entry and tell the author. Never mark it verified, never delete it |
+**When.** Before any draft that cites anything leaves your hands, and again on the sentences you
+change after a fix.
 
-**Done** when no entry is left as `NOT_FOUND`, `METADATA_MISMATCH` or `OVERCLAIM`.
-Entries held for the author are listed in the delivery note. Fix only the
-sentences affected, then check them again.
+**What the delivery note lists.** Every entry not `verified` and why, and every sentence you lowered
+or held for the author.
 
-**Limits.** The pass catches invented references, wrong metadata and record-only
-sources quoted as if read in full. It cannot tell whether a real paper's finding
-is itself right, and it does not catch invented numbers or details outside the
-citations.
+**What this does not show.** That a reference exists and a sentence does not outrun it — not that
+the source's own finding is right, and nothing about numbers or details that cite nothing.
 
 ## API-Based Verification
 

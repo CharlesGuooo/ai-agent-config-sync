@@ -6,7 +6,7 @@ description: >-
   chat templates, logged samples, and safe handling of code-execution tasks. Use for local
   benchmark runs: "跑评测", "lm-eval 跑 MMLU/GSM8K", "用 vLLM 评测模型". Not for HF Jobs
   orchestration, model-card PRs or publishing results.
-compatibility: "local-tools — a local GPU with uv for vLLM/Transformers backends; HF_TOKEN only for gated models; the Inference Providers path is remote and billed per use, so only under a budget"
+compatibility: "paid — optional billed path, free by default: a local GPU with uv for vLLM/Transformers backends; HF_TOKEN only for gated models; the Inference Providers path is remote and billed per use, so only under a budget"
 allowed-tools: Read Write Edit Bash
 metadata:
   source: >-

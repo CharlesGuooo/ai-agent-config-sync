@@ -12,6 +12,11 @@ metadata:
   version: "1.0.0"
   skill-author: Orchestra Research
   last-reviewed: "2026-12-01"
+  scanner-note: >-
+    2026-12-01. skill-scanner: 0 findings. skillspector (--no-llm): DO_NOT_INSTALL, 54, all issues
+    reviewed and none real: --ipc=host as vLLM's Docker documentation requires (not privileged
+    mode), an image tag on a continuation line of a locally built image, sudo ufw shown only for
+    when the human asks to open a port, and curl to localhost to query the server.
   source: >-
     Adapted from Orchestra-Research/AI-Research-SKILLs `12-inference-serving/vllm` (MIT) at 72c8b2c.
 ---

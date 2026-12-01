@@ -8,7 +8,7 @@ description: >-
   conversion. Use for LLM fine-tuning: "微调大模型", "SFT/DPO/GRPO 训练", "RL 后训练". Multi-node RL
   with a rollout engine belongs to verl.
 license: Complete terms in LICENSE.txt
-compatibility: "local-tools — a local CUDA GPU (Apple silicon for small runs) with uv; trl>=1.0, transformers>=5.6, peft>=0.18 on Python 3.11+; Hub downloads; the optional HF Jobs path is paid (Pro/Team/Enterprise plan, billed per hour)"
+compatibility: "paid — optional billed path, free by default: a local CUDA GPU (Apple silicon for small runs) with uv; trl>=1.0, transformers>=5.6, peft>=0.18 on Python 3.11+; Hub downloads; the optional HF Jobs path is paid (Pro/Team/Enterprise plan, billed per hour)"
 allowed-tools: Read Write Edit Bash
 metadata:
   source: >-

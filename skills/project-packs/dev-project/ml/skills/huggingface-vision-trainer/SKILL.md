@@ -11,7 +11,7 @@ description: >-
   segmentation, image matting, DETR, D-FINE, RT-DETR, ViT, timm or bounding-box models: "训练检测模型",
   "微调 SAM2", "图像分类微调".
 license: Apache-2.0
-compatibility: "local-tools — a local CUDA GPU (16 GB is enough for the recommended models) with uv; transformers>=5.6 (local Trackio by default); Hub downloads; the optional HF Jobs path is paid (Pro/Team/Enterprise plan, billed per hour)"
+compatibility: "paid — optional billed path, free by default: a local CUDA GPU (16 GB is enough for the recommended models) with uv; transformers>=5.6 (local Trackio by default); Hub downloads; the optional HF Jobs path is paid (Pro/Team/Enterprise plan, billed per hour)"
 allowed-tools: Read Write Edit Bash
 metadata:
   source: >-

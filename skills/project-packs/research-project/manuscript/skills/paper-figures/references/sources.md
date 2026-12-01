@@ -57,7 +57,7 @@ Native tests use Python 3.13, synthetic data, and local Matplotlib/Pillow/pypdf 
 
 ## Publishers and journals
 
-Most publisher content was verified 2026-10-01. Nature final submission and Cell Press needed fresh extraction after direct access failed. Science initial/revised pages remained blocked; their 2026-07-23 values are explicitly historical. ACS is a legacy source updated 2006-01-21. Dates label access separately from publication dates.
+Most publisher content was verified 2026-10-01. Nature final submission and Cell Press needed fresh extraction after direct access failed. Science initial/revised pages remained blocked; their 2026-07-23 values are explicitly historical. Dates label access separately from publication dates.
 
 - **[NATURE-FINAL]** [`Nature` final submission](https://www.nature.com/nature/for-authors/final-submission) — flagship final files, dimensions, fonts, formats, raster resolution, RGB/CMYK, Extended Data distinctions.
 - **[NATURE-FIG]** [`Nature` research figure specifications](https://research-figure-guide.nature.com/figures/preparing-figures-our-specifications) — graphs, accessibility, RGB, 300/450 dpi discussion, editable Type 42 text, export.
@@ -68,8 +68,6 @@ Most publisher content was verified 2026-10-01. Nature final submission and Cell
 - **[ELSEVIER-FORMAT]** [Elsevier artwork formats checklist](https://www.elsevier.com/about/policies-and-standards/author/artwork-and-media-instructions/artwork-formats-checklist) — general formats, RGB preference, separate files, journal override.
 - **[ELSEVIER-SIZE]** [Elsevier artwork sizing](https://www.elsevier.com/about/policies-and-standards/author/artwork-and-media-instructions/artwork-sizing) — general widths, 300/500/1,000 dpi, typography, and explicit journal variability.
 - **[IEEE-SIZE]** [IEEE Resolution and Size](https://journals.ieeeauthorcenter.ieee.org/create-your-ieee-journal-article/create-graphics-for-your-article/resolution-and-size/) — modified 2025-02-25; PS/EPS/PDF, >300/>600 dpi, 88.9/182 mm.
-- **[BMC-BIOINFO]** [BMC Bioinformatics: preparing your manuscript](https://link.springer.com/journal/12859/submission-guidelines) — journal-specific formats, 85/170 mm, approximately 300 dpi, 10 MB, embedded fonts.
-- **[ACS-GRAPHICS]** [ACS Preparing Manuscript Graphics](https://pubsapp.acs.org/paragonplus/submission/general/graphics_prep.html) — legacy dimensions/typography, page updated 2006-01-21; target-journal rules govern.
 
 ## Optional inspection backends
 

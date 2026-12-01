@@ -3,17 +3,11 @@ name: latex-paper-en
 description: >-
   Operates on an existing .tex manuscript — compiles it and diagnoses build failures, checks venue
   formatting and bibliography, and reviews tables, pseudocode, captions, grammar, logic and
-  self-weakening claim wording in the file itself. Compiles with latexmk where a TeX distribution
-  exists and with the self-contained Tectonic engine where none does. Use for "fix my LaTeX", "proofread my IEEE paper", "format
+  self-weakening claim wording in the file itself. Use for "fix my LaTeX", "proofread my IEEE paper", "format
   citations", "make a three-line table", "write pseudocode", "换投", "编译 latex", "生成 PDF",
   "编译报错", "为什么编译不出来", or any request naming a .tex file. Distinct from paper-writing,
   which decides what the prose says before it reaches a .tex file, and from paper-stress-test,
   which attacks a finished draft rather than editing it.
-when_to_use: >-
-  Trigger on prompts like "fix my LaTeX", "proofread my IEEE paper", "rewrite related work",
-  "find the research gap", "format citations", "make a three-line table", "write pseudocode",
-  "section rewrite plan", "claim-evidence map", "换投", "编译报错", or requests about an
-  English .tex manuscript.
 metadata:
   category: academic-writing
   tags:

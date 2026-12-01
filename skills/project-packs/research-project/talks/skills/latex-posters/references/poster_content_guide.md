@@ -146,7 +146,7 @@ Example: "Urban Heat Islands: A Machine Learning Framework for Mitigation"
 **Avoid**:
 - ❌ Generic titles: "A Study of X"
 - ❌ Overly cute or clever wordplay (confuses message)
-- ❌ Excessive jargon: "Utilization of CRISPR-Cas9..."
+- ❌ Excessive jargon: "Leveraging Hierarchical Sparse MoE-Augmented Latent Diffusion Priors..."
 - ❌ Unnecessarily long: "Investigation of the potential role of..."
 
 **LaTeX Title Formatting**:
@@ -415,9 +415,9 @@ Next Steps
 **Numbered (Vancouver)**:
 ```
 References
-1. Smith et al. (2023). Nature. 615:234-240.
-2. Jones & Lee (2024). Science. 383:112-118.
-3. Chen et al. (2022). Cell. 185:456-470.
+1. Smith et al. (2023). NeurIPS.
+2. Jones & Lee (2024). ICLR.
+3. Chen et al. (2022). CVPR.
 ```
 
 **Author-Year (APA)**:
@@ -490,8 +490,8 @@ Lab: smithlab.university.edu | Twitter: @smithlab
 - **Avoid**: >30 words (hard to follow)
 
 **Example Revision**:
-- ❌ Long: "We performed a comprehensive analysis of gene expression data from 500 patients with colorectal cancer using RNA sequencing and identified 47 differentially expressed genes associated with treatment response." (31 words)
-- ✅ Short: "We analyzed RNA sequencing data from 500 colorectal cancer patients. We identified 47 genes associated with treatment response." (19 words total, two sentences)
+- ❌ Long: "We performed a comprehensive evaluation of twelve open-weight language models on a newly collected benchmark of 500 multi-step reasoning problems and found that 47 failure cases share a common pattern of premature answer commitment." (36 words)
+- ✅ Short: "We evaluated 12 open-weight LLMs on 500 multi-step reasoning problems. 47 failures share one pattern: committing to an answer too early." (22 words total, two sentences)
 
 ### Bullet Points vs. Paragraphs
 
@@ -654,11 +654,11 @@ Our method reduces errors by 34\% compared to state-of-the-art.
 
 **Example Adaptation**:
 
-**Specialist**: "CRISPR-Cas9 knockout of BRCA1 induced synthetic lethality with PARP inhibitors"
+**Specialist**: "Action chunking with temporal ensembling cut compounding error in behavior cloning by 40%"
 
-**General**: "We used gene editing to make cancer cells vulnerable to existing drugs"
+**General**: "Predicting several robot actions at once made imitation-learned policies far more reliable"
 
-**Public**: "We found a way to make cancer treatments work better by targeting specific genetic weaknesses"
+**Public**: "We taught robots to plan a few moves ahead, so small mistakes stop snowballing"
 
 ## Quality Control Checklist
 

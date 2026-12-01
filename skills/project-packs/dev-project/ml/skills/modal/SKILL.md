@@ -4,7 +4,8 @@ description: >-
   Runs Python on Modal's serverless cloud containers and GPUs (billed per second): Apps and
   Functions, container Images, GPU selection, Volumes, Secrets, web endpoints, schedules, scaling,
   Sandboxes. Use when a project has chosen Modal for training, fine-tuning, batch inference or
-  serving: "用 Modal 跑", "租云 GPU 跑训练", "部署到 Modal".
+  serving: "用 Modal 跑", "租云 GPU 跑训练", "部署到 Modal". Distinct from skypilot, which launches
+  task YAML on any cloud or Kubernetes rather than Python functions on Modal.
 license: MIT
 compatibility: "paid — needs a Modal account (a profile in ~/.modal.toml or MODAL_TOKEN_ID / MODAL_TOKEN_SECRET) and a payment method for GPUs; modal 1.7.0 on Python 3.11-3.15; network access"
 allowed-tools: Read Write Edit Bash
@@ -17,6 +18,12 @@ metadata:
     MODAL_TOKEN_* variables, never from .env files.
   version: "1.5"
   last-reviewed: "2026-12-01"
+  scanner-note: >-
+    2026-12-01. skill-scanner: 0 findings. skillspector (--no-llm): DO_NOT_INSTALL, 100, all 14
+    issues reviewed and none real: PE3 on the Secrets reference (Modal's own API for passing keys,
+    with warnings against uploading a whole .env), AE1 static-parse coverage, TM3 on the text that
+    warns web endpoints are public, and image-build, schedule and webhook examples. The skill bills
+    a cloud account by nature; it is mounted per topic only when the selection commits dollars.
   tested-sdk: "modal 1.6.0 (upstream review); text checked against the 1.7.0 source on 2026-12-01"
   skill-author: K-Dense Inc.
   openclaw:

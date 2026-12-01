@@ -745,7 +745,8 @@
     "path": "skills/huggingface-community-evals",
     "commit": "386571e3e65ef0c129af2747ff36d1fa6fc5b8a4",
     "date": "2026-03-23",
-    "license": "Apache-2.0"
+    "license": "Apache-2.0",
+    "forked": true
   },
   "project-packs/dev-project/ml/skills/huggingface-datasets": {
     "repo": "huggingface/skills",
@@ -767,7 +768,8 @@
       "path": "skills/huggingface-llm-trainer",
       "commit": "88e864e27586c1b43eb43610fd3d14252522400f",
       "date": "2026-07-06",
-      "license": "Apache-2.0"
+      "license": "Apache-2.0",
+      "forked": true
     },
     {
       "repo": "Orchestra-Research/AI-Research-SKILLs",
@@ -782,14 +784,16 @@
     "path": "skills/huggingface-local-models",
     "commit": "f4ddab46b9847c7005d7979fdfec36da1aec4e26",
     "date": "2026-04-22",
-    "license": "Apache-2.0"
+    "license": "Apache-2.0",
+    "forked": true
   },
   "project-packs/dev-project/ml/skills/huggingface-paper-publisher": {
     "repo": "huggingface/skills",
     "path": "skills/huggingface-paper-publisher",
     "commit": "386571e3e65ef0c129af2747ff36d1fa6fc5b8a4",
     "date": "2026-03-23",
-    "license": "Apache-2.0"
+    "license": "Apache-2.0",
+    "forked": true
   },
   "project-packs/dev-project/ml/skills/huggingface-papers": {
     "repo": "huggingface/skills",
@@ -803,7 +807,8 @@
     "path": "skills/huggingface-tool-builder",
     "commit": "95640aa22f447f49ff1321dfa221873644415171",
     "date": "2026-04-01",
-    "license": "Apache-2.0"
+    "license": "Apache-2.0",
+    "forked": true
   },
   "project-packs/dev-project/ml/skills/huggingface-trackio": {
     "repo": "huggingface/skills",

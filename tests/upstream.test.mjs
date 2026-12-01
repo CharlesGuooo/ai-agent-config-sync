@@ -76,3 +76,12 @@ test('upstream status covers every upstream of a skill that lists several', asyn
   const out = await upstreamStatus(sources, { fetch });
   assert.deepEqual(out.map((r) => [r.dir, r.repo, r.status]), [['a/both', 'acme/skills', 'current'], ['a/both', 'other/kit', 'newer']]);
 });
+
+test('an upstream the repo forked away from is reported as forked and never fetched', async () => {
+  const seen = [];
+  const sources = { 'a/rewritten': [entry({ forked: true }), entry({ path: 'skills/two', commit: 'new333' })] };
+  const out = await upstreamStatus(sources, { fetch: fakeFetch({ 'acme/skills:skills/two': { sha: 'new333', date: '2026-09-09' } }, seen) });
+  assert.deepEqual(out.map((r) => r.status), ['forked', 'current']);
+  assert.equal(seen.length, 1);
+  assert.ok(!seen[0].url.includes('gamma'));
+});

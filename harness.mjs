@@ -200,7 +200,7 @@ try {
         for (const r of newer.filter((x) => x.repo === repoName)) console.log(`  ${r.dir}  (ours ${r.since}, upstream ${r.latest.date})`);
       }
       for (const r of [...by('gone'), ...by('error')]) console.log(`${r.status}: ${r.dir} — ${r.msg}`);
-      console.log(`${res.length} sources: ${by('current').length} current, ${newer.length} newer upstream, ${by('gone').length} gone, ${by('error').length} errors`);
+      console.log(`${res.length} sources: ${by('current').length} current, ${newer.length} newer upstream, ${by('forked').length} forked (not followed), ${by('gone').length} gone, ${by('error').length} errors`);
       process.exit(by('error').length && by('error').length === res.length ? 1 : 0);
     }
   }

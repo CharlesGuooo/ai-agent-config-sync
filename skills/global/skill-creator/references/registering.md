@@ -27,7 +27,14 @@ path under `skills/`:
 `commit` is the newest upstream commit touching `path` that this copy reflects; `node harness.mjs
 upstream` compares it with GitHub to say when upstream has moved on. `check` fails on an entry
 whose folder does not exist. A skill written here has no entry; a skill drawn from several
-upstreams takes a list of entries, one per upstream.
+upstreams takes a list of entries, one per upstream. When a copy has been rewritten away from an
+upstream, keep that entry for attribution and add `"forked": true`: `upstream` then reports it as
+forked and stops comparing it.
+
+A skill's own tests are named `check_*.py` (or `check_*.mjs`) and run explicitly, for example
+`python -m unittest discover -s scripts/tests -p "check_*.py"`. pytest auto-discovers `test_*.py`,
+so a test named that way runs as a side effect of `pytest` in any project the skill is linked into,
+and skill-scanner flags it for exactly that reason.
 
 A user-invoked skill (`disable-model-invocation: true`) also needs `agents/openai.yaml` beside its
 `SKILL.md`, holding:

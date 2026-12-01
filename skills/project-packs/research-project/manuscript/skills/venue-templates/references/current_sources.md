@@ -35,7 +35,8 @@ and [PNAS](https://www.pnas.org/author-center).
 | [KDD 2026 research CFP](https://kdd2026.kdd.org/research-track-call-for-papers/) | Research track uses `sigconf,anonymous,review`; other tracks have their own instructions. Theory need not claim empirical state of the art. |
 
 Robotics (CoRL, RSS, ICRA, IROS, RA-L, T-RO), speech and systems (Interspeech, ICASSP, MLSys)
-and 3D vision and graphics (SIGGRAPH, SIGGRAPH Asia, TOG, Eurographics/CGF, 3DV, TVCG/VIS)
+and 3D vision, graphics and multimedia (SIGGRAPH, SIGGRAPH Asia, TOG, I3D, Eurographics/CGF with
+Pacific Graphics, SGP, SCA and EGSR, 3DV, TVCG, IEEE VR and ISMAR, CVM, ACM MM, ICME, TMM)
 sources checked on 2026-12-01 are listed in `robotics_venues.md`, `speech_systems_venues.md`
 and `graphics_venues.md`, each with the cycle the page described.
 

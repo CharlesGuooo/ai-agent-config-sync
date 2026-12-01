@@ -53,10 +53,10 @@ Checked on the official pages on **2026-12-01**. Journals take submissions year-
 - A journal version of a conference paper must be a substantial revision; no submissions under review elsewhere, conference proceedings included.
 - AI-generated content is disclosed in the acknowledgments (IEEE policy).
 
-### Robotics, graphics and visualisation journals
+### Robotics, graphics and multimedia journals
 
 - **IEEE RA-L and T-RO:** see `robotics_venues.md` (both have routes to present at ICRA or IROS).
-- **ACM TOG, Computer Graphics Forum, IEEE TVCG:** see `graphics_venues.md`.
+- **ACM TOG, Computer Graphics Forum, IEEE TVCG, IEEE TMM:** see `graphics_venues.md`.
 
 ### Journals on publisher templates
 

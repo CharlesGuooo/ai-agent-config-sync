@@ -4,7 +4,7 @@ Current-year conference rules change independently by track. Use this guide to f
 
 **Reviewed:** 2026-10-01; NeurIPS tracks, CVPR 2027, ECCV, ICCV and COLM added 2026-12-01.
 Robotics venues are in `robotics_venues.md`, speech and ML-systems venues in
-`speech_systems_venues.md`, 3D vision and graphics venues in `graphics_venues.md`, and the
+`speech_systems_venues.md`, 3D vision, graphics and multimedia venues in `graphics_venues.md`, and the
 paper checklists in `checklists.md`.
 
 **Read the current call first.** Every entry below is a dated snapshot of a cycle that may
@@ -188,7 +188,7 @@ The following links are discovery starting points, not cached requirements.
 | IEEE conferences | https://conferences.ieeeauthorcenter.ieee.org/ | Use the conference-selected IEEE template |
 | CoRL, RSS, ICRA, IROS | See `robotics_venues.md` | Dated 2026-12-01 notes and official links |
 | Interspeech, ICASSP, MLSys | See `speech_systems_venues.md` | Dated 2026-12-01 notes and official links |
-| SIGGRAPH, SIGGRAPH Asia, Eurographics, 3DV, IEEE VIS | See `graphics_venues.md` | Dated 2026-12-01 notes and official links |
+| SIGGRAPH, SIGGRAPH Asia, I3D, Eurographics and the CGF venues, 3DV, IEEE VR, ISMAR, CVM, ACM MM, ICME | See `graphics_venues.md` | Dated 2026-12-01 notes and official links |
 
 Do not assume that last year's page limit, review model, supplement policy, or class options survived unchanged.
 

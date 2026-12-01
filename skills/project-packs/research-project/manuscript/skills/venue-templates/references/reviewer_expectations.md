@@ -13,7 +13,7 @@ for the venue, contribution type, and cycle.
 - CVPR 2026 guidelines: https://cvpr.thecvf.com/Conferences/2026/AuthorGuidelines
 - CHI 2026 review process: https://chi2026.acm.org/papers-review-process/
 - ARR current call: https://aclrollingreview.org/cfp
-- Robotics, speech, systems and graphics venues: `robotics_venues.md`, `speech_systems_venues.md`, `graphics_venues.md`
+- Robotics, speech, systems, graphics and multimedia venues: `robotics_venues.md`, `speech_systems_venues.md`, `graphics_venues.md`
 
 ## Evaluate the contribution on its terms
 

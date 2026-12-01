@@ -3,7 +3,7 @@ name: venue-templates
 description: >-
   Gets the right template and the current formatting rules for an AI venue, and checks a manuscript
   against them. Ships author kits for ICLR 2026, ICML 2026, ACL, AAAI-26, NeurIPS 2025 and COLM
-  2025, dated rule notes for ML, vision, NLP, robotics, speech, systems and 3D-graphics venues and
+  2025, dated rule notes for ML, vision, NLP, robotics, speech, systems, 3D-graphics and multimedia venues and
   AI journals, and the NeurIPS checklist. Use for "投 ICLR 要用什么模板", "换投到 CVPR",
   "页数限制是多少", "格式对不对", "NeurIPS template", "reformat for ACL", "what is the page limit".
   Distinct from latex-paper-en, which repairs an existing .tex against a spec. Posters are
@@ -24,7 +24,7 @@ metadata:
     checklists.md (MIT). Removed here: grants (assets, references, grant-agency presets), posters (moved
     to latex-posters in talks/), and the venues that serve non-AI fields only (medical journals,
     Cell Press, PLOS, BMC, Frontiers, APS, ISMB/RECOMB/PSB). Added here: the robotics, speech,
-    systems and graphics venue notes, the AI-journal entries and the NeurIPS track entries, each
+    systems, graphics and multimedia venue notes, the AI-journal entries and the NeurIPS track entries, each
     checked against the official pages on 2026-12-01.
 ---
 
@@ -85,7 +85,7 @@ Do not combine rules from similarly named venues or tracks.
 | ML, vision and NLP conferences: NeurIPS (main, E&D, position), ICML, ICLR, CVPR, ECCV, ICCV, COLM, ARR, CHI and discovery links | `references/conferences_formatting.md` |
 | Robotics: CoRL, RSS, ICRA, IROS, RA-L, T-RO | `references/robotics_venues.md` |
 | Speech and ML systems: Interspeech, ICASSP, MLSys | `references/speech_systems_venues.md` |
-| 3D vision and graphics: SIGGRAPH, SIGGRAPH Asia, TOG, Eurographics/CGF, 3DV, TVCG (list pending confirmation) | `references/graphics_venues.md` |
+| 3D vision, graphics and multimedia: SIGGRAPH, SIGGRAPH Asia, TOG, I3D, Eurographics/CGF (with Pacific Graphics, SGP, SCA, EGSR), 3DV, TVCG, IEEE VR and ISMAR, CVM; ACM MM, ICME, TMM | `references/graphics_venues.md` |
 | Journals: TMLR, JMLR, TPAMI, Nature/Science family, IEEE, ACM, Elsevier, Springer | `references/journals_formatting.md` |
 | Paper checklists (NeurIPS items mapped to the records that answer them; ICML, ICLR, ACL) | `references/checklists.md` |
 | Cross-venue writing comparison | `references/venue_writing_styles.md` |

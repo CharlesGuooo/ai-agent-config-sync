@@ -11,7 +11,7 @@ in `journals_formatting.md` and `conferences_formatting.md`.
 | Multidisciplinary science | The scientific problem and supported implications outside the specialty | `nature_science_style.md` |
 | ML and vision research | Contribution, assumptions, evaluation conditions, and reproducibility | `ml_conference_style.md` |
 | NLP, HCI, mining/IR | Contribution appropriate to the track, evaluation, participants/data, and implications | `cs_conference_style.md` |
-| Robotics, speech, ML systems, 3D graphics | Venue mechanics: page budgets, videos, disclosure sections | `robotics_venues.md`, `speech_systems_venues.md`, `graphics_venues.md` |
+| Robotics, speech, ML systems, 3D graphics, multimedia | Venue mechanics: page budgets, videos, disclosure sections | `robotics_venues.md`, `speech_systems_venues.md`, `graphics_venues.md` |
 
 Venue choice should not change the underlying evidence. Do not upgrade an
 association to a causal mechanism, remove uncertainty to sound confident, or

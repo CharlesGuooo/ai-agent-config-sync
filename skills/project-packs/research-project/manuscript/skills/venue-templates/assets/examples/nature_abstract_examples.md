@@ -1,60 +1,64 @@
 # Nature / Science Summary Drafting Examples
 
-**Reviewed: 2026-10-01.** These are illustrative, unexecuted writing scaffolds.
+**Reviewed: 2026-12-01.** These are illustrative, unexecuted writing scaffolds.
 Bracketed content must be replaced by findings from the author's actual study.
 They are not quotations, published abstracts, or evidence for a scientific claim.
 
 Nature Articles use a referenced summary paragraph, ideally no more than 200
-words, with few nonessential numbers or abbreviations. Science and other journals
-have different article-type rules; verify them before adapting the text.
+words, with few nonessential numbers or abbreviations. Nature Machine Intelligence,
+Science, Science Robotics and other journals have different article-type rules;
+verify them before adapting the text.
 
 Source: https://www.nature.com/nature/for-authors/formatting-guide
 
-## Example 1: Biological mechanism
+## Example 1: A machine-learning capability
 
 ```text
-[Biological process] is important for [specific function], but the role of
-[component] remains unresolved [verified background citation]. Here we show
-that [actual principal finding] in [tested system]. We combined [approach]
-with [appropriate independent evidence] to distinguish [tested explanations].
-The results support [bounded interpretation], while [alternative or limitation]
-remains unresolved. These findings clarify [specific advance] and motivate
-[proposed next test, clearly distinguished from an established application].
+[Task] matters for [specific application or scientific question], but current
+models fail when [precise condition] [verified background citation]. Here we
+show that [actual principal finding] on [benchmarks or settings actually
+tested]. We combined [approach] with [controls or ablations that rule out the
+main alternative explanation] to test whether the gain comes from [stated
+cause] rather than [nearest rival such as scale or extra data]. The results
+support [bounded interpretation]; [alternative or limitation] remains open.
+These findings establish [specific advance] and motivate [next test, clearly
+distinguished from a demonstrated application].
 ```
 
-Use an accessible question and enough model-system context to avoid implying a
-human or whole-organism result from a cell assay. Do not add named genes, disease
-benefits, or percentages merely to make the summary sound concrete.
+Name the evaluation conditions; do not let a benchmark result stand in for a
+real-world deployment. Do not add a mechanism, a percentage or a broad impact
+claim to make the summary sound concrete.
 
-## Example 2: Materials research
+## Example 2: A robot-learning result
 
 ```text
-[Material property] limits [application or scientific question]. Existing
-measurements leave uncertainty about [specific mechanism] [verified citation].
-Here we report [measured property] under [temperature, pressure, composition,
-and measurement conditions]. [Independent measurement or control] supports
-[interpretation] within [stated uncertainty and scope]. The findings establish
-[what the evidence actually establishes], without yet demonstrating [untested
-performance, operating regime, or application].
+[Capability] remains difficult for robots because [specific obstacle]
+[verified citation]. We report [measured result] on [robot platform, task
+set, number of trials and conditions], with [real-world or simulated] trials
+reported separately. [Independent test, such as unseen objects or
+environments] indicates [interpretation] within [stated uncertainty and scope].
+The work establishes [what the evidence actually establishes], without yet
+demonstrating [untested environments, embodiments or durations].
 ```
 
-Report pressure and temperature accurately. Zero resistance alone does not
-establish bulk superconductivity, and gigapascal pressure is not ambient pressure.
-Check a real example's correction/retraction status before using it as evidence.
+Report the number of trials and how initial conditions were varied. Simulation
+success is not real-world success, and a laboratory demonstration is not a
+deployment.
 
-## Example 3: Environmental observation
+## Example 3: An analysis of what a model computes
 
 ```text
-[Environmental process] affects [system], but its response to [driver] is
-uncertain [verified citation]. We measured [quantity] across [actual sites and
-period]. [Analysis] identified [estimated relationship and uncertainty], with
-[coverage or confounding limitation]. These observations constrain [model or
-hypothesis] under [conditions]. Extrapolation to [future scenario] requires
-[remaining assumption or validation].
+[Behaviour] in [model family] is widely used but poorly understood [verified
+citation]. Using [interventions, such as ablation or activation patching] on
+[models, layers and prompt distribution actually studied], we find that
+[component or representation] is necessary for [behaviour] under [stated
+conditions]. [Control intervention] rules out [nearest alternative]. The result
+explains [bounded aspect] in the models tested; whether it holds for [other
+models or scales] remains untested.
 ```
 
-Separate measured observations from model projections. Do not invent a multi-year
-experiment or an optimistic climate implication to complete the narrative.
+Separate what an intervention showed from what a probe or a feature label only
+suggests. Do not generalise from the models examined to "language models".
 
 ## Adapting to another journal
 

@@ -1,32 +1,34 @@
 ---
 name: academic-humanizer
 description: >-
-  Strips AI tells from academic prose — papers, theses, abstracts, rebuttals — and from NSF/NIH
-  funding proposals, while keeping the precise, evidence-bound voice scholarship requires. Enforces
-  claim-evidence discipline: no verb stronger than its evidence. Never alters a number, equation, or
-  citation, and is not a tool for evading AI-use disclosure. Use for "去 AI 味" on a paper or
-  proposal, "这段读起来太 AI 了", "润色一下 abstract", "帮我改 Specific Aims", "de-AI my draft",
-  "review my NSF Project Summary". Distinct from no-ai-slop, the general humanizer that pushes prose
-  toward opinion and personal voice — wrong for a manuscript, since it would turn calibrated hedging
-  ("results suggest") into over-claim. Distinct from latex-paper-en, whose de-AI pass runs inside a
-  .tex file beside compile and bibliography work. Distinct from paper-stress-test, which audits
-  claims without rewriting.
+  Strips AI tells from academic prose — papers, theses, abstracts, rebuttals — while keeping the
+  precise, evidence-bound voice scholarship requires. Enforces claim-evidence discipline: no verb
+  stronger than its evidence. Never alters a number, equation, or citation, and is not a tool for
+  evading AI-use disclosure. Use for "去 AI 味", "这段读起来太 AI 了", "润色一下 abstract",
+  "de-AI my draft". Distinct from no-ai-slop, the general humanizer that pushes prose toward opinion
+  and personal voice — wrong for a manuscript, since it would turn calibrated hedging ("results
+  suggest") into over-claim. Distinct from latex-paper-en, whose de-AI pass runs inside a .tex file
+  beside compile and bibliography work. Distinct from paper-stress-test, which audits claims without
+  rewriting.
 license: MIT
 allowed-tools: Read, Write, Edit, Grep, Glob, AskUserQuestion
 compatibility: "offline — no scripts, no network, no credentials"
 metadata:
   category: academic-writing
-  tags: [writing, de-ai, academic, grants, nsf, nih, claim-evidence]
+  tags: [writing, de-ai, academic, claim-evidence]
   source: >-
-    Body vendored verbatim from github.com/AIScientists-Dev/academic-humanizer v0.3.3 (MIT, 1k
-    stars), which builds on blader/humanizer and adopts ARMS standards. Scanned clean: 0 findings,
-    0 URLs, no scripts. Frontmatter adapted here — Chinese triggers added, boundaries stated against
-    the three neighbouring skills, allowed-tools written in the comma form skill-scanner parses.
+    Body vendored from github.com/AIScientists-Dev/academic-humanizer v0.3.3 (MIT, 1k stars), which
+    builds on blader/humanizer and adopts ARMS standards. Scanned clean: 0 findings, 0 URLs, no
+    scripts. Frontmatter adapted here — Chinese triggers added, boundaries stated against the three
+    neighbouring skills, allowed-tools written in the comma form skill-scanner parses. Removed here:
+    the funding-proposal layer (Layer 6) and its two examples, since grant proposals are outside
+    this pack; one biology example sentence replaced with an ML one.
 ---
 
-> **Vendored skill.** Body below is verbatim from upstream. Worked before/after pairs — including a
-> full NIH Specific Aims rewrite — are in [examples/before-after.md](examples/before-after.md);
-> read them when the register of a rewrite is unclear.
+> **Vendored skill.** Body below is from upstream, with its funding-proposal layer removed (grant
+> proposals are outside this pack). A worked before/after pair is in
+> [examples/before-after.md](examples/before-after.md); read it when the register of a rewrite is
+> unclear.
 >
 > **A verb is not always the problem.** If a sentence attributes a result to a mechanism nobody
 > measured, softening the verb hides the defect instead of fixing it — "may enable" asserts the
@@ -48,13 +50,10 @@ evidence-bound voice that scholarship requires and matching the author's own sty
 number, result, and citation, and it is not a tool for evading AI-use disclosure.
 
 ## When to use
-Editing or reviewing academic prose: paper sections, abstracts, rebuttals, related work, and **funding
-proposals** (NSF Project Summary/Description, NIH Specific Aims, fellowship and foundation proposals;
-see Layer 6). **Not** for blogs, marketing, or personal essays, and **never** inject opinion, humor, or
+Editing or reviewing academic prose: paper sections, abstracts, rebuttals and related work. **Not**
+for blogs, marketing, personal essays or grant proposals, and **never** inject opinion, humor, or
 first-person "personality" into a manuscript. For technical writing, neutral and precise *is* the human
-voice. One caveat for proposals: their register is different from a paper's, since they are sold on
-vision and feasibility, so the ambition language a paper would trim is appropriate there; apply Layer 6,
-not the paper layers' stricter trimming, to vision statements.
+voice.
 
 ## Core principle
 Academic writing already has a correct human voice: neutral, precise, third-person plural ("we"), every
@@ -63,9 +62,8 @@ the discipline a general humanizer misses: **every claim earns its number, figur
 verb is stronger than its evidence.**
 
 ## Process
-1. **Read** the manuscript and any author writing sample; note the document type (paper vs. funding
-   proposal) and the target venue or funding agency. For proposals, also apply Layer 6 and preserve
-   appropriate vision.
+1. **Read** the manuscript and any author writing sample; note the document type and the target
+   venue.
 2. **Audit** (do not edit yet): list each detected pattern with its location and proposed fix, and each
    empirical claim's evidence status.
 3. **Rewrite**: same structure and content, all claims and citations preserved, tells removed, over-claims
@@ -175,7 +173,7 @@ A general humanizer flattens legitimate scholarly constructs. Keep them.
   hypothesize that", "may indicate", "appears to" when the claim is genuinely uncertain.
   *Wrong fix:* turning *"the results suggest X"* into *"the results prove X"*: this manufactures
   over-claiming. Keep the calibrated verb.
-- **Passive voice** is fine when the actor is irrelevant: *"Samples were normalized to total protein."*
+- **Passive voice** is fine when the actor is irrelevant: *"Images were resized to 224 x 224 pixels."*
 - **First-person plural "we"** is standard; do not rewrite to avoid it.
 - **Semicolons and an occasional triple** are fine in moderation. Em-dashes are the exception: remove
   them entirely (Layer 1), recasting with commas, colons, parentheses, or separate sentences.
@@ -209,81 +207,6 @@ level and placement of hedging, how they open sections, notation, and recurring 
 them. Match the venue's register too (e.g., ICLR/NeurIPS: terse, direct, results-forward; Nature/PNAS:
 more expository). Absent a sample, default to clean, precise, venue-appropriate prose, not the casual,
 opinionated voice of a general-purpose humanizer.
-
-## Layer 6: Funding-proposal mode (NSF, NIH)
-A proposal is not a paper. It is sold on **vision plus feasibility**, not on finished results, and
-reviewers score it. The register shift matters: ambition language that the paper layers would trim
-("long-term goal", "pioneer", "transformative", "establish a foundation") is *appropriate and expected*
-here, provided a credible plan and evidence back it. So in proposal mode, **do not flatten the vision**;
-enforce a different discipline instead: **claim <-> feasibility**.
-
-### 6.1 Know the structure; the score lives in the first pages
-Reviewers form a score from the opening, then skim the rest to confirm it. Put most editing effort there.
-- **NSF.** A one-page **Project Summary** with the three review-criteria heads spelled out:
-  **Overview**, **Intellectual Merit**, **Broader Impacts**, each self-contained. The Project
-  Description then opens with **long-term vision -> this proposal's goal -> the gap -> the specific
-  thrusts/aims -> the payoff**, ideally within the first 1--2 pages, with one overview figure. Broader
-  Impacts must be substantive and integrated, never an afterthought.
-- **NIH (R01).** The **Specific Aims page is the whole proposal in one page**, and is the most-read,
-  most-decisive page. Standard arc: (1) opening: the problem, what is known, the **gap / critical need**;
-  (2) the **long-term goal** and the **central hypothesis** with its rationale; (3) "**The objective of
-  this application is...**" plus how the hypothesis was formed; (4) **2--3 Aims**, each a one-line goal +
-  a phrase on approach + the expected outcome; (5) a **payoff** paragraph: what changes if it succeeds.
-  Then **Significance, Innovation, Approach** as separately scored sections.
-
-### 6.2 First-3-pages primacy (edit these hardest)
-By the end of page 1 (NIH Aims) or pages ~2--3 (NSF), the reader must already hold: the **hook** (why it
-matters, concretely), the **gap** (what is missing and the cost of the gap), the **central idea** (your
-approach in one sentence), the **aims/thrusts** (crisp and parallel), and the **payoff**. If any is
-missing or buried, fix that before touching later sections. A reviewer unconvinced by page 3 does not
-recover on page 10.
-
-### 6.3 Proposal-specific weak moves to fix
-- **Vague importance.** *Watch:* "this is an important/timely problem", "X has many applications".
-  **Before:** *Understanding this problem is critically important.*
-  **After:** *Without bounds on how measurement noise propagates to diagnosis, clinical models are tuned by
-  trial and error, the inefficiency this proposal removes.*
-- **Method-as-aim** (an aim naming a technique instead of a question or outcome).
-  **Before:** *Aim 2: Apply transfer learning to the dataset.*
-  **After:** *Aim 2: Determine whether fusing wearable and lab signals improves early detection, and for
-  which patient subgroups it helps or hurts.*
-- **Dominoed aims** (Aim 2/3 collapse if Aim 1 fails; reviewers flag this as fragile). *Fix:* phrase
-  aims as **parallel and independently valuable**; where one depends on another, state the fallback.
-- **Ambition without feasibility.** Every bold claim needs a footing: preliminary data, a prior
-  result/publication, a classical theorem you build on, or a collaborator/letter. *Fix:* attach the
-  evidence beside the claim ("our preliminary result in Fig. X shows...", "building on a classical minimax
-  lower bound...").
-- **Boilerplate Broader Impacts / training plan.** *Watch:* "we will mentor students and disseminate via
-  talks and papers." *Fix:* make it concrete, enumerated, and tied to the research: specific programs,
-  named courses or tools, measurable outreach.
-- **Hedged central hypothesis.** The Aims-page hypothesis is a falsifiable commitment, not "we will
-  explore whether possibly...". Calibrated hedging belongs in the Approach's interpretation, not the
-  central claim.
-
-### 6.4 Preserve and deploy (funded-proposal craft)
-These read as strength; keep or add them rather than editing them out.
-- **Vision/ambition framing**: a bold long-term goal up front, with this proposal as one principled step
-  toward it.
-- **Run-in lead-ins for scannability**: bold/italic **Goal:**, **Motivation:**, **Innovation:**,
-  *Thrust/Aim N (one-line mission):*. Reviewers skim; visible structure earns time.
-- **A concrete running example or protagonist** to make an abstract method vivid and consistent across aims.
-- **Sharp challenge/aim statements posed as questions**: a crisp open question reads as a well-posed
-  problem (a boxed or set-off question per aim works well).
-- **Anchoring novel work in deep, named classical results** to signal rigor and lineage: a known
-  inequality, capacity notion, or test that the new method generalizes.
-- **Foreground the team's standing as feasibility evidence**: prior funded work, preliminary results,
-  publications, collaborators, and demonstration partners belong *early*, as proof the plan is executable.
-  A real track record is evidence, not boasting; place it where it de-risks the aims. *(Use only the PI's
-  own real, supplied record; never invent funding, results, partners, or letters.)*
-
-### 6.5 Claim <-> feasibility (the proposal analog of Layer 4)
-For every aim and promised outcome, check: is the ambition matched by a credible means, such as
-preliminary data, a prior method, a classical foundation, a collaborator, or staged de-risking? If yes,
-keep the ambitious verb. If no, attach the missing evidence or scale the claim to what the plan supports.
-Never invent preliminary results, prior funding, partners, or letters; if the support does not exist, flag
-the gap for the author rather than papering over it.
-
----
 
 ## Output
 Return the cleaned text plus a short change report: patterns removed (by type), claims softened or given

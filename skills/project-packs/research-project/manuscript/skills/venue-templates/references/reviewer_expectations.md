@@ -7,22 +7,19 @@ for the venue, contribution type, and cycle.
 ## Primary sources
 
 - Nature editorial criteria: https://www.nature.com/nature/for-authors/editorial-criteria-and-processes
-- Cell author instructions: https://www.cell.com/cell/authors
 - NeurIPS 2026 handbook: https://neurips.cc/Conferences/2026/MainTrackHandbook
 - ICML 2026 instructions: https://icml.cc/Conferences/2026/AuthorInstructions
 - ICLR 2026 guide: https://iclr.cc/Conferences/2026/AuthorGuide
 - CVPR 2026 guidelines: https://cvpr.thecvf.com/Conferences/2026/AuthorGuidelines
 - CHI 2026 review process: https://chi2026.acm.org/papers-review-process/
 - ARR current call: https://aclrollingreview.org/cfp
-- Medical reporting resources: `medical_journal_styles.md`
+- Robotics, speech, systems and graphics venues: `robotics_venues.md`, `speech_systems_venues.md`, `graphics_venues.md`
 
 ## Evaluate the contribution on its terms
 
 | Contribution | Questions to ask |
 |---|---|
 | Multidisciplinary finding | Is its significance clear outside the specialty? Are claims supported by appropriate controls and uncertainty? |
-| Mechanistic biology | Which alternatives does the design distinguish? Are perturbation, rescue, measurement, and replication appropriate? |
-| Clinical research | Are design, estimand, population, precision, harms, bias, and applicability clear? |
 | ML method or analysis | Are assumptions, comparisons, tuning, evaluation, and reproducibility adequate for the claim? |
 | HCI | Does evidence support the stated empirical, design, theoretical, or methodological contribution? |
 | NLP | Are tasks/languages, data, metrics, human evaluation where relevant, and failure modes properly characterized? |
@@ -30,7 +27,7 @@ for the venue, contribution type, and cycle.
 
 Do not assign invented fixed “Critical/High/Moderate” official weights. Scientific
 soundness is not demonstrated by checklist completion, a large sample alone, a
-small P value, animal work, or a state-of-the-art benchmark win. Novel insight,
+small P value, or a state-of-the-art benchmark win. Novel insight,
 negative findings, theoretical work, and other contributions may be in scope.
 
 ## Common substantive concerns
@@ -92,5 +89,4 @@ experiment, deployment, participant quotation, or benchmark comparison.
 Authors remain responsible for accurate responses and submission decisions.
 Follow the venue's rules on AI use and confidential material. This guide does not
 authorize an agent to submit a review, contact reviewers, or upload a manuscript.
-Journal-specific policies may restrict permitted assistance; see the medical
-reference for JAMA's current exceptions.
+Journal- and venue-specific policies may restrict permitted assistance; check the current call.

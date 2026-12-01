@@ -1,9 +1,8 @@
 # Article Architecture
 
 Use this reference when writing or rebuilding manuscript sections. The patterns
-come from curated Nature and Nature Communications examples across materials,
-energy, construction decarbonization and machine learning. They are structural
-patterns, not wording templates.
+come from curated Nature and Nature Communications articles, machine learning among
+them. They are structural patterns, not wording templates.
 
 ## Full-paper argument
 
@@ -53,7 +52,7 @@ Avoid:
 Arrange Results as an evidence ladder:
 
 1. system, workflow or design space overview
-2. validation that the platform or assay is credible
+2. validation that the platform or evaluation is credible
 3. primary performance or discovery result
 4. fair comparison with baseline, standard practice or prior method
 5. mechanism, diagnostic analysis or interpretability
@@ -98,7 +97,7 @@ Good titles are concrete and searchable:
 
 Examples of title logic:
 
-- material plus function
+- system plus capability
 - method plus task
 - process plus scale
 - model plus data regime

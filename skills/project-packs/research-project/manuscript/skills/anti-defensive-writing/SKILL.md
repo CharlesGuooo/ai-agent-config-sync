@@ -1,6 +1,22 @@
 ---
 name: anti-defensive-writing
-description: Reduce defensive writing in drafts and revisions by removing unnecessary caveats, disclaimers, hedges, apology-like framing, negative self-limiting statements, and over-explanations while preserving necessary scope, accuracy, safety, legal, ethical, and methodological limits. Use when drafting or revising academic writing, papers, essays, abstracts, introductions, contribution statements, discussions, conclusions, technical explanations, grant writing, product writing, policy writing, professional reports, or any text the user wants to be clearer, stronger, more direct, more concise, more confident, less verbose, less caveated, less apologetic, or less defensive.
+description: >-
+  Removes defensive writing from a paper draft: unnecessary caveats, disclaimers, stacked hedges,
+  apology-like framing and self-undermining statements, while keeping every limitation that accuracy,
+  method or ethics needs. Wording never rises above the evidence or the project's claims licence.
+  Use for "太谦虚了", "去掉防御性表达", "写得更直接", "too many caveats", "sounds too defensive",
+  "make the contribution statement more direct". Distinct from academic-humanizer, which removes AI
+  tells, and from latex-paper-en's claim-forward module, which reorders claims inside a .tex file.
+allowed-tools: Read, Write, Edit, Grep, Glob
+license: MIT
+compatibility: "offline — no scripts, no network, no credentials"
+metadata:
+  category: academic-writing
+  tags: [writing, hedging, claims, limitations]
+  source: >-
+    Vendored from github.com/Kiterlin/anti-defensive-writing skill/anti-defensive-writing (MIT).
+    Changed here: description narrowed to papers; the claims-licence ceiling added (English and
+    Chinese); wet-lab verb examples in the technical-plan rules replaced with ML ones.
 ---
 
 # Anti-Defensive Writing
@@ -26,6 +42,15 @@ A limitation is necessary when it affects:
 - the reader's ability to use the result correctly.
 
 Write necessary limitations once, clearly and calmly. Place them in the appropriate section, usually methods, discussion, or limitations. Do not scatter them through abstracts, introductions, contribution paragraphs, topic sentences, conclusions, or executive summaries unless the limitation is essential to that exact sentence.
+
+## The Licence Is the Ceiling
+
+Directness changes how a claim is said, never how much it claims. When the project has a claims licence (CLAIMS-LICENCE.md, from claim-calibration in the gates sub-pack), read it first: each licensed restatement is the strongest version of that claim the paper may print.
+
+- Removing a hedge never lifts a sentence above its licensed restatement.
+- A mechanism clause the licence removed (`M: asserted`) is deleted. It does not come back without its hedge, and it does not come back with one.
+- A limitation the licence locates (`H: bounded`) stays, at that location.
+- Without a licence, the ceiling is the evidence in the draft: a causal or mechanism wording needs a measurement behind it.
 
 ## Detection Checklist
 
@@ -81,6 +106,8 @@ Avoid:
 
 > This may suggest that X could potentially influence Y.
 
+The preferred sentence is causal. Use it only when the evidence (and the licence, if there is one) supports X influencing Y; if nobody measured that, the fix is to delete the clause, not to choose between the two wordings.
+
 If uncertainty is real, specify its source:
 
 > The available evidence supports this interpretation, although the design does not estimate population-level effects.
@@ -117,7 +144,7 @@ Remove redundancy and admonitory tone while preserving technical meaning, applic
 - **State the plan directly:** Give the procedure, parameters, prerequisites, and findings. Remove commentary about the writing only when it adds no substantive information. Keep phrases such as “用于阐明机制” when they state a real research purpose.
 - **Name technical prerequisites:** Replace vague wording such as “在条件允许时” with concrete prerequisites supported by the draft, for example, “标定前提：……”. Keep necessary conditions expressed by “仅在……时” or “若欲……需要……”, or rewrite them equivalently. Do not replace them with an unconditional action; identify missing conditions when they are unspecified.
 - **Use operational language:** State the required handling directly and remove admonitory wording such as “切记”, while retaining necessary prohibitions and technical conclusions. Keep “不可互相替代” when it expresses a real restriction. Use “两者独立记录并平行分析” only when the procedure calls for it; this does not convey non-interchangeability.
-- **Choose precise verbs:** Simplify redundant phrasing such as “进行……的测量” to “测量……”. “测量” and “表征” are valid technical verbs. Use “标定”, “解耦”, “淬灭”, or “钳定” only when they describe the actual operation; do not substitute a different operation to sound more specialized.
+- **Choose precise verbs:** Simplify redundant phrasing such as “进行……的测量” to “测量……”. “测量” and “表征” are valid technical verbs. Use “标定”, “解耦”, “消融”, or “蒸馏” only when they describe the actual operation; do not substitute a different operation to sound more specialized.
 
 ## Preferred Patterns
 
@@ -315,6 +342,15 @@ Examples illustrate phrasing; they do not supply facts. Do not add data, mechani
 
 必要的限制应清楚说明，通常放在方法、讨论或局限部分。不要在摘要、引言、贡献段落、段首句和结论中反复强调。某句话离开限定就会让人误解时，应保留该限定。
 
+## 许可是上限
+
+写得直接，改变的是说法，不是主张的强度。项目有声明许可（CLAIMS-LICENCE.md，由 claim-calibration 产出）时，先读它：每条许可重述就是该主张在论文里能写到的最强版本。
+
+- 去掉保留词，不能让句子超过它的许可重述。
+- 许可删掉的机制从句（`M: asserted`）直接删除：去掉保留词不能放回，加上保留词也不能放回。
+- 许可标明位置的局限（`H: bounded`）保留在那个位置。
+- 没有许可时，上限就是稿件里的证据：因果或机制的说法，必须有测量支撑。
+
 ## 检查清单
 
 初稿或修改稿定稿前，检查是否存在：
@@ -369,6 +405,8 @@ Examples illustrate phrasing; they do not supply facts. Do not add data, mechani
 
 > 这或许说明，X 可能在一定程度上对 Y 产生潜在影响。
 
+推荐的那句是因果表述。只有证据（以及许可，如果有）支持 X 影响 Y 时才能这样写；如果没人测量过，应当删掉这个从句，而不是在两种说法之间挑一种。
+
 如果确实存在不确定性，说明它来自哪里：
 
 > 现有证据支持这一解释，但尚不能据此估计总体效应。
@@ -405,7 +443,7 @@ Examples illustrate phrasing; they do not supply facts. Do not add data, mechani
 - **直接呈现方案**：写明操作、参数、前置条件和结果。删除不提供实质信息的写作说明；“用于阐明机制”等表述若说明真实研究目的，应予保留。
 - **明确技术前提**：将“在条件允许时”等含糊表达改为原文有依据的具体前提，如“标定前提：……”。“仅在……时”“若欲……需要……”若承载必要条件，应保留或等义改写，不得直接改成执行动作而丢失限制；条件不明时应指出缺失信息。
 - **采用 SOP 语言**：直接说明操作规范，删去“切记”等说教语气，同时保留必要的禁止事项和技术结论。“不可互相替代”若表达真实限制，应保留；“两者独立记录并平行分析”仅在符合原操作要求时使用，不能替代不可互换的结论。
-- **使用准确技术动词**：将“进行……的测量”等冗余表达简化为“测量……”。“测量”“表征”本身就是准确动词；只有原操作确实对应“标定”“解耦”“淬灭”或“钳定”时才使用这些词，不得为显得专业而替换操作含义。
+- **使用准确技术动词**：将“进行……的测量”等冗余表达简化为“测量……”。“测量”“表征”本身就是准确动词；只有原操作确实对应“标定”“解耦”“消融”或“蒸馏”时才使用这些词，不得为显得专业而替换操作含义。
 
 ## 推荐句式
 

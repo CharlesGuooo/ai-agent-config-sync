@@ -53,10 +53,10 @@ mechanism your data reproduce. Otherwise use association wording.
 
 | ❌ over-claim | ✅ conservative |
 |---|---|
-| the first to | the first, to our knowledge / among the first to |
+| the first to | not located within the documented search boundary; name the nearest prior work |
 | novel (self-labeled) | name what is new; drop the label |
 | unprecedented | substantial / notable |
-| previously unknown | not extensively studied |
+| previously unknown | not located within the documented search boundary; name the nearest prior report |
 
 ### 3. Universality (one setting studied, all settings claimed)
 
@@ -109,7 +109,7 @@ If the number itself carries the weight, drop the adjective — the number speak
 | trap | safe replacement |
 |---|---|
 | "Our results demonstrate X." (X causal) | "Our results are consistent with X." |
-| "This is the first work to …" | "To our knowledge, among the first to …" |
+| "This is the first work to …" | "Within the documented search boundary we located no prior work that …; the nearest is [X]." |
 | "X plays a critical role in Y." | "X has been implicated in Y / may contribute to Y." |
 | "These findings have important implications for …" | "These findings provide a basis for further study of …" |
 | "X is a key driver of Y." | "X is associated with Y." |

@@ -9,10 +9,9 @@ in `journals_formatting.md` and `conferences_formatting.md`.
 | Audience | What to make explicit | Specialist reference |
 |---|---|---|
 | Multidisciplinary science | The scientific problem and supported implications outside the specialty | `nature_science_style.md` |
-| Biological research | The question, evidence for mechanism, resources, and alternatives | `cell_press_style.md` |
-| Clinical research | Population, design, estimand, uncertainty, harms, and clinical relevance | `medical_journal_styles.md` |
 | ML and vision research | Contribution, assumptions, evaluation conditions, and reproducibility | `ml_conference_style.md` |
 | NLP, HCI, mining/IR | Contribution appropriate to the track, evaluation, participants/data, and implications | `cs_conference_style.md` |
+| Robotics, speech, ML systems, 3D graphics | Venue mechanics: page budgets, videos, disclosure sections | `robotics_venues.md`, `speech_systems_venues.md`, `graphics_venues.md` |
 
 Venue choice should not change the underlying evidence. Do not upgrade an
 association to a causal mechanism, remove uncertainty to sound confident, or
@@ -21,10 +20,9 @@ invent benchmark wins to imitate a conference abstract.
 ## Abstract and summary
 
 Resolve the article type before choosing headings or numerical limits.
-Nature's referenced Article summary differs from Cell's citation-free Summary.
-Medical journals have different structured headings; a publisher-wide IMRaD
-formula is insufficient. Cell's eTOC/In Brief is a separate short summary from
-its Summary, and Highlights have character limits.
+Nature's referenced Article summary differs from the citation-free abstracts
+most conferences and journals require, and a publisher-wide IMRaD formula is
+insufficient.
 
 For a broad audience, use fewer unexplained terms and explain why the finding
 matters. For specialists, preserve the technical conditions required to assess
@@ -67,8 +65,7 @@ conceal a related submission, or invent additional experiments.
 
 Prefer direct sentences with a clear subject. First person and passive voice can
 both be appropriate; there is no publisher-wide requirement that IEEE prose be
-passive or all medical prose avoid first person. Follow an actual house rule if
-one applies.
+passive. Follow an actual house rule if one applies.
 
 Use graphics to explain evidence or the argument, not as decoration. A conceptual
 model should show which links are established and which are hypotheses. Figures

@@ -1,15 +1,15 @@
 # Citation Verification Guide
 
 ## Table of Contents
-- [AI Citation Error Rate Warning](#ai-citation-error-rate-warning)
+- [AI Citation Error Warning](#ai-citation-error-warning)
 - [6-Step Verification Workflow](#6-step-verification-workflow)
+- [Independent Verification Pass](#independent-verification-pass)
 - [API-Based Verification](#api-based-verification)
-- [Exa MCP Integration](#exa-mcp-integration)
 - [Citation Rules Quick Reference](#citation-rules-quick-reference)
 
-## AI Citation Error Rate Warning
+## AI Citation Error Warning
 
-**WARNING: AI-generated citations have a ~40% error rate.** Hallucinated references — papers that don't exist, wrong authors, incorrect years, fabricated DOIs — are a serious form of academic misconduct.
+**WARNING: references written from a language model's memory are often wrong or invented; published audits report high, model-dependent error rates.** Hallucinated references — papers that don't exist, wrong authors, incorrect years, fabricated DOIs — are a serious form of academic misconduct.
 
 **The Golden Rule**: NEVER generate BibTeX entries from memory. ALWAYS fetch programmatically.
 
@@ -21,7 +21,7 @@
 
 ## 6-Step Verification Workflow
 
-- [ ] **Step 1**: Search using Exa MCP or Semantic Scholar API
+- [ ] **Step 1**: Search with the project's literature tools (`paper-lookup` in `~/research-project/literature/`) or the Semantic Scholar, arXiv, DBLP or Crossref APIs
 - [ ] **Step 2**: Verify paper exists in 2+ sources (Semantic Scholar + arXiv/CrossRef)
 - [ ] **Step 3**: Retrieve BibTeX via DOI (programmatically, not from memory)
 - [ ] **Step 4**: Verify the claim you're citing actually appears in the paper
@@ -42,6 +42,58 @@ Keep these layers separate in user-facing output:
 A local citation key, `.bib` match, DOI, or metadata hit is not enough to claim
 Layer 3. When Layer 3 is not checked, write `CITATION_SUPPORT_NEEDED` or tell
 the author that claim-level support remains unverified.
+
+## Independent Verification Pass
+
+A check run in the same context that wrote the citations consults the same memory
+that produced them, so it tends to confirm its own mistakes. Check by retrieval,
+and as independently as the session allows. `bibtex-manager` (in
+`~/research-project/literature/`) checks each `.bib` entry against its record;
+this pass checks the sentences that cite them.
+
+**When.** Every full or multi-section draft and anything about to be submitted,
+and any shorter draft that carries three or more citations.
+
+**How independent** (state which applied in the delivery note):
+
+1. **A fresh agent.** If the session can start a subagent with a clean context, give
+   it only the drafted prose with its citation marks and the reference list, not
+   the drafting conversation, and have it check every entry by retrieval. Preferred.
+2. **The same agent, by retrieval.** Rebuild every entry from what the search
+   returns now, never from memory, and check each citing sentence against it.
+   Weaker; say so.
+3. **No retrieval available.** Cite only references the author supplied, only at
+   citation level, add none, and say that the citations were not independently
+   verified.
+
+**Per entry.**
+
+- Search with more than one query form: the exact title; the first author with key
+  terms and year; the key terms alone. Compare title, authors, year and venue with
+  what comes back.
+- A failed search is not a missing paper. Errors, timeouts, rate limits, or every
+  query coming back empty at once mean the search failed: the entry is
+  `INCONCLUSIVE`, never `NOT_FOUND`.
+- Check the citing sentence against the level of source you hold. "X et al.
+  studied Y" needs only a matching record. A number, a method detail or a
+  limitation of theirs needs their text.
+
+| Status | Means | Do |
+|--------|-------|----|
+| `VERIFIED` | Record found, metadata match, sentence at the right level | Keep |
+| `METADATA_MISMATCH` | The work exists, but authors, year or venue differ | Correct the entry from the record; if the sources disagree with each other, hold it for the author |
+| `NOT_FOUND` | The searches ran normally and none found it | Remove the citation and the claim resting on it, or replace it with a real source found by search |
+| `OVERCLAIM` | Real work, but the sentence says more than the source you hold supports | Rewrite the sentence down to what the source supports |
+| `INCONCLUSIVE` | The search itself failed | Retry; if it keeps failing, hold the entry and tell the author. Never mark it verified, never delete it |
+
+**Done** when no entry is left as `NOT_FOUND`, `METADATA_MISMATCH` or `OVERCLAIM`.
+Entries held for the author are listed in the delivery note. Fix only the
+sentences affected, then check them again.
+
+**Limits.** The pass catches invented references, wrong metadata and record-only
+sources quoted as if read in full. It cannot tell whether a real paper's finding
+is itself right, and it does not catch invented numbers or details outside the
+citations.
 
 ## API-Based Verification
 
@@ -93,21 +145,6 @@ def search_arxiv(query: str, max_results: int = 5):
         arxiv_id = entry.find("atom:id", ns).text.strip().split("/")[-1]
         print(f"{title} [arXiv:{arxiv_id}]")
 ```
-
-## Exa MCP Integration
-
-For the best paper search experience, install Exa MCP:
-
-```bash
-# Claude Code
-claude mcp add exa -- npx -y mcp-remote "https://mcp.exa.ai/mcp"
-```
-
-Exa enables searches like:
-- "Find papers on RLHF for language models published after 2023"
-- "Search for transformer architecture papers by Vaswani"
-
-Then verify results with Semantic Scholar API and fetch BibTeX via DOI.
 
 ## Citation Rules Quick Reference
 

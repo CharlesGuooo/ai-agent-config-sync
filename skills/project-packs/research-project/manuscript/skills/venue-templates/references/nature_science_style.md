@@ -81,9 +81,9 @@ asterisk.
 In the Discussion, distinguish observation, mechanistic inference, and
 speculation. Compare alternative explanations and prior studies fairly.
 Acknowledge limitations where they affect a claim, rather than using a generic
-closing disclaimer. Do not assert an essential biological role from a single
-knockout result without considering viability, off-target effects, rescue, and
-other relevant explanations.
+closing disclaimer. Do not assert that a component is essential from a single
+ablation without considering tuning, capacity, seeds, and other relevant
+explanations.
 
 ## Methods
 

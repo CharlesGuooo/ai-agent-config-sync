@@ -26,13 +26,6 @@ TEMPLATES = {
             "source": "https://www.nature.com/nature/for-authors/initial-submission",
             "requirements": "Initial submissions are format-flexible within reason; check the exact article type.",
         },
-        "plos-one": {
-            "file": "plos_one.tex",
-            "full_name": "PLOS ONE-oriented article scaffold",
-            "status": "Drafting scaffold; compare with the current official PLOS LaTeX package.",
-            "source": "https://journals.plos.org/plosone/s/submission-guidelines",
-            "requirements": "Follow the current PLOS ONE submission and file-upload instructions.",
-        },
         "neurips-2026": {
             "file": "neurips_article.tex",
             "full_name": "NeurIPS 2026 paper wrapper",
@@ -65,8 +58,7 @@ TEMPLATES = {
             "requirements": "Author-year citations using the bundled elsarticle-harv.bst.",
         },
     },
-    # This copy ships journal templates only: posters live in latex-posters (~/research-project/talks/),
-    # and the grant scaffolds were dropped with research-grants.
+    # This copy ships journal templates only: posters live in latex-posters (~/research-project/talks/).
 }
 
 
@@ -130,7 +122,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Query templates actually bundled with venue-templates"
     )
-    parser.add_argument("--venue", help="Venue or agency name")
+    parser.add_argument("--venue", help="Venue name")
     parser.add_argument(
         "--type",
         choices=["journals", "all"],

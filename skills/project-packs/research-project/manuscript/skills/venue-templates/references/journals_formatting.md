@@ -2,7 +2,7 @@
 
 Journal requirements vary by journal, article type, and submission stage. Publisher-wide conventions are useful for discovery but do not replace the target journal's current Guide for Authors.
 
-**Reviewed:** 2026-10-01
+**Reviewed:** 2026-10-01; AI-journal entries added 2026-12-01.
 
 ## Verification Workflow
 
@@ -16,6 +16,54 @@ Before formatting:
 6. use the official template only when the journal requires or recommends it.
 
 Do not apply rules from a flagship journal to every journal in the same publisher family.
+
+## AI and ML Journals
+
+Checked on the official pages on **2026-12-01**. Journals take submissions year-round, but their rules still change: read the journal's current author page before formatting.
+
+### TMLR (Transactions on Machine Learning Research)
+
+**Official sources:** https://jmlr.org/tmlr/author-guide.html, https://jmlr.org/tmlr/submissions.html, https://jmlr.org/tmlr/editorial-policies.html, https://jmlr.org/tmlr/acceptance-criteria.html
+
+- Submitted on OpenReview; the official style file is at https://github.com/JmlrOrg/tmlr-style-file. Changing the style's formatting, font or layout can mean rejection without review.
+- Double-blind, with open reviewing: submissions and reviews become public. Preprints are allowed if they do not link to a version with author names.
+- No fixed length; length must be justified by content. Reviews are due within 2 weeks for submissions up to 12 pages of main content (before references) and 4 weeks beyond that, so a longer paper takes longer.
+- Acceptance asks whether the claims are supported by accurate and convincing evidence, and whether some part of TMLR's audience would be interested; novelty is not a criterion. That makes TMLR a natural home for analysis papers and careful negative results.
+- A Broader Impact statement is required when the work carries a significant risk of harm. Supplementary material up to 100 MB (PDF or ZIP), anonymised.
+- Not accepted: expanded versions of conference papers, and (from 2026-09-01) survey papers.
+- Conference route: papers with a J2C certification can be presented in the journal-to-conference track of NeurIPS, ICLR or ICML (https://neurips.cc/public/JournalToConference).
+
+### JMLR (Journal of Machine Learning Research)
+
+**Official sources:** https://www.jmlr.org/author-info.html, https://www.jmlr.org/format/format.html, https://www.jmlr.org/format/authors-guide.html
+
+- Own submission system; the JMLR LaTeX style (`jmlr2e.sty`, https://github.com/JmlrOrg/jmlr-style-file) is required, and other formats are rejected without review.
+- Submissions are not anonymised (the title page carries the corresponding author); a cover letter is required.
+- As checked on 2026-12-01: papers over 35 pages take longer to review, and papers over 50 pages need a justification in the cover letter and may be desk rejected (counts include appendices); the abstract is at most 200 words. Re-read the author page before relying on these numbers.
+- No simultaneous submission elsewhere. An extended conference paper must extend the published results substantively and attach the earlier paper.
+
+### IEEE TPAMI (Transactions on Pattern Analysis and Machine Intelligence)
+
+**Official sources:** https://www.computer.org/csdl/journal/tp (Author Information page), https://template-selector.ieee.org/
+
+- Use the IEEE Template Selector; a template is required for journal submissions. ORCID is required for all IEEE publications.
+- Single-anonymous review by default; double-anonymous review only on request, at the editor-in-chief's discretion.
+- Page limits by article type include references and author biographies, and over-length pages are charged. As checked on 2026-12-01, a regular paper is 12 double-column pages, submissions may run to 18 subject to over-length charges, and the abstract is 100–200 words. Read the current limits and charges on the Author Information page before relying on them.
+- All appendices count as supplemental material and go in separate files.
+- A journal version of a conference paper must be a substantial revision; no submissions under review elsewhere, conference proceedings included.
+- AI-generated content is disclosed in the acknowledgments (IEEE policy).
+
+### Robotics, graphics and visualisation journals
+
+- **IEEE RA-L and T-RO:** see `robotics_venues.md` (both have routes to present at ICRA or IROS).
+- **ACM TOG, Computer Graphics Forum, IEEE TVCG:** see `graphics_venues.md`.
+
+### Journals on publisher templates
+
+Several AI journals use their publisher's generic template, so the publisher sections below apply:
+IJCV and Machine Learning (Springer), Artificial Intelligence and Pattern Recognition (Elsevier,
+`elsarticle`), IEEE Transactions titles (IEEE Template Selector), and ACM journals (`acmart`).
+Always confirm in the journal's own Guide for Authors.
 
 ## Nature Portfolio
 
@@ -32,16 +80,16 @@ Nature states that initial submissions are flexible in format within reason. Aut
 For Articles, the formatting guide describes:
 
 - a fully referenced summary paragraph, ideally no more than 200 words;
-- typical final print lengths that differ for physical-science and biological/clinical/social-science papers; and
+- typical final print lengths that differ by field; and
 - detailed figure, reference, methods, and reporting requirements.
 
 Use `assets/journals/nature_article.tex` only as a writing scaffold. It is not an official Nature class or a guarantee of compliance.
 
 ### Other Nature Portfolio journals
 
-Open the exact journal's **Submission Guidelines**. Some Nature Portfolio journals explicitly accept PDF, Word, or compiled TeX/LaTeX for a format-flexible initial submission, while others provide journal-specific structure and final-format instructions.
+Open the exact journal's **Submission Guidelines**; for AI work this is usually Nature Machine Intelligence or Nature Communications. Some Nature Portfolio journals explicitly accept PDF, Word, or compiled TeX/LaTeX for a format-flexible initial submission, while others provide journal-specific structure and final-format instructions.
 
-Do not assume that Nature, Nature Communications, Scientific Reports, and subject journals share one word limit or template.
+Do not assume that Nature, Nature Communications, Nature Machine Intelligence, Scientific Reports, and subject journals share one word limit or template.
 
 ## Science Family
 
@@ -49,38 +97,9 @@ Do not assume that Nature, Nature Communications, Scientific Reports, and subjec
 
 - Science author instructions: https://www.science.org/content/page/instructions-authors
 
-Resolve the exact journal and contribution type before applying length, abstract, reference, or supplementary-material rules. Fresh Science author-page retrieval was blocked in this audit; this skill therefore does not assert a current Science word or reference limit. Science, Science Advances, and specialist journals have different workflows.
+Resolve the exact journal and contribution type (Science, Science Advances, Science Robotics) before applying length, abstract, reference, or supplementary-material rules. Fresh Science author-page retrieval was blocked in the 2026-10-01 audit; this skill therefore does not assert a current Science word or reference limit.
 
 No Science template is bundled in this skill. Use the official instructions and files provided by the target journal.
-
-## PLOS
-
-**Official resources**
-
-- PLOS ONE submission guidelines: https://journals.plos.org/plosone/s/submission-guidelines
-- PLOS ONE LaTeX package: https://journals.plos.org/plosone/s/latex
-
-PLOS supplies an official LaTeX package and BibTeX style for LaTeX submissions. Follow the target PLOS journal's package and upload instructions; manuscript and figure-file handling can be specific to the journal and submission stage.
-
-`assets/journals/plos_one.tex` is a drafting scaffold, not a substitute for the current PLOS package.
-
-## Cell Press
-
-**Official starting point**
-
-- Cell author resources: https://www.cell.com/cell/authors
-
-Check the exact journal and article type for:
-
-- Summary and Highlights limits;
-- graphical abstract or eTOC requirements;
-- STAR Methods or other methods structure;
-- Resource Availability and Lead Contact sections;
-- Limitations of the Study;
-- data/code availability declarations; and
-- generative-AI or AI-assisted-technology declarations.
-
-No Cell Press LaTeX template is bundled. Use `references/cell_press_style.md` for writing guidance and the official author resources for submission requirements. Current Cell reference citations are numbered superscripts, not the older author-year style.
 
 ## IEEE
 
@@ -124,17 +143,12 @@ The six bundled Elsevier files match the official CTAN `elsarticle` 3.5 bundle (
 
 Official package: https://ctan.org/pkg/elsarticle
 
-## Other Publisher and Society Starting Points
+## Other Publisher Starting Points
 
 | Publisher or journal | Official starting point | Key caution |
 |---|---|---|
-| Springer Nature journals | Target journal's “Submission Guidelines” | Template and reference style vary by journal |
-| BMC | https://link.springer.com/brands/bmc/why-publish-with-bmc | Article type and declaration sections vary |
-| Frontiers | https://www.frontiersin.org/guidelines/author-guidelines | Check article-type limits and required statements |
+| Springer Nature journals (IJCV, Machine Learning) | Target journal's “Submission Guidelines” | Template and reference style vary by journal |
 | PNAS | https://www.pnas.org/author-center | Check article type and current significance-statement rules |
-| APS / PRL | https://journals.aps.org/authors | Use current REVTeX and journal-specific length rules |
-| NEJM | https://www.nejm.org/author-center | Use article-type instructions and reporting guidelines |
-| The Lancet | https://www.thelancet.com/what-we-publish | Use journal and article-type author guidance |
 
 ## What to Extract From Author Instructions
 
@@ -160,7 +174,7 @@ Official package: https://ctan.org/pkg/elsarticle
 
 - authorship and contributor roles;
 - competing interests and funding;
-- ethics approval, consent, and trial registration;
+- ethics approval and consent for studies with human participants;
 - data, code, and materials availability;
 - preprint and related-manuscript policy;
 - reporting guideline/checklist; and
@@ -182,7 +196,6 @@ Use this order:
 Only these journal-oriented assets are present:
 
 - `assets/journals/nature_article.tex`
-- `assets/journals/plos_one.tex`
 - `assets/journals/neurips_article.tex`
 - three Elsevier `elsarticle` examples and their `.bst` files
 
@@ -196,7 +209,7 @@ If a template is not in this list, obtain it from the official source. Do not in
 - [ ] Official template used if required
 - [ ] Length and display-item limits checked
 - [ ] Required reporting guideline and checklist included
-- [ ] Ethics, consent, trial registration, and disclosures complete
+- [ ] Ethics, consent, and disclosures complete
 - [ ] Data/code/materials statements complete
 - [ ] Figures and tables meet current technical requirements
 - [ ] Source archive and PDF reviewed in the submission portal

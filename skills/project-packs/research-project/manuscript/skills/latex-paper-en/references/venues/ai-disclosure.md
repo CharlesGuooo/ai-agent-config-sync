@@ -23,19 +23,23 @@ drafting text, generating code, or producing analysis.
 | Springer Nature | "AI-assisted copy editing" exempt | generative use recorded | Methods | AI-generated images forbidden; LLM not an author |
 | Elsevier | grammar/spelling exempt | all other generative use declared | a "Declaration of Generative AI…" statement before the references | published with the paper |
 | Science | — | AI use disclosed | cover letter **and** in the paper | undisclosed use can be misconduct |
-| ICMJE journals (medical) | — | AI use disclosed | cover letter **and** manuscript (Section V, 2026-01) | undisclosed use can constitute misconduct |
 
 ## Practical guidance
 
 - arXiv: generative AI cannot be listed as an author; significant use should be
   disclosed per field convention. Since 2025-10-31, arXiv CS review/survey/position
   articles need proof of peer review at a journal/conference (workshops do not count).
-- A cover letter is the right place for disclosure at medical/ICMJE journals,
-  Science, and many Elsevier titles; ML conferences use checklists or a dedicated
-  section instead. See `cover-letter` skill for the letter-side declaration.
+- A cover letter is the right place for disclosure at Science and many Elsevier
+  titles; ML conferences use checklists or a dedicated section instead. See
+  `cover-letter` skill for the letter-side declaration.
+- Several 2027 calls now make a named disclosure section mandatory (for example
+  CVPR 2027's "LLM Usage Statement", Interspeech 2027's "Generative AI Use
+  Disclosure", MLSys 2027's "AI Usage Disclosure"); `venue-templates` keeps the
+  dated venue notes. Read the current call: these sections are new and change yearly.
 - When in doubt, disclose. Disclosure is never penalized; undisclosed significant
   use is, at several venues, grounds for desk rejection or a misconduct finding.
 
-> Sources: per-venue 2026 author guides and CFPs; ICMJE 2026-01 Recommendations;
-> IEEE / ACM / Springer Nature / Elsevier AI policy pages; arXiv help/blog.
+> Sources: per-venue 2026 author guides and CFPs; IEEE / ACM / Springer Nature /
+> Elsevier AI policy pages; arXiv help/blog. The 2027 disclosure sections were read
+> on the official calls on 2026-12-01 (see `venue-templates`).
 > See the parent audit's `latex-paper-en-venue-factcheck.md` for the full citation list.

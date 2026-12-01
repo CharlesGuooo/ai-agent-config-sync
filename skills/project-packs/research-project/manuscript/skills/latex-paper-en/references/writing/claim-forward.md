@@ -72,6 +72,8 @@ If answering any question required deleting a comparison, a result, or a caveat,
 
 The over-claim guard corrects downward (evidence weaker than the wording). Claim-forward corrects upward (wording weaker than the evidence). They meet at the same ladder: a claim-forward rewrite may raise a verb only to the rung the evidence already supports, and the guard's reverse-calibration list ("when NOT to hedge") names the cases where strong wording is earned. When unsure, leave the verb and fix only the order.
 
+When the project has a claims licence (`CLAIMS-LICENCE.md`, from `claim-calibration`), its licensed restatement is the top rung: no rewrite rises above it, and a clause the licence removed is not brought back, hedged or not.
+
 ## Attribution
 
 Adapted, with the rejections noted above, from two MIT-licensed skills:

@@ -11,6 +11,7 @@ description: >-
   ledger", "did I define all acronyms", "notation consistency". Especially useful
   for math/systems papers (3DGS, NPU operators, world models) where a single
   symbol or term used two ways confuses reviewers.
+allowed-tools: Read, Write, Edit, Grep, Glob, Bash
 metadata:
   category: research
   tags: [terminology, notation, acronyms, consistency, writing]
@@ -47,7 +48,12 @@ Create/maintain a `TERMINOLOGY.md` next to the paper with the agreed canonical f
 ```
 Rules: define each acronym **once**, at first use, as "Full Name (ACR)"; use the
 acronym consistently thereafter; pick one spelling/hyphenation per concept; reserve each
-math symbol for one meaning.
+math symbol for one meaning. Never coin a name for the author's method, module or concept: a
+missing or ambiguous name is a question for the author. When the author renames a term, change
+every occurrence and the ledger in the same pass.
+
+Work from someone else's paper (a talk deck, a translation) the same way: extract the PDF's
+text first, build the ledger from it before writing, and keep the paper's own names.
 
 ### 3. Enforce
 For each non-canonical variant the scan found, fix occurrences to the canonical form

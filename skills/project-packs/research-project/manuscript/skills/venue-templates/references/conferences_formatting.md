@@ -2,7 +2,15 @@
 
 Current-year conference rules change independently by track. Use this guide to find the authoritative source and to understand the scope of the rule; do not carry a page limit or style file into another year.
 
-**Reviewed:** 2026-10-01
+**Reviewed:** 2026-10-01; NeurIPS tracks, CVPR 2027, ECCV, ICCV and COLM added 2026-12-01.
+Robotics venues are in `robotics_venues.md`, speech and ML-systems venues in
+`speech_systems_venues.md`, 3D vision and graphics venues in `graphics_venues.md`, and the
+paper checklists in `checklists.md`.
+
+**Read the current call first.** Every entry below is a dated snapshot of a cycle that may
+already be closed. Before planning pages or sections, open the official call for the cycle you
+are submitting to, confirm each number you rely on, and record the URL and date in the
+compliance note.
 
 ## How to Use This Guide
 
@@ -39,7 +47,28 @@ Official instructions and files override every summary below.
 
 **Template rule**
 
-Use the exact NeurIPS 2026 package. The bundled `assets/journals/neurips_article.tex` is only a wrapper and requires the official `neurips_2026.sty` and checklist files.
+Use the exact NeurIPS 2026 package. The bundled `assets/journals/neurips_article.tex` is only a wrapper and requires the official `neurips_2026.sty` and checklist files. The official 2026 kit (`neurips_2026.tex`, `checklist.tex`, `neurips_2026.sty`) is at https://media.neurips.cc/Conferences/NeurIPS2026/Formatting_Instructions_For_NeurIPS_2026.zip (checked 2026-12-01). Checklist items and how to answer them: `checklists.md`.
+
+### NeurIPS 2026 — Evaluations & Datasets Track
+
+**Official source** (checked 2026-12-01): https://neurips.cc/Conferences/2026/CallForEvaluationsDatasets
+
+- Formerly the Datasets & Benchmarks Track; it "follows the NeurIPS Main Track Call for Papers in terms of requirements and timelines", so the main-track page limit and checklist apply.
+- Authors of datasets must document them in the Croissant machine-readable format and include the Croissant file with the OpenReview submission; the 2026 call requests both the core and the Responsible AI fields.
+- Datasets and code must be properly hosted, accessible to reviewers, ACs and SACs, and clearly documented at submission; code release is required at submission when the primary contribution is a reusable executable artifact; accepted papers must have code and datasets documented and public by the camera-ready deadline. Non-compliance justifies desk rejection.
+- Review is double-blind by default; a dataset that cannot be anonymised can request single-blind review in the submission form. All papers use the default double-blind LaTeX format.
+- Writing the paper itself: `paper-writing`'s `references/benchmark-paper.md`.
+
+### NeurIPS 2026 — Position Paper Track
+
+**Official source** (checked 2026-12-01): https://neurips.cc/Conferences/2026/CallForPositionPapers
+
+- A position paper argues for what should be done, rather than reporting an advance already made; the central claim must be statable in under three sentences. Literature reviews, and papers that fit another track, are out.
+- Same formatting as the main track, including the 9-page limit and double-blind preparation; the kit option is `\usepackage[position]{neurips_2026}`. No paper checklist is required for position papers.
+- Required wording: the title states the position; the abstract contains "This position paper argues that …"; the introduction states the position in bold. An optional Alternative Views section goes in the main body, not an appendix. A rationale of at most 250 words goes in the submission form, not the paper.
+- AI use is stricter than the main track: the paper must be substantially written by the human authors, with AI limited to copy-editing.
+- Judged on novelty, rigour and significance of the contribution to a debate of contemporary interest, on being well argued, and on inviting discussion and refutation.
+- Writing the paper itself: `paper-writing`'s `references/position-paper.md`.
 
 ### ICML 2026 — Main Track
 
@@ -96,6 +125,47 @@ Use the exact NeurIPS 2026 package. The bundled `assets/journals/neurips_article
 - CVPR discourages new contributions or unrequested experimental results in rebuttals; a general recommendation to add new experiments does not override this policy.
 - It must remain anonymous and may not add external material.
 
+**Author kit:** "CVPR 2026 Submission Template", https://github.com/cvpr-org/author-kit/archive/refs/tags/CVPR2026-v1(latex).zip (checked 2026-12-01; includes the rebuttal template).
+
+### CVPR 2027
+
+**Official sources** (checked 2026-12-01): https://cvpr.thecvf.com/Conferences/2027/CallForPapers, https://cvpr.thecvf.com/Conferences/2027/AuthorGuidelines
+
+- The paper deadline (16 November 2026) has passed; the kit is at https://media.eventhosts.cc/Conferences/CVPR2027/author-kit-CVPR2027-v1-latex.zip.
+- New in 2027: every submission must include a section titled "LLM Usage Statement" after the main text and before the references. It does not count toward the page limit, and a paper without it is rejected without review. The call said the detailed LLM guidelines were still being finalised; re-read them before the camera-ready.
+
+### ECCV 2026 (biennial, even years)
+
+**Official sources** (checked 2026-12-01): https://eccv.ecva.net/Conferences/2026/CallForPapers, https://eccv.ecva.net/Conferences/2026/SubmissionPolicies, https://eccv.ecva.net/Conferences/2026/AuthorGuide
+
+- Up to 14 pages including figures and tables, in Springer's LNCS style, plus pages containing only cited references; no appendices in the main submission (they go in the supplementary material, which has its own deadline). Camera-ready: 15 pages excluding references.
+- Use the "ECCV 2026 Author Kit for LaTeX" (https://github.com/paolo-favaro/paper-template); the template changed since ECCV 2024, and another font means desk rejection. Word users must use the official Springer LNCS Word template.
+- Double-blind; reviews and responses are never made public.
+- Supplementary material may hold videos, proofs, extra figures and analyses, but not results from an improved method or a corrected paper; no links in it.
+- Rebuttal: one page including references, two-column, on the ECCV rebuttal template; longer responses are not reviewed.
+- Dual submission: nothing substantially similar under review elsewhere during the review period; a "publication" is a written work longer than four pages excluding references, and arXiv preprints are not publications.
+- The 2026 conference has taken place; the next ECCV is 2028. Read its call when posted.
+
+### ICCV (biennial, odd years)
+
+**Official source** (checked 2026-12-01): https://iccv.thecvf.com/Conferences/2025/AuthorGuidelines
+
+- ICCV 2025: up to eight pages including figures and tables, in the ICCV style, plus pages containing only cited references; longer papers are rejected without review. Kit: https://media.eventhosts.cc/Conferences/ICCV2025/ICCV2025-Author-Kit-Feb.zip.
+- Double-blind; reviews never public. Paper and supplementary share one deadline; supplementary links only when absolutely necessary, under the call's conditions.
+- Rebuttal: one page on the kit's rebuttal template, with no links to external material.
+- Dual submission counts a 20% overlap as substantially similar; a publication is longer than four pages excluding references.
+- ICCV 2027 (Hong Kong) has a site but no paper call yet; do not assume the 2025 rules carry over.
+
+### COLM 2026
+
+**Official sources** (checked 2026-12-01): https://colm.cc/Conferences/2026/CallForPapers, https://colm.cc/Conferences/2026/SubmissionInstructions (colmweb.org now redirects to colm.cc)
+
+- Strict 9-page limit for the main text, with unlimited pages for citations and for appendices after the bibliography; reviewers need not read appendices. Optional ethics statement, reproducibility statement and acknowledgment, at most one page each, do not count.
+- COLM uses its own template (https://github.com/COLM-org/Template/releases/tag/2026); do not let packages such as `geometry` alter its parameters. The bundled `assets/venues/colm2025/` kit is a year older.
+- Double-blind; accepted papers and their reviews are made public after decisions.
+- LLM use must be disclosed in the paper, except minor help with writing or code.
+- No simultaneous review at another conference. The 2027 call is not posted yet.
+
 ## ARR and CHI 2026
 
 - [ARR current call](https://aclrollingreview.org/cfp): long/short papers use 8/4 content pages; Limitations are required after the conclusion, outside the content limit. Verify appendix and ethical-considerations placement in the call. ARR reviews are not public merely because the system uses OpenReview. The October 2026 cycle introduces a qualified service-contributor requirement and capacity caps; check the call before promising review.
@@ -115,11 +185,10 @@ The following links are discovery starting points, not cached requirements.
 | ACM SIGKDD | https://kdd.org/ | Check the exact track; limits differ |
 | ACM SIGIR | https://sigir.org/ | Check the target year's call |
 | USENIX Security | https://www.usenix.org/conferences/security | Check the current submission cycle and artifact rules |
-| ISMB | https://www.iscb.org/conferences-events/about-ismb | Check the proceedings track and journal instructions |
-| RECOMB | https://www.recomb.org/ | Check the target year's Springer/author kit |
-| PSB | https://psb.stanford.edu/ | Check the current author instructions |
 | IEEE conferences | https://conferences.ieeeauthorcenter.ieee.org/ | Use the conference-selected IEEE template |
-| ICRA | https://www.ieee-ras.org/conferences-workshops/fully-sponsored/icra | Check the current author kit and page charges |
+| CoRL, RSS, ICRA, IROS | See `robotics_venues.md` | Dated 2026-12-01 notes and official links |
+| Interspeech, ICASSP, MLSys | See `speech_systems_venues.md` | Dated 2026-12-01 notes and official links |
+| SIGGRAPH, SIGGRAPH Asia, Eurographics, 3DV, IEEE VIS | See `graphics_venues.md` | Dated 2026-12-01 notes and official links |
 
 Do not assume that last year's page limit, review model, supplement policy, or class options survived unchanged.
 

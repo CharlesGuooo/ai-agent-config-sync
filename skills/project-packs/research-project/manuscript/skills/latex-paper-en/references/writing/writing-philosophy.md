@@ -62,12 +62,17 @@ Your paper is NOT a collection of experiments — it's a story with ONE clear co
 - ❌ "performance" → ✅ "accuracy" or "latency" (say what you mean)
 - ❌ "significant" → ✅ "statistically significant (p < 0.05)" or remove
 
-### Eliminate Hedging
-Drop "may" and "can" unless genuinely uncertain.
-- ❌ "This may improve performance" → ✅ "This improves accuracy by 3.2%"
+### Match the Licence, Then Drop Excess Hedging
+Wording is capped by the evidence and, when the project has one, by the claims licence
+(`CLAIMS-LICENCE.md`, from `claim-calibration`): its licensed restatement is the strongest
+sentence allowed. Below that ceiling, drop "may" and "can" unless genuinely uncertain.
+- ❌ "This may improve performance" → ✅ "This improves accuracy by 3.2%" (when the number is measured and licensed)
+- A mechanism clause the licence removed is deleted, not reworded with or without a hedge.
 
-### Avoid Incremental Vocabulary
-- ❌ "combine," "modify," "expand" → ✅ "develop," "propose," "introduce"
+### Describe the Operation as It Is
+Use the verb that matches what was done. If the method combines or modifies existing parts,
+say so and name them; the contribution is in what the combination achieves, not in a
+grander verb.
 
 ### Delete Intensifiers
 - ❌ "provides *very* tight approximation" → ✅ "provides tight approximation"
@@ -97,7 +102,7 @@ Drop "may" and "can" unless genuinely uncertain.
 | Section | Length | Key Requirements |
 |---------|--------|-----------------|
 | **Abstract** | 150-250 words | 5-sentence formula; delete generic openings |
-| **Introduction** | 1-1.5 pages max | 2-4 bullet contribution list; methods should start by page 2-3 |
+| **Introduction** | 1-1.5 pages max | Contribution list with one bullet per licensed claim (no fixed count); methods should start by page 2-3 |
 | **Methods** | As needed | Enable reimplementation; all hyperparameters listed |
 | **Experiments** | Main body | State claim before each experiment; error bars mandatory |
 | **Related Work** | 1-1.5 pages | Organize methodologically; each cited work needs individual discussion; max 2 clustered citations |
@@ -105,7 +110,7 @@ Drop "may" and "can" unless genuinely uncertain.
 
 ### Introduction Must Include:
 - Clear problem statement
-- 2-4 bullet contribution list (max 1-2 lines each)
+- Contribution list (max 1-2 lines each), as many bullets as the claims licence supports
 - Brief approach overview
 - **Citation integration**: Each cited work must be accompanied by a brief description of its contribution, method, or limitation — max 2 clustered citations without discussion (see style-guide.md Anti-Citation-Stacking Rules)
 

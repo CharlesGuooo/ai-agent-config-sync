@@ -90,7 +90,7 @@ Not for: planning or drafting a paper from scratch, or deciding what the prose s
 - `logic` for cross-section alignment / funnel / contribution drift (add `--motivation-thread` for whole-paper promise/closure maps); `literature` only for Related Work organization or gap derivation; `experiment` for results/discussion/baseline/ablation concerns even when phrased as "logic".
 - If the user asks to draft, rewrite, restructure or reviewer-polish a section, or asks for paragraph roles, mini-outlines, reverse outlines or claim-evidence maps, that is `paper-writing`'s job — hand off rather than attempting it here. This skill decides how the .tex file behaves, not what the prose says. Prefer the diagnostic modules when the user asks to check whether something is wrong.
 - `deai --tier light|medium|heavy` gives graded D1-D5 dimension analysis; omit `--tier` for defaults.
-- `claim-forward` for under-claiming (claim after caveat, self-weakening words, hedge stacks, negative close); it reorders and rewords only and never deletes a limitation — strengthen wording only up to the evidence rung in `references/evidence/over-claim-guard.md`.
+- `claim-forward` for under-claiming (claim after caveat, self-weakening words, hedge stacks, negative close); it reorders and rewords only and never deletes a limitation — strengthen wording only up to the evidence rung in `references/evidence/over-claim-guard.md`, and never above the project's claims licence (`CLAIMS-LICENCE.md`) when it has one.
 - On script failure: stop, report the exact command and exit code, and suggest the smallest fallback — do not silently switch modules.
 - Full decision notes: `references/modules/routing-rules.md`.
 

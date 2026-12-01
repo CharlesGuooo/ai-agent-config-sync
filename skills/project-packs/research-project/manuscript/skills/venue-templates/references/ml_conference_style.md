@@ -2,7 +2,7 @@
 
 **Reviewed: 2026-10-01.** Applies to drafting for NeurIPS, ICML, ICLR, CVPR,
 and related ML/vision venues. The exact year, track, and submission stage control
-formatting. ICCV and ECCV have independent instructions.
+formatting. ICCV and ECCV have independent instructions (see `conferences_formatting.md`).
 
 ## Primary sources
 

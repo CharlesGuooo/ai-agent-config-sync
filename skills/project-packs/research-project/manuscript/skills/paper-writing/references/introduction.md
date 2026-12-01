@@ -60,8 +60,63 @@ graph LR
 
 1. Introduce the paper's task.
 2. Use prior methods to lead to the technical challenge we solve.
-3. Present xx contributions to solve this technical challenge.
+3. Present the contributions that solve this technical challenge (as many as the claims licence supports; see SKILL.md).
 4. Explain technical advantages of our contributions and explicitly express our new insight. (important)
+
+## Position the Paper Before Choosing a Template
+
+Decide what kind of contribution carries the paper, because it decides where the introduction
+spends its words.
+
+- **Technique paper.** The problem, its benchmark and its strongest method already exist; the
+  paper does it better. Most of the introduction explains the key idea, the goal can be stated
+  in a single transitional sentence, and the reader will compare against the strongest existing
+  method.
+- **New problem or setting paper.** The contribution is a framing: a setting, a task definition
+  or a problem treated in a form the prior work did not use. Most of the introduction defines
+  that framing and argues it is worth adopting; the key idea mainly shows that the new
+  definition is workable. The first contribution is the formulation.
+- **Benchmark or dataset paper.** Use `benchmark-paper.md`.
+
+Mislabeling distorts the paper: dressing a better method up as a new problem inflates it, and
+presenting a new framing as just another method hides what is new. Claiming a new setting needs
+evidence that it is new: the documented search boundary (`FIELD-MAP.md` or the project's search
+log) and the nearest prior framing, named. Write "not located within the documented search
+boundary", never "has not been studied".
+
+## Running Example
+
+A running example is one concrete case that the introduction opens with (often the teaser,
+Figure 1) and the rest of the paper keeps using.
+
+- **Taken from the author's material.** It comes from the author's data, runs or deployment.
+  If the author has none, write the opening from their problem statement and ask for one in
+  the notes. Never invent one.
+- **Concrete.** It names the real input: the dataset, the prompt, the scene, the robot task.
+  Stand-in names ("object A", "model X") make it look made up.
+- **Small but complete.** One figure holds it, yet nothing essential about the difficulty is
+  missing from it.
+- **It shows the failure.** The strongest prior method gets it wrong, and that failure is
+  observed in a run or shown in the prior paper's own results, not imagined. An example every
+  method already solves motivates nothing.
+- **It returns.** The method section walks it through, and the experiments revisit it as a case
+  study. One example for the whole paper, not one per section.
+
+## Alignment Checks Before Drafting
+
+Check the plan, not the prose. Repair a failing check in the plan first: prose written over a
+broken chain only hides the break.
+
+1. The running example from the opening reappears where the method is introduced.
+2. Every challenge traces to a limitation stated in the prior-work paragraphs, or to a hard
+   constraint of the setting. No challenge appears from nowhere.
+3. The goal sentence and the first contribution say the same thing.
+4. Challenges and method components pair one to one: no component without a challenge, no
+   challenge without a component.
+5. Every contribution points to the section that delivers it and, when the project has a claims
+   licence, to the licence row that permits it. The count is whatever the licence supports.
+6. After the method section exists, re-read the introduction's key-idea sentence. If the method
+   now develops a different idea, rewrite the introduction, not the method.
 
 ## Section Skeleton
 
@@ -404,5 +459,8 @@ Local cite:
 1. Does the first sentence of each paragraph state its message?
 2. Does each paragraph carry one message only?
 3. Are technical challenge, technical reason, and solved mechanism all explicit?
-4. Are claims in Introduction aligned with experiment evidence?
+4. Are claims in Introduction aligned with experiment evidence, and with the claims licence when the project has one?
 5. Is terminology stable across all sections?
+6. Do all six alignment checks pass?
+7. Is every "novel", "first" or "new setting" backed by the documented search boundary and a named nearest prior work?
+8. Does the contribution list hold only licensed claims, however many that is?

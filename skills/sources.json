@@ -1825,20 +1825,52 @@
     "date": "2026-09-27",
     "license": null
   },
-  "project-packs/research-project/manuscript/skills/paper-writing": {
-    "repo": "Galaxy-Dawn/claude-scholar",
-    "path": "skills/nature-writing",
-    "commit": "6b6040e4600a723b6c77af7e2696552d79399303",
-    "date": "2026-09-23",
-    "license": "MIT"
-  },
-  "project-packs/research-project/manuscript/skills/venue-templates": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
-    "path": "skills/venue-templates",
-    "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
-    "date": "2026-10-01",
-    "license": "MIT"
-  },
+  "project-packs/research-project/manuscript/skills/paper-writing": [
+    {
+      "repo": "Galaxy-Dawn/claude-scholar",
+      "path": "skills/nature-writing",
+      "commit": "6b6040e4600a723b6c77af7e2696552d79399303",
+      "date": "2026-09-23",
+      "license": "MIT"
+    },
+    {
+      "repo": "Orchestra-Research/AI-Research-SKILLs",
+      "path": "20-ml-paper-writing/systems-paper-writing",
+      "commit": "d4639717c7c88760a97d1924ae59f180d4c1532c",
+      "date": "2026-04-10",
+      "license": "MIT"
+    },
+    {
+      "repo": "Yuan1z0825/nature-skills",
+      "path": "skills/nature-shared/core",
+      "commit": "35eb0bcd33a5d2239620db29dc00d825faa4d5c0",
+      "date": "2026-09-14",
+      "license": "Apache-2.0"
+    }
+  ],
+  "project-packs/research-project/manuscript/skills/venue-templates": [
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "path": "skills/venue-templates",
+      "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
+      "date": "2026-10-01",
+      "license": "MIT"
+    },
+    {
+      "repo": "Orchestra-Research/AI-Research-SKILLs",
+      "path": "20-ml-paper-writing/ml-paper-writing/references/checklists.md",
+      "commit": "d4639717c7c88760a97d1924ae59f180d4c1532c",
+      "date": "2026-04-10",
+      "license": "MIT"
+    },
+    {
+      "repo": "Orchestra-Research/AI-Research-SKILLs",
+      "path": "20-ml-paper-writing/ml-paper-writing/templates",
+      "commit": "d4639717c7c88760a97d1924ae59f180d4c1532c",
+      "date": "2026-04-10",
+      "license": "venue terms; see assets/venues/PROVENANCE.md"
+    }
+  ],
   "project-packs/research-project/review/skills/peer-review": {
     "repo": "K-Dense-AI/claude-scientific-skills",
     "path": "skills/peer-review",

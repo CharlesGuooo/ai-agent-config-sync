@@ -64,7 +64,7 @@ Author, A. B., Author, C. D., & Author, E. F. (2023). Article title. Journal Nam
 - Authors: surname followed by initials (no periods, no commas between initials)
 - Up to 6 authors listed, then "et al."
 - Title: sentence case, no quotes
-- Journal: NLM (PubMed) abbreviation
+- Journal: ISO 4 abbreviation without periods (e.g., `J Mach Learn Res`)
 - No spaces between volume, issue, pages: `2023;10(2):1-15`
 - DOI typically omitted in print; include for online-only
 - Pages: en dash preferred but hyphen accepted

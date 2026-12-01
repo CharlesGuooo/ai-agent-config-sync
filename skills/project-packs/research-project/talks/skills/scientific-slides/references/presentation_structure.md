@@ -170,7 +170,7 @@ Similar to 15-minute talk but with:
    - Comparison to literature (multiple references)
    - Mechanisms
    - Strengths and limitations (detailed)
-   - Clinical/practical implications
+   - Practical implications (deployment, cost, who can use it)
    - Future directions
 7. **Conclusions** (1-2 minutes): Key messages (2 slides)
 8. **Acknowledgments/Questions** (1 minute)
@@ -251,7 +251,7 @@ Your opening sets the tone and captures attention. Effective hooks:
 - Engages audience immediately, creates curiosity
 
 **3. Personal Story**
-- "Five years ago, I encountered a patient/problem that changed how I think about..."
+- "Five years ago, I watched a model fail on a problem that changed how I think about..."
 - Humanizes research, creates emotional connection
 
 **4. Visual Puzzle**
@@ -594,22 +594,6 @@ For seminars and longer talks:
 - Demonstrate independent thinking
 - More formal, professional tone
 - Prepare extensively for questions
-
-### Grant Pitch or Industry Talk
-
-**Context**:
-- Audience evaluating feasibility and impact
-- Emphasis on applications and outcomes
-- May include non-scientists
-- Shorter attention for technical details
-
-**Adaptations**:
-- Lead with impact and significance
-- Minimal methods details (what, not how)
-- Show preliminary data and proof of concept
-- Emphasize feasibility and timeline
-- Clear, simple language
-- Strong business case or societal benefit
 
 ## Summary Checklist
 

@@ -8,9 +8,7 @@ description: >
   on-demand references so each invocation stays cheap.
 
 always_load:
-  # Shared layer — common to the nature-* skills
-  - ../nature-shared/core/terminology-ledger.md
-  # Skill-local core
+  # Skill-local core. The terminology ledger is the pack's terminology-ledger skill (see SKILL.md).
   - static/core/principles.md
   - static/core/toolchain.md
   - static/core/workflow.md
@@ -20,24 +18,20 @@ axes:
   paper_type:
     detect: |
       Classify the paper before designing slides, then map it onto one of the
-      six presentation arcs below. Use the user's stated framing first; fall
+      four presentation arcs below. Use the user's stated framing first; fall
       back to inference from the source.
-        discovery  — discovery / mechanism papers -> question-to-evidence arc
-        methods    — methods / AI / tool / algorithm papers -> problem-to-solution arc
-        resource   — resource / dataset / atlas / omics / benchmark papers -> workflow-to-validation arc
-        clinical   — clinical / population / intervention studies -> design-to-inference arc
-        materials  — materials / chemistry / physics / engineering papers -> property-to-mechanism or design-to-performance arc
-        review     — reviews / perspectives / commentaries / meta-analyses -> evidence-map arc
+        methods    — methods / model / algorithm / system papers -> problem-to-solution arc
+        discovery  — analysis / mechanism / empirical-finding papers -> question-to-evidence arc
+        resource   — dataset / benchmark / resource papers -> workflow-to-validation arc
+        review     — surveys / perspectives / position papers -> evidence-map arc
       If the paper is interdisciplinary, pick the arc matching its dominant
       argument, not its field label.
     values:
       discovery:  static/fragments/paper_type/discovery.md
       methods:    static/fragments/paper_type/methods.md
       resource:   static/fragments/paper_type/resource.md
-      clinical:   static/fragments/paper_type/clinical.md
-      materials:  static/fragments/paper_type/materials.md
       review:     static/fragments/paper_type/review.md
-    default: discovery
+    default: methods
     multi: false
 
 references:

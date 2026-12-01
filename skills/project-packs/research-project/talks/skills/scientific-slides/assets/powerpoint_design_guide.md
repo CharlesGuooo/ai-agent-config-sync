@@ -199,9 +199,7 @@ markitdown template.pptx
 
 Consider your subject matter and audience:
 - **Academic/Professional**: Navy blue, gray, white with minimal accent
-- **Biomedical**: Blue and green tones (avoid red-green combinations)
 - **Technology**: Modern colors (teal, orange, purple)
-- **Clinical**: Conservative (blue, gray, subdued greens)
 
 **Example Palettes**:
 
@@ -285,12 +283,8 @@ Consider your subject matter and audience:
 **CRITICAL**: Select colors that reflect your subject matter, not generic defaults.
 
 **Topic-Based Palette Examples:**
-- **Biotechnology/Life Sciences**: Teal (#0A9396), Coral (#EE6C4D), Cream (#F4F1DE)
-- **Neuroscience/Brain Research**: Deep Purple (#722880), Magenta (#D72D51), White
 - **Machine Learning/AI**: Bold Red (#E74C3C), Orange (#F39C12), Dark Gray (#2C2C2C)
 - **Physics/Engineering**: Navy (#1C3D5A), Orange (#E67E22), Light Gray (#F7FAFC)
-- **Medicine/Healthcare**: Teal (#5EA8A7), Coral (#FE4447), White (#FFFFFF)
-- **Environmental Science**: Sage (#87A96B), Terracotta (#E07A5F), Cream (#F4F1DE)
 
 Use your supplied template or a palette whose actual text/background pairs pass contrast checks.
 

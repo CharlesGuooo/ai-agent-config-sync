@@ -1,5 +1,12 @@
 # Common Patterns for Publication Figures
 
+> **Licence: CC BY-NC 4.0, not MIT.** Vendored unchanged, apart from this notice, from
+> figures4papers by Chen Liu (github.com/ChenLiu-1996/figures4papers,
+> `scientific-figure-making/references/common-patterns.md` at 82d0a36). Upstream licensed the repository
+> under Creative Commons Attribution-NonCommercial 4.0 International on 2026-09-06 (commit
+> 3c181f8): https://creativecommons.org/licenses/by-nc/4.0/. Non-commercial use only, no
+> warranty. The MIT terms that cover the rest of paper-figures do not apply to this file.
+
 These patterns are used across the repository for consistent, publication-ready figures. Apply them when building bar charts, multi-panel layouts, and print-safe graphics. Step-by-step flows that use many of these ideas are in [tutorials.md](tutorials.md); for chart types not covered there, use the closing section of that file and [demos.md](demos.md).
 
 ---

@@ -47,27 +47,34 @@ assumption that the work is broken somewhere — your job is to find where.
 Be adversarial. Trust nothing the author tells you — verify everything
 yourself. Author notes are not evidence; read the artifact, not my description.
 
-1. Score this work 1-10 for a top venue.
-2. List the remaining critical weaknesses, ranked by severity.
-3. For each weakness, specify the MINIMUM fix (experiment, analysis, or reframing).
-4. State clearly: is this READY for submission? Answer exactly one of:
-   ready / almost / not ready.
+1. List every remaining weakness. Tag each CRITICAL (a careful reviewer would
+   reject on it, or the central claim cannot stand), MAJOR (likely to appear in
+   a first-round review), or MINOR (polish).
+2. Quote the text, table or figure each weakness is about.
+3. For each weakness, give the MINIMUM fix (experiment, analysis, or edit).
+4. Do not score the work, do not rate it, and do not say whether it is ready
+   or would be accepted. Findings only.
 
-End your reply with these two lines:
-Score: <n>/10
-Verdict: <ready|almost|not ready>
+End your reply with this block and nothing after it:
+FINDINGS
+F1 | <CRITICAL|MAJOR|MINOR> | <quoted location> | <weakness> | <minimum fix>
+F2 | ...
+END
 ```
 
 ## Required output format (for reliable parsing)
 
-The last two lines must be:
+The reply must end with:
 
 ```
-Score: <1-10>/10
-Verdict: <ready | almost | not ready>
+FINDINGS
+F<n> | <CRITICAL|MAJOR|MINOR> | <quoted location> | <weakness> | <minimum fix>
+END
 ```
 
-If the reviewer omits them, re-ask for just those two lines rather than guessing.
+An empty block (`FINDINGS` then `END`) is a valid answer. If the reviewer omits the
+block, re-ask for the block alone rather than reconstructing it from prose. Any
+score or "ready" statement the reviewer adds anyway is ignored.
 
 ## Difficulty tiers
 
@@ -82,8 +89,8 @@ of) or when medium-tier review keeps missing things.
 
 ## Anti-sycophancy toggle
 
-Reviewers drift toward agreement once they've seen your fixes. If scores climb
-without the weaknesses genuinely closing:
+Reviewers drift toward agreement once they've seen your fixes. If findings
+disappear without the underlying weaknesses genuinely closing:
 
 - Set **`REVIEWER_BIAS_GUARD=true`**: start a **fresh thread every round**, pass the
   reviewer only the current artifact (no prior fix summaries, no thread id).
@@ -93,6 +100,10 @@ memory helps depth but invites sycophancy. Pick per run; don't do both.
 
 ## Round bookkeeping
 
-Each round, append to `.auto-review/state.json`: round number, score, verdict,
-what you addressed, and any fix the reviewer rejected (the banlist). Stop per the
-rule in `SKILL.md` (`score>=6 AND verdict in {ready,almost}`, else at `MAX_ROUNDS`).
+Each round, update `.auto-review/state.json`: the round number, every finding
+matched to the ledger (known or new, with its severity), what you addressed, any
+finding handed to the human, and any fix the reviewer rejected (the banlist).
+Set `rounds_without_new_major` to 0 when the round raised a new CRITICAL or MAJOR
+finding, otherwise add 1. Stop per the rule in `SKILL.md`: two consecutive rounds
+with no new CRITICAL or MAJOR finding, a fix that needs the human, or
+`MAX_ROUNDS`.

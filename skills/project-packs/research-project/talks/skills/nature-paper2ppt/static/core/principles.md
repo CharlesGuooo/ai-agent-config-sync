@@ -6,7 +6,7 @@ Transform a scientific paper or paper-derived notes into a complete Chinese, fig
 
 When the user requests a deck, deliver a real `.pptx` rather than stopping at an outline or script. If the user explicitly requests only an outline, explanation, or approval stage, honor that scope. Keep supporting files minimal unless the user asks for more traceability.
 
-Use this skill for papers across scientific fields, including life sciences and medicine; chemistry and materials science; environmental and earth sciences; physics and engineering; computational biology, AI, and methods papers; interdisciplinary Nature-family style research; and reviews, perspectives, resources, datasets, and benchmark papers.
+Use this skill for AI research papers: language models, multimodal and generative models, vision, 3D vision and graphics, speech and audio, robotics and embodied AI, and machine learning methods and theory, including surveys, position papers, datasets, and benchmark papers.
 
 ## Core principle
 
@@ -49,4 +49,4 @@ Avoid by default:
 
 The skill may receive: a full paper PDF; supplementary figures or tables; Word or markdown converted paper text; abstract + results + figure legends; structured reading notes; manually pasted article content; an `input/source.md` file; or a user-provided PPTX template.
 
-Default output language is simplified Chinese unless the user requests otherwise. Preserve important technical terms, abbreviations, gene/protein names, model names, dataset names, equations, and statistical terms in English when needed, and keep them consistent via the Terminology Ledger.
+Default output language is simplified Chinese unless the user requests otherwise. Preserve important technical terms, abbreviations, model names, dataset names, equations, and statistical terms in English when needed, and keep them consistent via the terminology ledger.

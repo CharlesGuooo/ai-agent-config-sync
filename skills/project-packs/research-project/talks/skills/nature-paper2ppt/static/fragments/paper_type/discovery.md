@@ -1,6 +1,6 @@
 # Paper type: discovery / mechanism
 
-Covers discovery and mechanism papers: omics, single-cell, spatial, or multi-modal studies, and any work whose core is a newly observed phenomenon or an explained mechanism.
+Covers analysis and mechanism papers: interpretability studies, empirical studies of model behaviour, scaling analyses, and any work whose core is a newly observed phenomenon or an explained mechanism.
 
 ## Presentation arc — question-to-evidence
 
@@ -26,7 +26,7 @@ If the paper has one strong central claim, you may open `claim-first` and then j
 6-8. 关键证据 1-3（构成证据链）
 9. 验证、对照或稳健性证据
 10. 机制模型 / 综合框架
-11. 创新点与生物学意义
+11. 创新点与科学意义
 12. 局限性与未解决问题
 13. 总结与讨论
 

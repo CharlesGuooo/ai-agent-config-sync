@@ -1,5 +1,12 @@
 # API Reference
 
+> **Licence: CC BY-NC 4.0, not MIT.** Vendored unchanged, apart from this notice, from
+> figures4papers by Chen Liu (github.com/ChenLiu-1996/figures4papers,
+> `scientific-figure-making/references/api.md` at 82d0a36). Upstream licensed the repository
+> under Creative Commons Attribution-NonCommercial 4.0 International on 2026-09-06 (commit
+> 3c181f8): https://creativecommons.org/licenses/by-nc/4.0/. Non-commercial use only, no
+> warranty. The MIT terms that cover the rest of paper-figures do not apply to this file.
+
 This document specifies the conventions, constants, and function signatures that implementations should follow for publication-style figures. Implement these in your own code or adapt from the [figure_* demos](demos.md).
 
 ---

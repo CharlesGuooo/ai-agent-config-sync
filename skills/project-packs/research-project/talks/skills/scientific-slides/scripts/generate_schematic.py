@@ -10,13 +10,13 @@ Quality review: Uses Gemini 3.7 Flash for professional scientific evaluation.
 
 Usage:
     # Generate for journal paper (highest quality threshold)
-    python generate_schematic.py "CONSORT flowchart" -o flowchart.png --doc-type journal
+    python generate_schematic.py "Training pipeline flowchart" -o flowchart.png --doc-type journal
     
     # Generate for presentation (lower threshold, faster)
     python generate_schematic.py "Transformer architecture" -o transformer.png --doc-type presentation
     
     # Generate for poster
-    python generate_schematic.py "MAPK signaling pathway" -o pathway.png --doc-type poster
+    python generate_schematic.py "Retrieval-augmented generation pipeline" -o rag.png --doc-type poster
 """
 
 import argparse
@@ -104,7 +104,7 @@ Document Types (quality thresholds):
   conference   8.0/10  - Conference papers
   thesis       8.0/10  - Dissertations, theses
   grant        8.0/10  - Grant proposals
-  preprint     7.5/10  - arXiv, bioRxiv, etc.
+  preprint     7.5/10  - arXiv, etc.
   report       7.5/10  - Technical reports
   poster       7.0/10  - Academic posters
   presentation 6.5/10  - Slides, talks
@@ -112,7 +112,7 @@ Document Types (quality thresholds):
 
 Examples:
   # Generate for journal paper (strict quality)
-  python generate_schematic.py "CONSORT participant flow" -o flowchart.png --doc-type journal
+  python generate_schematic.py "Training and evaluation data flow" -o flowchart.png --doc-type journal
   
   # Generate for poster (moderate quality)
   python generate_schematic.py "Transformer architecture" -o arch.png --doc-type poster
@@ -121,7 +121,7 @@ Examples:
   python generate_schematic.py "System diagram" -o system.png --doc-type presentation
   
   # Custom max iterations
-  python generate_schematic.py "Complex pathway" -o pathway.png --iterations 2
+  python generate_schematic.py "Complex pipeline" -o pipeline.png --iterations 2
   
   # Verbose output
   python generate_schematic.py "Circuit diagram" -o circuit.png -v

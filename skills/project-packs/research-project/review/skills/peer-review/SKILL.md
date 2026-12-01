@@ -1,6 +1,14 @@
 ---
 name: peer-review
-description: Prepares evidence-bounded, constructive peer-review drafts and structured manuscript assessments. Supports authorized review of scientific manuscripts, protocols, preprints, or research proposals; reporting-guideline selection; claim–evidence checks; methods, statistics, reproducibility, ethics, figure/table, and citation critique; or revision-response planning.
+description: >-
+  Reviews someone else's manuscript or preprint, and grades the evidence behind its claims.
+  Covers venue-checklist coverage, claim-evidence checks, methods, statistics, reproducibility,
+  ethics, figures and citations, plus checking a revision against an earlier review. Opens with
+  a confidentiality gate: authorization, venue AI policy and conflicts are settled before the
+  manuscript is read. Use for "帮我写审稿意见", "评审这篇论文", "这个证据够不够", "write a review
+  for this submission", "is this methodology sound". This is for a paper that is not yours — for
+  your own draft before submission use paper-stress-test, and to answer reviewers of your own
+  paper use rebuttal.
 license: MIT
 allowed-tools: Read, Write, Edit, Bash, Glob, Grep
 compatibility: "offline — Python 3.11+ stdlib only. The bundled CLIs are deterministic and local-only and make no network, model, image or external-service calls, which is the point: unpublished manuscripts must not leave the machine."
@@ -16,7 +24,10 @@ metadata:
     statistical_pitfalls, salvaged when scientific-critical-thinking was folded in here, plus the
     parked ablation-rigor.md. Dropped experimental_design.md, superseded by the experimental-design
     skill in gates/. Frontmatter adapted: Chinese triggers, and boundaries against
-    paper-stress-test and rebuttal.
+    paper-stress-test and rebuttal (lost in the 2026-10-19 resync and restored). The clinical
+    reporting-guideline catalogue (assets/reporting_guidelines.json, its selector script, its
+    profile and coverage templates, and the guideline rows of the source ledger) was removed as
+    outside the AI-research scope; references/ml_checklists.md replaces it.
 ---
 # Peer Review
 
@@ -107,33 +118,18 @@ Do not infer absent content. Use “not reported” or “not available for revi
 
 Create a short neutral map:
 
-- Research question
-- Population or system
-- Design and unit
-- Intervention, exposure, test, or model
-- Comparator/reference
-- Outcomes and timing
+- Research question and task
+- Data: sources, splits, and the evaluation distribution
+- Model or system, and the unit of analysis (training seed, evaluation item)
+- Baselines and the compute or budget each received
+- Metrics and how they are aggregated
 - Principal claims
 
 Do not write an acceptance/rejection recommendation. Identify what evidence would be needed to evaluate each claim.
 
-### 3. Select reporting guidance
+### 3. Check the venue's checklist
 
-Copy `assets/study_profile_template.json` and run:
-
-```bash
-python3 scripts/select_reporting_guidelines.py local-profile.json
-```
-
-For checklist coverage:
-
-```bash
-python3 scripts/select_reporting_guidelines.py \
-  local-profile.json \
-  --coverage local-coverage.csv
-```
-
-Use the current base guideline, explanation/elaboration, applicable extensions, and target venue policy. See `references/reporting_standards.md`.
+Find the checklist the venue requires (for example the NeurIPS Paper Checklist), plus datasheets or model cards when the paper releases a dataset or a model. Record each item as reported, partly reported, not reported, not applicable, or not assessed, with its location. See `references/ml_checklists.md`.
 
 **Critical distinction:** reporting completeness is not design quality, risk of bias, validity, or merit. Never convert missing items into an automatic score or publication judgment.
 
@@ -204,7 +200,7 @@ Do not claim reproduction unless authorized inputs were actually run with docume
 
 ### 7. Review ethics and integrity
 
-Check applicable approvals, consent, welfare, privacy, community governance, funding, sponsor role, conflicts, authorship/contribution, registration, biosafety, and dual-use concerns.
+Check applicable human-subjects approval and consent (annotators, user studies), data provenance, licences and terms of use, privacy, dual-use and misuse risk, the responsible-release plan, funding, conflicts, and authorship/contribution.
 
 Describe observable evidence and uncertainty. Do not accuse authors or investigate them. Route credible concerns through the confidential editor channel under venue policy.
 
@@ -250,7 +246,7 @@ Prioritize:
 - Claim–evidence alignment
 - Methods and statistical validity
 - Reproducibility and transparency
-- Ethics and participant/animal protection
+- Ethics, data governance, and responsible release
 - Reporting needed for appraisal
 - Figures, tables, limitations, and citations
 
@@ -286,7 +282,6 @@ Before handoff:
 ## Local tool index
 
 - `scripts/validate_review_intake.py` — scope, authorization, conflicts, policy, handling
-- `scripts/select_reporting_guidelines.py` — dated selector and non-scoring coverage audit
 - `scripts/validate_claim_evidence.py` — claim/evidence alignment matrix
 - `scripts/audit_statistics_reproducibility.py` — methods/statistics/reproducibility checklist
 - `scripts/audit_citations.py` — local citation/reference consistency
@@ -298,12 +293,11 @@ Full schemas and exit codes: `references/tool_reference.md`.
 ## References and assets
 
 - `references/ethical_review_practice.md` — COPE/ICMJE duties, confidentiality, AI, channels
-- `references/reporting_standards.md` — current major guidelines and verified domain standards
+- `references/ml_checklists.md` — venue checklists, datasheets and model cards
 - `references/statistical_reproducibility.md` — methods, statistics, and reproducibility review
 - `references/common_issues.md` — contextual issue patterns and constructive responses
 - `references/security_validation.md` — baseline remediation and local scan results
 - `assets/source_ledger.csv` — dated source checks and access limitations, reviewed 2026-10-01
-- `assets/reporting_guidelines.json` — local selector catalog
 - `assets/review_scaffold_template.md` — private structured draft
 
 The source ledger is dated. Recheck live primary sources and the target venue policy for a later review, without exposing confidential manuscript text in search queries.

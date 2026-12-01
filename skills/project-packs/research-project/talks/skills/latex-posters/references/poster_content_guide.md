@@ -47,10 +47,10 @@ Hook (Problem) → Approach → Discovery → Impact
 ```
 
 **Example**:
-- **Hook**: "Antibiotic resistance threatens millions of lives annually"
-- **Approach**: "We developed an AI system to predict resistance patterns"
-- **Discovery**: "Our model achieves 87% accuracy, 20% better than existing methods"
-- **Impact**: "Could reduce treatment failures by identifying resistance earlier"
+- **Hook**: "Language models miss facts placed in the middle of long inputs"
+- **Approach**: "We reorder retrieved passages with a lightweight re-ranker before generation"
+- **Discovery**: "Long-context QA accuracy rises from 61% to 70% at equal inference cost"
+- **Impact**: "Better long-document QA without retraining the base model"
 
 ### 3. The 800-Word Maximum
 
@@ -196,16 +196,14 @@ Example: "Urban Heat Islands: A Machine Learning Framework for Mitigation"
 
 **Illustrative wording** (replace bracketed facts with current cited evidence):
 ```
-Antibiotic resistance causes a substantial burden [cite current estimate].
-The relevant diagnostic workflow requires [measured turnaround time],
-delaying appropriate treatment. Machine learning offers potential for 
-rapid resistance prediction, but existing models lack generalizability 
-across bacterial species. 
+Language models answer questions about long documents less accurately
+when the relevant passage sits in the middle of the input [cite current
+evidence]. Retrieval pipelines pass passages in retrieval order, so the
+most relevant passage often lands where the model reads worst.
 
-We developed a transformer-based deep learning model to predict antibiotic 
-resistance from genomic sequences across multiple pathogen species. Our 
-approach integrates evolutionary information and protein structure to 
-improve cross-species accuracy.
+We trained a lightweight re-ranker that reorders retrieved passages before
+generation, and evaluated it on three long-context question-answering
+benchmarks, three seeds each, at matched inference cost.
 ```
 
 **Visual Support**:
@@ -317,11 +315,10 @@ Mean±SD shown for control (blue, n=45) and treatment (orange, n=47) groups.
 **Example Results Text**:
 ```
 Key Findings
-• Model achieved 87% accuracy on test set (vs. 73% baseline)
-• Performance consistent across 5 bacterial species (p<0.001)
-• Prediction speed: <30 seconds per isolate
-• Feature importance: protein structure (42%), sequence (35%), 
-  evolutionary conservation (23%)
+• Accuracy 70% vs. 61% for retrieval-order input (mean of 3 seeds)
+• Gain held on 3 of 3 benchmarks at equal inference cost
+• Re-ranking adds 40 ms per query on one GPU
+• Ablation: removing position features removes most of the gain
 ```
 
 **Data Presentation Formats**:
@@ -363,13 +360,10 @@ Key Findings
 **Example**:
 ```
 Conclusions
-• First cross-species model for antibiotic resistance prediction 
-  achieving >85% accuracy
-• Protein structure integration critical for generalizability 
-  (improved accuracy by 14%)
-• Prediction speed enables clinical decision support within 
-  consultation timeframe
-• Potential to reduce inappropriate antibiotic use by 20-30%
+• Reordering retrieved passages raises long-context QA accuracy
+  by 9 points on three benchmarks at equal inference cost
+• The gain depends on position features (ablation)
+• The base model needs no retraining
 ```
 
 **2. Limitations** (25-50 words, optional but recommended):
@@ -380,9 +374,9 @@ Conclusions
 **Example**:
 ```
 Limitations
-• Training data limited to 5 bacterial species
-• Requires genomic sequencing (not widely available)
-• Validation needed in prospective clinical trials
+• English QA benchmarks only
+• Two base models, up to 8B parameters
+• Benchmark contamination in pretraining data not ruled out
 ```
 
 **3. Future Directions** (25-50 words, optional):
@@ -393,9 +387,9 @@ Limitations
 **Example**:
 ```
 Next Steps
-• Expand to 20+ additional species
-• Develop point-of-care sequencing integration
-• Plan prospective multi-center clinical validation
+• Test larger base models and multilingual benchmarks
+• Measure behaviour with adversarially placed passages
+• Release code and checkpoints
 ```
 
 **Avoid**:
@@ -452,9 +446,9 @@ Chen (Cell 2022). Full bibliography: [QR Code]
 **Format** (25-50 words):
 ```
 Acknowledgments
-Funded by NIH Grant R01-123456 and NSF Award 7890123. 
-We thank Dr. X for data access, the Y Core Facility for 
-sequencing, and Z for helpful discussions.
+Funded by [funding agency and grant number].
+We thank Dr. X for data access, the Y cluster for GPU
+time, and Z for helpful discussions.
 ```
 
 ### Contact Information

@@ -1825,6 +1825,50 @@
     "date": "2026-09-27",
     "license": null
   },
+  "project-packs/research-project/manuscript/skills/paper-figures": [
+    {
+      "repo": "ChenLiu-1996/figures4papers",
+      "path": "scientific-figure-making/references",
+      "commit": "82d0a36ee9f3df4e5239517890beaccbacc3b892",
+      "date": "2026-06-24",
+      "license": "CC-BY-NC-4.0"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "path": "skills/scientific-visualization",
+      "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
+      "date": "2026-10-01",
+      "license": "MIT"
+    },
+    {
+      "repo": "Haojae/scipilot-figure-skill",
+      "path": ".",
+      "commit": "43098ddb9e6a6d142218540c114f9ed38922fc42",
+      "date": "2026-06-15",
+      "license": "MIT"
+    },
+    {
+      "repo": "Yuan1z0825/nature-skills",
+      "path": "skills/nature-figure",
+      "commit": "e97ba509b8cb7d339bd6e4a035cf85ceb82152e3",
+      "date": "2026-11-19",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "HughYau/AcademicForge",
+      "path": "skills/claude-science/figure-style",
+      "commit": "54a2f333973147a1fd703caea6f12252e1f227d6",
+      "date": "2026-07-05",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "Orchestra-Research/AI-Research-SKILLs",
+      "path": "20-ml-paper-writing/academic-plotting",
+      "commit": "6710bc7360123bf7947374f58483879d630ace5b",
+      "date": "2026-03-25",
+      "license": "MIT"
+    }
+  ],
   "project-packs/research-project/manuscript/skills/paper-writing": [
     {
       "repo": "Galaxy-Dawn/claude-scholar",
@@ -1871,22 +1915,39 @@
       "license": "venue terms; see assets/venues/PROVENANCE.md"
     }
   ],
+  "project-packs/research-project/review/skills/paper-stress-test": {
+    "repo": "Yuan1z0825/nature-skills",
+    "path": "skills/nature-reviewer",
+    "commit": "5b05fe1ba3867b61ee2742a060d5cf05dad027a2",
+    "date": "2026-10-05",
+    "license": "Apache-2.0"
+  },
   "project-packs/research-project/review/skills/peer-review": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/peer-review",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
-  "project-packs/research-project/review/skills/rebuttal": {
-    "repo": "Galaxy-Dawn/claude-scholar",
-    "path": "skills/nature-response",
-    "commit": "6b6040e4600a723b6c77af7e2696552d79399303",
-    "date": "2026-09-23",
-    "license": "MIT"
-  },
+  "project-packs/research-project/review/skills/rebuttal": [
+    {
+      "repo": "Galaxy-Dawn/claude-scholar",
+      "path": "skills/nature-response",
+      "commit": "6b6040e4600a723b6c77af7e2696552d79399303",
+      "date": "2026-09-23",
+      "license": "MIT",
+      "forked": true
+    },
+    {
+      "repo": "Yuan1z0825/nature-skills",
+      "path": "skills/nature-response",
+      "commit": "2bd443a7e58ccd024bbe31841d5a4f78d060b1eb",
+      "date": "2026-11-07",
+      "license": "Apache-2.0"
+    }
+  ],
   "project-packs/research-project/talks/skills/latex-posters": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/latex-posters",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
@@ -1895,22 +1956,31 @@
   "project-packs/research-project/talks/skills/nature-paper2ppt": {
     "repo": "Yuan1z0825/nature-skills",
     "path": "skills/nature-paper2ppt",
-    "commit": "ed63628a632be5d9f165ae721841a46b751f323a",
-    "date": "2026-10-16",
+    "commit": "2bd443a7e58ccd024bbe31841d5a4f78d060b1eb",
+    "date": "2026-11-07",
     "license": "Apache-2.0"
   },
   "project-packs/research-project/talks/skills/pptx-posters": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/pptx-posters",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
-  "project-packs/research-project/talks/skills/scientific-slides": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
-    "path": "skills/scientific-slides",
-    "commit": "f7a50ed2956fb45e32bd44cc5c713d4f0ac99f93",
-    "date": "2026-10-01",
-    "license": "MIT"
-  }
+  "project-packs/research-project/talks/skills/scientific-slides": [
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "path": "skills/scientific-slides",
+      "commit": "f7a50ed2956fb45e32bd44cc5c713d4f0ac99f93",
+      "date": "2026-10-01",
+      "license": "MIT"
+    },
+    {
+      "repo": "Orchestra-Research/AI-Research-SKILLs",
+      "path": "20-ml-paper-writing/presenting-conference-talks",
+      "commit": "d4639717c7c88760a97d1924ae59f180d4c1532c",
+      "date": "2026-04-10",
+      "license": "MIT"
+    }
+  ]
 }

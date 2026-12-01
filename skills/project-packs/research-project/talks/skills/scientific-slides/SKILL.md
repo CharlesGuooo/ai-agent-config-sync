@@ -1,13 +1,12 @@
 ---
 name: scientific-slides
 description: >-
-  Builds a research talk — slide structure, what goes on each slide, timing, and a visual
-  validation pass. Covers conference presentations, seminar talks, thesis defence and job talks,
-  in PowerPoint or LaTeX Beamer. Use for "做个 slides", "组会汇报", "会议报告 15 分钟",
-  "答辩 PPT", "make slides for this paper", "conference talk deck", "how long should each
-  section be". **The default image-generation path is billed** — see the Cost section before
-  running it; the structure, timing and Beamer paths are free. Distinct from latex-posters and
-  pptx-posters, which make a poster rather than a talk.
+  Builds a talk about YOUR OWN research at a venue: conference oral or spotlight, seminar, job
+  talk, thesis defence. Slide structure, timing, speaker notes, PowerPoint or Beamer, and a visual
+  check. Use for "做个 slides", "会议报告 15 分钟", "答辩 PPT", "conference talk deck", "how long
+  should each section be". The image-generation path is billed (see Cost); structure, timing and
+  Beamer are free. Presenting someone else's paper (journal club, 组会讲论文) is nature-paper2ppt;
+  posters are latex-posters or pptx-posters.
 allowed-tools: Read, Write, Edit, Bash
 license: MIT license
 compatibility: "paid — scripts/generate_slide_image.py, generate_slide_image_ai.py, generate_schematic.py and generate_schematic_ai.py require OPENROUTER_API_KEY and are billed per generated image and per review call. Everything else is free: Python 3.12+ with Pillow, PyMuPDF, pypdf and python-pptx; Beamer needs TeX Live/MiKTeX; programmatic PPTX needs Node.js and PptxGenJS; rendering PPTX for review needs LibreOffice."
@@ -15,6 +14,12 @@ metadata:
   version: "1.12"
   last-reviewed: "2026-10-01"
   skill-author: K-Dense Inc.
+  source: >-
+    github.com/K-Dense-AI/scientific-agent-skills skills/scientific-slides (MIT), with this repo's
+    edits: the Cost section, citations never rendered inside generated images, the grant and
+    industry-pitch material removed, and the speaker-note template and "takeaway before the
+    figure" rule adapted from github.com/Orchestra-Research/AI-Research-SKILLs
+    20-ml-paper-writing/presenting-conference-talks (MIT) into references/talk_types_guide.md.
   openclaw:
     primaryEnv: OPENROUTER_API_KEY
     envVars:
@@ -72,14 +77,15 @@ Scientific presentations are a critical medium for communicating research, shari
 
 ## When to Use This Skill
 
-This skill should be used when:
+This skill should be used when presenting **your own** work:
 - Preparing conference presentations (5-20 minutes)
 - Developing academic seminars (45-60 minutes)
 - Creating thesis or dissertation defense presentations
-- Designing grant pitch presentations
-- Preparing journal club presentations
 - Giving research talks at institutions or companies
 - Teaching or tutorial presentations on scientific topics
+
+To present **someone else's** paper (journal club, a group-meeting paper share, a Chinese deck
+built from a paper), use `nature-paper2ppt` instead.
 
 ## Slide Generation with Nano Banana 2
 
@@ -146,11 +152,12 @@ To ensure unified formatting across all slides in a presentation:
 
 3. **Use the supplied presenter name and affiliation**; omit them if unknown.
 
-4. **Include citations directly in the prompt** for slides that reference research:
-   - Add citations in the prompt text so they appear on the generated slide
-   - Use format: "Include citation: (Author et al., Year)" or "Show reference: Author et al., Year"
-   - For multiple citations, list them all in the prompt
-   - Citations should appear in small text at the bottom of the slide or near relevant content
+4. **Never put citations inside a generated image.** An image model draws text it cannot check:
+   a citation rendered into pixels may be misspelled or invented, and nobody can verify or fix it.
+   - Verify each reference first with `paper-lookup` (it must resolve to a real record).
+   - Add it afterwards as editable text: a text box in PowerPoint, `\footnotesize` text or
+     `\cite` in Beamer, or a caption line under the slide image in the PDF workflow.
+   - Keep prompts free of author names, years and paper titles.
 
 5. **Preserve scientific figures as original assets**:
    - Locate the user's figures and underlying data before composing results slides.
@@ -158,17 +165,17 @@ To ensure unified formatting across all slides in a presentation:
    - `--attach` guides the image model; it can redraw points, axes, labels, and logos. It does not paste the original pixels or guarantee quantitative fidelity.
    - Use attachments for style or conceptual layout drafts. For final results, add the original figure and verified text with a deterministic layout tool.
 
-**Example with formatting consistency, citations, and figure attachments:**
+**Example with formatting consistency and figure attachments:**
 
 ```bash
 # Title slide (first slide - establishes the style)
 python scripts/generate_slide_image.py "Title slide for presentation: 'Machine Learning: From Theory to Practice'. Subtitle: '[Conference name and date]'. Speaker: '[Supplied presenter name]'. FORMATTING GOAL: Dark blue background (#1a237e), white text, gold accents (#ffc107), minimal design, sans-serif fonts, generous margins, no decorative elements." -o slides/01_title.png
 
-# Content slide with citations (attach previous slide for consistency)
-python scripts/generate_slide_image.py "Presentation slide titled 'Why Machine Learning Matters'. Three key points with simple icons: 1) Industry adoption, 2) Breakthrough applications, 3) Future potential. CITATIONS: Include at bottom in small text: (LeCun et al., 2015; Goodfellow et al., 2016). FORMATTING GOAL: Match attached slide style - dark blue background, white text, gold accents, minimal professional design, no visual clutter." -o slides/02_intro.png --attach slides/01_title.png
+# Content slide (attach previous slide for consistency); citations are added later as editable text
+python scripts/generate_slide_image.py "Presentation slide titled 'Why Machine Learning Matters'. Three key points with simple icons: 1) Industry adoption, 2) Breakthrough applications, 3) Future potential. Leave a blank strip at the bottom for text added later. FORMATTING GOAL: Match attached slide style - dark blue background, white text, gold accents, minimal professional design, no visual clutter." -o slides/02_intro.png --attach slides/01_title.png
 
-# Background slide with multiple citations
-python scripts/generate_slide_image.py "Presentation slide titled 'Deep Learning Revolution'. Key milestones: ImageNet breakthrough (2012), transformer architecture (2017), GPT models (2018-present). CITATIONS: Show references at bottom: (Krizhevsky et al., 2012; Vaswani et al., 2017; Brown et al., 2020). FORMATTING GOAL: Match attached slide style exactly - same colors, fonts, minimal design." -o slides/03_background.png --attach slides/02_intro.png
+# Background slide; the verified references go in the caption strip, not the prompt
+python scripts/generate_slide_image.py "Presentation slide titled 'Deep Learning Revolution'. Key milestones: ImageNet breakthrough, transformer architecture, large language models. Leave a blank strip at the bottom for text added later. FORMATTING GOAL: Match attached slide style exactly - same colors, fonts, minimal design." -o slides/03_background.png --attach slides/02_intro.png
 
 # Results slides: insert figures/accuracy_chart.png as an original asset in
 # PowerPoint or Beamer, then add verified findings and citations as text.
@@ -186,8 +193,7 @@ Numeric claims and placeholder references in these examples are illustrative, no
 
 Include these elements in every prompt (customize as needed):
 ```
-[Slide content description]
-CITATIONS: Include at bottom: (Author1 et al., Year; Author2 et al., Year)
+[Slide content description; no author names, years or paper titles]
 FORMATTING GOAL: [Background color], [text color], [accent color], minimal professional design, no decorative elements, consistent with attached slide style.
 ```
 
@@ -284,7 +290,7 @@ Comprehensive guides for specific aspects:
 - **`references/presentation_structure.md`**: Detailed structure for all talk types, timing allocation, opening/closing strategies, transition techniques
 - **`references/slide_design_principles.md`**: Typography, color theory, layout, accessibility, visual hierarchy, design workflow
 - **`references/data_visualization_slides.md`**: Simplifying figures, chart types, progressive disclosure, common mistakes, recreation workflow
-- **`references/talk_types_guide.md`**: Specific guidance for conferences, seminars, defenses, grants, journal clubs, with examples
+- **`references/talk_types_guide.md`**: Specific guidance for conferences, seminars, defenses and journal clubs, plus the speaker-note template and the takeaway-first rule
 - **`references/beamer_guide.md`**: Complete LaTeX Beamer documentation, themes, customization, advanced features, compilation
 - **`references/visual_review_workflow.md`**: PDF to images conversion, systematic inspection, issue documentation, iterative improvement
 
@@ -320,25 +326,26 @@ Comprehensive guides for specific aspects:
 
 2. **Generate Conceptual Slides with Nano Banana 2** (1-2 hours):
    
-   Use verified citations and supplied presenter details. The commands below are
-   illustrative; use the native PowerPoint or Beamer workflow to add original
-   quantitative figures and exact results text.
+   Use supplied presenter details. The commands below are illustrative; use the
+   native PowerPoint or Beamer workflow to add original quantitative figures, exact
+   results text and the verified citations, all as editable content.
    
    ```bash
    # Title slide (establishes style - substitute the supplied presenter)
    python scripts/generate_slide_image.py "Title slide: 'Your Research Title'. Conference name, supplied presenter name. FORMATTING GOAL: [your color scheme], minimal professional design, no decorative elements, clean and corporate." -o slides/01_title.png
    
-   # Introduction slide with citations (attach previous for consistency)
-   python scripts/generate_slide_image.py "Slide titled 'Why This Matters'. Three key points with simple icons. CITATIONS: Include at bottom: (Smith et al., 2023; Jones et al., 2024). FORMATTING GOAL: Match attached slide style exactly." -o slides/02_intro.png --attach slides/01_title.png
-   
-   # Continue for each slide (always attach previous, include citations where relevant)
-   python scripts/generate_slide_image.py "Slide titled 'Methods'. Key methodology points. CITATIONS: (Based on Chen et al., 2022). FORMATTING GOAL: Match attached slide style exactly." -o slides/03_methods.png --attach slides/02_intro.png
-   
+   # Introduction slide (attach previous for consistency)
+   python scripts/generate_slide_image.py "Slide titled 'Why This Matters'. Three key points with simple icons. Leave a blank strip at the bottom for text added later. FORMATTING GOAL: Match attached slide style exactly." -o slides/02_intro.png --attach slides/01_title.png
+
+   # Continue for each slide (always attach previous; add verified citations afterwards as text)
+   python scripts/generate_slide_image.py "Slide titled 'Methods'. Key methodology points. FORMATTING GOAL: Match attached slide style exactly." -o slides/03_methods.png --attach slides/02_intro.png
+
    # Combine to PDF
    python scripts/slides_to_pdf.py slides/*.png -o presentation.pdf
    ```
 
 3. **Review & Iterate** (30 minutes):
+   - Add the verified citations as editable text (caption strip, text box or Beamer footnote)
    - Open the PDF and review each slide
    - Regenerate any slides that need improvement
    - Re-combine to PDF
@@ -373,15 +380,16 @@ See `assets/powerpoint_design_guide.md` for the complete PowerPoint workflow.
 ## Summary: Key Principles
 
 1. **Visual-First Design**: Every slide needs strong visual element (figure, image, diagram) - avoid text-only slides
-2. **Research-Backed**: Use paper-lookup to find 8-15 papers, cite 3-5 in intro, 3-5 in discussion
-3. **Modern Aesthetics**: Choose contemporary color palette matching topic, not default themes
-4. **Minimal Text**: 3-4 bullets, 4-6 words each (24-28pt font), let visuals tell story
-5. **Structure**: Follow story arc, spend 40-50% on results
-6. **High Contrast**: 7:1 preferred for professional appearance
-7. **Varied Layouts**: Mix full-figure, two-column, visual overlays (not all bullets)
-8. **Timing**: Practice 3-5 times, ~1 slide per minute, never skip conclusions
-9. **Validation**: Visual review workflow to catch overflow and overlap
-10. **White Space**: 40-50% of slide empty for visual breathing room
+2. **Research-Backed**: Use paper-lookup to find and verify 8-15 papers, cite 3-5 in intro, 3-5 in discussion, always as editable text
+3. **Takeaway First**: Say the result before showing the figure that proves it, and give every slide a speaker note with timing, key point and transition (see `references/talk_types_guide.md`)
+4. **Modern Aesthetics**: Choose contemporary color palette matching topic, not default themes
+5. **Minimal Text**: 3-4 bullets, 4-6 words each (24-28pt font), let visuals tell story
+6. **Structure**: Follow story arc, spend 40-50% on results
+7. **High Contrast**: 7:1 preferred for professional appearance
+8. **Varied Layouts**: Mix full-figure, two-column, visual overlays (not all bullets)
+9. **Timing**: Practice 3-5 times, ~1 slide per minute, never skip conclusions
+10. **Validation**: Visual review workflow to catch overflow and overlap
+11. **White Space**: 40-50% of slide empty for visual breathing room
 
 **Remember**: 
 - **Boring = Forgotten**: Dry, text-heavy slides fail to communicate your science

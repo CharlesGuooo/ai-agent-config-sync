@@ -1,5 +1,12 @@
 # Publication Figure Design Theory (Derived from Repository Scripts)
 
+> **Licence: CC BY-NC 4.0, not MIT.** Vendored unchanged, apart from this notice, from
+> figures4papers by Chen Liu (github.com/ChenLiu-1996/figures4papers,
+> `scientific-figure-making/references/design-theory.md` at 82d0a36). Upstream licensed the repository
+> under Creative Commons Attribution-NonCommercial 4.0 International on 2026-09-06 (commit
+> 3c181f8): https://creativecommons.org/licenses/by-nc/4.0/. Non-commercial use only, no
+> warranty. The MIT terms that cover the rest of paper-figures do not apply to this file.
+
 This theory is inferred from the Python plotting scripts in the [figures4papers](https://github.com/ChenLiu-1996/figures4papers) repository (the `figure_*` project folders). See [demos.md](demos.md) for links to those demos.
 
 ## 1) Core Matplotlib Style System

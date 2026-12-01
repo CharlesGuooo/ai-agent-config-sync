@@ -768,29 +768,6 @@ Discussion/Conclusions
 
 **Emphasis**: Algorithm clarity, reproducibility
 
-### Clinical/Medical
-
-**Typical Flow**:
-```
-[Title and Authors]
-+---------------------------+
-| Background | Methods      |
-| Clinical   | - Design     |
-| Need       | - Population |
-|            | - Outcomes   |
-+---------------------------+
-| Results               |    |
-| (Primary Outcome)     | Key|
-|                       | Fig|
-+---------------------------+
-| Discussion | Clinical     |
-|            | Implications |
-+---------------------------+
-[Trial Registration, Ethics, Funding]
-```
-
-**Emphasis**: Patient outcomes, clinical relevance
-
 ### Review/Meta-Analysis
 
 **Typical Flow**:

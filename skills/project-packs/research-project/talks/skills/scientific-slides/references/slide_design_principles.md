@@ -237,7 +237,7 @@ BETTER:
 
 **Green**:
 - Associations: Growth, health, nature, sustainability
-- Use: Biology, environmental science, health outcomes
+- Use: Positive change, gains, "on" states
 - Caution: Avoid red-green combinations (color blindness)
 
 **Red/Orange**:

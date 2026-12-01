@@ -23,7 +23,6 @@ Build presentations with clear narrative flow and appropriate structure for diff
 - **Conference talks (15 min)**: Focused on 1-2 key findings, minimal methods
 - **Academic seminars (45 min)**: Comprehensive coverage, detailed methods, multiple studies
 - **Thesis defenses (60 min)**: Complete dissertation overview, all studies covered
-- **Grant pitches (15 min)**: Emphasis on significance, feasibility, and impact
 - **Journal clubs (30 min)**: Critical analysis of published work
 
 ### 2. Slide Design Principles
@@ -47,7 +46,7 @@ Create professional, readable, and accessible slides that enhance understanding.
 - Large, clear text as accent (not the main content)
 - Modern, purposeful color schemes (not default themes)
 - Generous white space (slides breathe)
-- Research-backed context (proper citations from research-lookup)
+- Research-backed context (proper citations from paper-lookup)
 - Variety in slide layouts (not all bullet lists)
 - Story-driven flow with visual anchors
 - Professional, polished appearance
@@ -77,7 +76,7 @@ Create professional, readable, and accessible slides that enhance understanding.
 
 **Color for Impact**:
 - MODERN color palettes (not default blue/gray)
-- Consider your topic: biotech? vibrant colors. Physics? sleek darks. Health? warm tones.
+- Consider your topic and venue: a sleek dark theme for systems, a light theme for a bright room.
 - Limited palette (3-5 colors total)
 - High contrast combinations
 - Color-blind safe (avoid red-green combinations)
@@ -138,12 +137,6 @@ Different presentation contexts require different approaches. For comprehensive 
 - Focus: Demonstrating mastery and independent thinking
 - Style: Formal, comprehensive, prepared for interrogation
 - Goal: Pass examination, defend research decisions
-
-**Grant Pitches** (10-20 minutes):
-- Structure: Problem → significance → approach → feasibility → impact
-- Focus: Innovation, preliminary data, team qualifications
-- Style: Persuasive, focused on outcomes and impact
-- Goal: Secure funding, demonstrate viability
 
 **Journal Clubs** (20-45 minutes):
 - Structure: Context → methods → results → critical analysis

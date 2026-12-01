@@ -1,33 +1,49 @@
 # Source basis
 
-Use this file to keep `nature-response` grounded in primary or near-primary publication
-process sources. Source labels distinguish formal policy from journal instructions and editorial
-advice.
+Use this file to keep `rebuttal` grounded in the venue's own rules. The skill was forked from a
+Nature-journal response skill; its source hierarchy now points to AI venues first, and keeps a
+journal-revision mode for journals such as TPAMI, JMLR, TMLR, RA-L and T-RO.
 
 ## Source hierarchy
 
-1. Target journal instructions and the specific editor decision letter.
-2. Nature / Nature Portfolio / Springer Nature peer-review and editorial-process pages.
-3. Springer Nature editorial advice on rebuttal letters.
+1. The venue's **current** instructions for this round: the call for papers, the author guide
+   or rebuttal instructions, and the decision letter or the review-platform message
+   (OpenReview, CMT, ARR, a journal portal).
+2. The venue's reviewer and area-chair guidelines for the same year. They say what reviewers
+   were asked to judge, which is what a response has to answer.
+3. For a journal revision: the journal's author instructions and the editor's letter.
 4. Local manuscript facts supplied by the author.
 
-If a current journal page conflicts with this file, follow the current journal page.
+If anything in this skill conflicts with the current venue page, follow the venue page. Rules
+change every year; never carry last year's limits forward without reading this year's call.
 
-## Sources and rules
+## Where to look
 
-| Source | URL | Source type | Local rule summary |
-|---|---|---|---|
-| Nature editorial criteria and processes | https://www.nature.com/nature/for-authors/editorial-criteria-and-processes | Formal journal process | Revised papers that need technical work should be accompanied by a point-by-point response to referee comments. Resubmitted manuscripts must seriously address referee criticisms unless the editor says otherwise. |
-| Nature transparent peer review information | https://www.nature.com/nature/for-authors/editorial-criteria-and-processes | Formal journal process | For some published original research articles, reviewer comments and author rebuttal material may be available as transparent peer review files. Write response letters as potentially auditable public documents without assuming every rebuttal is published. |
-| Nature Electronics editorial process | https://www.nature.com/natelectron/submission-guidelines/editorial-process | Journal instruction | A revision package commonly includes the revised manuscript, a response to each reviewer, and a cover letter. `nature-response` handles the reviewer response; cover-letter generation is out of MVP scope. |
-| Springer Nature rebuttal guidance | https://communities.springernature.com/posts/how-to-write-a-rebuttal-letter | Editorial advice | Preserve reviewer comments, respond immediately after each concern, number or clearly separate replies, state where changes appear, and avoid venting, accusations, ignored requests, or distorted paraphrases. |
-| Scientific Reviews peer-review policies | https://www.nature.com/scirev/journal-policies/peer-review | Journal policy | Revisions should include point-by-point responses explaining manuscript changes. Appeals and revision responses follow different logic, so appeal-like cases should be routed separately instead of treated as ordinary point-by-point revision responses. |
+These address patterns resolved on 2026-12-01; replace the year and confirm the page is the
+current one.
+
+| Venue | Author or rebuttal rules | Reviewer guidelines |
+|---|---|---|
+| NeurIPS | `https://neurips.cc/Conferences/<year>/CallForPapers` | `https://neurips.cc/Conferences/<year>/ReviewerGuidelines` |
+| ICLR | `https://iclr.cc/Conferences/<year>/AuthorGuide` | `https://iclr.cc/Conferences/<year>/ReviewerGuide` |
+| ICML | `https://icml.cc/Conferences/<year>/CallForPapers` | linked from the call |
+| CVPR | `https://cvpr.thecvf.com/Conferences/<year>/AuthorGuidelines` | linked from the author guidelines |
+| ACL venues via ARR | `https://aclrollingreview.org/authors` | linked from the ARR site |
+| TMLR | `https://jmlr.org/tmlr/author-guide.html` | linked from the author guide |
+| OpenReview mechanics | `https://docs.openreview.net/` | — |
+
+For other venues (CoRL, RSS, ICRA, IROS, ICCV, ECCV, Interspeech, ICASSP, SIGGRAPH and the
+journals), find the same three things on the venue's site: the author guide for this round, the
+reviewer guidelines, and the platform's rules for responses.
 
 ## Implementation implications
 
-- Point-by-point response is the default structure for revision cases.
-- Every referee criticism must be answered, justified, cross-referenced, or flagged as unresolved.
-- A cover letter can be mentioned as adjacent revision-package material, but this skill does not draft it by default.
-- The skill should copy or preserve reviewer wording supplied by the user unless the user asks for anonymization or summarization.
-- Tone, accuracy, and traceability should meet the standard of material that may later be reviewed by editors, reviewers, or public readers.
-- Do not overstate source authority: Springer Nature advice is useful writing guidance, not journal-specific binding policy.
+- The point-by-point response is the default structure; the venue decides its container (one
+  forum reply per review, a general response, a PDF, or a letter).
+- Every reviewer criticism is answered, justified, or flagged as unresolved.
+- Cross-references between reviewers are allowed only where the venue makes all reviews visible
+  to all reviewers; see `venue-mechanics.md`. In a mutually blind journal process they are not.
+- A cover letter is journal material: draft it when the user asks for one or for a complete
+  journal revision package.
+- Write every response as if it may become public: many venues publish reviews and responses.
+- Do not overstate the authority of general advice; the venue's page is the rule.

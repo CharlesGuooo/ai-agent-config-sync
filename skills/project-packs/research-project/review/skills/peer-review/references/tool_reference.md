@@ -55,46 +55,6 @@ The report validates declarations, not their truth.
 
 `reviewer.conflict_status` accepts `not_assessed`, `none_identified`, `disclosed_to_editor`, `editor_cleared`, or `unresolved`. Disclosure alone does not clear a conflict: `disclosed_to_editor` blocks until an editor actually clears participation. The validator cannot verify that clearance.
 
-## Reporting-guideline selector and coverage audit
-
-Selection only:
-
-```bash
-python3 scripts/select_reporting_guidelines.py \
-  assets/study_profile_template.json
-```
-
-Selection plus coverage:
-
-```bash
-python3 scripts/select_reporting_guidelines.py \
-  assets/study_profile_template.json \
-  --coverage assets/reporting_checklist_template.csv
-```
-
-Profile fields:
-
-- `schema_version`: `2.0`
-- `profile_id`
-- `study_types`: identifiers such as `randomized_trial`
-- `report_kind`: `results`, `protocol`, `abstract`, or `data_release`
-- `features`: for example `ai_based`, `ai_intervention`, `large_language_model`
-- `domains`: for example `health`, `genomics`, `proteomics`
-
-Coverage columns:
-
-- `guideline_id`
-- `item_id`: aggregate main item number for guidelines with a known main count
-- `status`: `reported`, `partly_reported`, `not_reported`, `not_applicable`, `not_assessed`
-- `location`: required for reported or partly reported items
-- `rationale`: required for not-applicable items
-
-The catalog is `assets/reporting_guidelines.json`, reviewed on the date embedded in that file; source-specific verification limits are in `assets/source_ledger.csv`. It does not fetch live updates. The output deliberately has no percentage or quality score.
-
-For an AI trial protocol use `study_types: ["randomized_trial"]`, `report_kind: "protocol"`, `features: ["ai_intervention"]`, and `domains: ["health"]`; this selects SPIRIT 2025 and SPIRIT-AI 2020. For an LLM development, tuning, prompt-engineering, or evaluation study use `study_types: ["llm_study"]`, `report_kind: "results"`, `features: ["large_language_model"]`, and `domains: ["health"]`. Add `prediction_model` only if that design also applies. Abstracts have different checklists; the bundled catalog has no abstract checklist and a no-match result does not mean no guideline exists.
-
-Main-item rows are an aggregate navigation record. `coverage_record_complete` means those row IDs are present, even if all are `not_assessed`; it does not certify coverage of subitems or a completed review.
-
 ## Claim–evidence matrix validator
 
 ```bash

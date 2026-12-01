@@ -276,7 +276,7 @@ A confidence framework for empirical CS/ML claims assesses evidence quality acro
 - Model Cards (Mitchell et al., https://arxiv.org/abs/1810.03474)
 
 **Leaderboards and results tracking:**
-- Papers with Code (https://paperswithcode.com)
+- Papers with Code has shut down; use the Hugging Face Papers pages, model-index metadata and official leaderboards, and record where each number came from
 
 **All artifact types:**
 - Released code, configs, seeds, and environment specs (containers/lockfiles)

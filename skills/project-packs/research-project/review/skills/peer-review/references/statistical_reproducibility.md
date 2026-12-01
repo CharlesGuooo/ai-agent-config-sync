@@ -127,7 +127,7 @@ Check:
 - Sensitivity and supplementary analyses
 - Non-inferiority/equivalence margin and interpretation if relevant
 
-Use CONSORT 2025 and SPIRIT 2025 for reporting. Use ICH E9/E9(R1) only when its scope and decision context fit.
+Use the reporting standard the venue names for trial-style human studies. Use ICH E9/E9(R1) only when its scope and decision context fit.
 
 ### Observational causal analyses
 
@@ -251,7 +251,7 @@ Check:
 - Data dictionary, units, and coding
 - Domain metadata standard where applicable
 
-Legacy domain standards and their current status are summarized in `references/reporting_standards.md`.
+Dataset and model documentation standards (datasheets, model cards) and venue checklists are summarized in `references/ml_checklists.md`.
 
 ### Code and computational environment
 

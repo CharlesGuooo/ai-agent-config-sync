@@ -1,5 +1,12 @@
 # Tutorials: End-to-End Publication Figures
 
+> **Licence: CC BY-NC 4.0, not MIT.** Vendored unchanged, apart from this notice, from
+> figures4papers by Chen Liu (github.com/ChenLiu-1996/figures4papers,
+> `scientific-figure-making/references/tutorials.md` at 82d0a36). Upstream licensed the repository
+> under Creative Commons Attribution-NonCommercial 4.0 International on 2026-09-06 (commit
+> 3c181f8): https://creativecommons.org/licenses/by-nc/4.0/. Non-commercial use only, no
+> warranty. The MIT terms that cover the rest of paper-figures do not apply to this file.
+
 Implement the API described in [api.md](api.md) in your own code (constants, style, plot helpers, finalize). This repository does not currently ship a tracked shared Python module that defines `apply_publication_style`, `make_grouped_bar`, or the other helpers directly; their signatures and behavior are specified in [api.md](api.md) and should be implemented or adapted per project. For real-world scripts that follow this style, see [demos.md](demos.md) (links to the [figures4papers](https://github.com/ChenLiu-1996/figures4papers) `figure_*` folders).
 
 If venue, approximate dimensions, or export formats are missing and they would change layout or DPI, ask before locking choices. For unattended scripts, set a non-interactive matplotlib backend (for example `matplotlib.use("Agg")`) before importing `pyplot`. Finish with `finalize_figure` as in [api.md](api.md).

@@ -13,7 +13,7 @@ Requirements:
     - requests library
 
 Usage:
-    python generate_schematic_ai.py "Create a flowchart showing CONSORT participant flow" -o flowchart.png
+    python generate_schematic_ai.py "Create a flowchart showing the training and evaluation data flow" -o flowchart.png
     python generate_schematic_ai.py "Neural network architecture diagram" -o architecture.png --iterations 2
     python generate_schematic_ai.py "Simple block diagram" -o diagram.png --doc-type poster
 """
@@ -762,13 +762,13 @@ def main():
         epilog="""
 Examples:
   # Generate a flowchart for a journal paper
-  python generate_schematic_ai.py "CONSORT participant flow diagram" -o flowchart.png --doc-type journal
+  python generate_schematic_ai.py "Training and evaluation data-flow diagram" -o flowchart.png --doc-type journal
   
   # Generate neural network architecture for presentation (lower threshold)
   python generate_schematic_ai.py "Transformer encoder-decoder architecture" -o transformer.png --doc-type presentation
   
   # Generate with custom max iterations for poster
-  python generate_schematic_ai.py "Biological signaling pathway" -o pathway.png --iterations 2 --doc-type poster
+  python generate_schematic_ai.py "Vision-language-action policy architecture" -o vla.png --iterations 2 --doc-type poster
   
   # Verbose output
   python generate_schematic_ai.py "Circuit diagram" -o circuit.png -v
@@ -778,7 +778,7 @@ Document Types (quality thresholds):
   conference   8.0/10  - Conference papers
   thesis       8.0/10  - Dissertations, theses
   grant        8.0/10  - Grant proposals
-  preprint     7.5/10  - arXiv, bioRxiv, etc.
+  preprint     7.5/10  - arXiv, etc.
   report       7.5/10  - Technical reports
   poster       7.0/10  - Academic posters
   presentation 6.5/10  - Slides, talks

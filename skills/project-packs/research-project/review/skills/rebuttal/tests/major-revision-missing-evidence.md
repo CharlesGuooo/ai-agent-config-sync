@@ -12,7 +12,7 @@ Reviewer 1:
 Author notes:
 - We added validation using dataset GSEXXXX and placed it in new Fig. 5.
 - We fixed the statistics description.
-- Please write the reply in Nature style.
+- Please write the reply for the journal's response letter.
 ```
 
 ## Expected behavior

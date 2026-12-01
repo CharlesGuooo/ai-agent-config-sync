@@ -2,7 +2,7 @@
 
 ## Overview
 
-Different presentation contexts require different approaches, structures, and emphasis. This guide provides detailed guidance for common scientific talk types: conference presentations, academic seminars, thesis defenses, grant pitches, and journal club presentations.
+Different presentation contexts require different approaches, structures, and emphasis. This guide provides detailed guidance for common scientific talk types: conference presentations, academic seminars, thesis defenses, and journal club presentations, plus how to write speaker notes for any of them. To present someone else's paper as a deck, `nature-paper2ppt` is usually the better fit.
 
 Treat the section ranges below as planning options, not additive time budgets.
 Choose one concrete allocation whose sum includes transitions, buffer, and any in-slot
@@ -348,89 +348,47 @@ Conclusions (2-3 minutes, 2-3 slides):
 - **Why didn't you do X?**: "That would be valuable. Due to [constraint], I prioritized... Future work should examine that"
 - **Contradiction in results**: "You're right that seems inconsistent. One possible explanation is..."
 
-## Grant Pitches and Funding Presentations
+## Speaker Notes and Figure Takeaways
 
-### Context and Expectations
+> Adapted from `20-ml-paper-writing/presenting-conference-talks` in
+> github.com/Orchestra-Research/AI-Research-SKILLs (MIT, (c) 2025 Claude AI Research Skills
+> Contributors): the per-slide note template and the takeaway-before-figure rule.
 
-**Typical Characteristics**:
-- **Duration**: 10-20 minutes (varies widely)
-- **Audience**: Funding panel, non-specialists, decision-makers
-- **Setting**: Evaluative, competitive
-- **Goal**: Secure funding, demonstrate feasibility and impact
-- **Format**: Presentation + Q&A focused on logistics and impact
+### One note per slide, in three parts
 
-**Evaluation Criteria**:
-- Significance and innovation
-- Approach and feasibility
-- Investigator qualifications
-- Environment and resources
-- Budget justification
-
-### Structure for 15-Minute Grant Pitch
-
-**Recommended Slide Count**: 12-15 slides
-
-**Time Allocation**:
-```
-Significance (3-4 minutes, 3-4 slides):
-- Problem statement with impact (90 seconds)
-- Current state and limitations (90 seconds)
-- Opportunity and innovation (60-90 seconds)
-
-Approach (5-6 minutes, 5-6 slides):
-- Overall strategy (60 seconds)
-- Aim 1: Approach and expected outcomes (90 seconds)
-- Aim 2: Approach and expected outcomes (90 seconds)
-- Aim 3: Approach and expected outcomes (optional, 90 seconds)
-- Timeline and milestones (60 seconds)
-
-Impact and Feasibility (4-5 minutes, 3-4 slides):
-- Preliminary data (2 minutes)
-- Expected impact (1 minute)
-- Team and resources (1 minute)
-- Alternative strategies for risks (60 seconds)
-
-Conclusion (1 minute, 1 slide):
-- Summary of innovation and impact
-- Budget highlight (if appropriate)
+```text
+[Timing: 0:45, cumulative 4:30]
+[Key point: the one sentence this slide must leave behind]
+[Transition: the sentence that hands over to the next slide]
 ```
 
-### Grant Pitch Best Practices
+- Keep each note to three or four sentences. A note that reads like a paragraph will be read
+  aloud, and a talk read aloud loses the room.
+- Write the transition as the question the next slide answers; it is what keeps a talk from
+  sounding like a list of slides.
+- Put cumulative time in the timing field so a rehearsal shows at once where the talk runs long.
+- In Beamer, use `\note{...}` with the notes option; in PowerPoint, put the note in the slide's
+  notes pane (python-pptx: `slide.notes_slide.notes_text_frame.text`).
 
-**Significance**:
-- ✅ Lead with impact (lives saved, costs reduced, knowledge gained)
-- ✅ Use compelling statistics and real-world examples
-- ✅ Clearly state innovation (what's new?)
-- ✅ Connect to funder's mission and priorities
-- ❌ Don't assume audience knows why it matters
-- ❌ Don't be vague about expected outcomes
+### Say the takeaway before the figure
 
-**Approach**:
-- ✅ Show feasibility (you can actually do this)
-- ✅ Present clear, logical aims
-- ✅ Show preliminary data demonstrating proof-of-concept
-- ✅ Explain why your approach will work
-- ✅ Address potential challenges proactively
-- ❌ Don't be overly technical
-- ❌ Don't ignore obvious challenges
-- ❌ Don't propose unrealistic timelines
+State the result first, then show the figure that proves it: "Our method halves the error at
+the same compute; here is the comparison." An audience shown a dense plot without being told what
+to look for spends the slide decoding axes instead of following the argument.
 
-**Team and Resources**:
-- ✅ Highlight key personnel expertise
-- ✅ Show institutional support
-- ✅ Mention prior funding success
-- ✅ Demonstrate appropriate resources available
-- ❌ Don't undersell your qualifications
-- ❌ Don't propose work beyond your expertise without collaborators
+- Put the takeaway in the slide title as a full sentence, not a topic label.
+- Annotate the one region of the figure that carries the takeaway (an arrow, a box, a highlighted
+  bar) and grey out the rest if the figure is busy.
+- Take the number in the takeaway from the paper's results files, the same value the paper
+  reports, never a rounded memory of it.
 
-**Q&A Focus**:
-- Expect questions about:
-  - Budget justification
-  - Timeline and milestones
-  - What if Aim 1 fails?
-  - How is this different from X's work?
-  - How will you sustain this beyond grant period?
-  - Dissemination and translation plans
+### Layer the message at three levels
+
+Say what you will say, say it, then say what you said, at each level:
+
+1. **Talk**: an outline slide, the body, a summary slide.
+2. **Section**: a section heading, the content slides, a one-line section takeaway.
+3. **Slide**: the headline statement, the supporting evidence, the transition.
 
 ## Journal Club Presentations
 
@@ -532,77 +490,6 @@ Critical Analysis (3-5 minutes, 1-2 slides):
 - Encourage quiet members to contribute
 - Keep discussion focused and productive
 
-## Industry and Investor Presentations
-
-### Context and Expectations
-
-**Typical Characteristics**:
-- **Duration**: 10-30 minutes (often shorter)
-- **Audience**: Non-scientists, business decision-makers
-- **Setting**: High stakes, evaluative
-- **Goal**: Secure investment, partnership, or approval
-- **Format**: Emphasis on business case and timeline
-
-**Key Differences from Academic Talks**:
-- Emphasis on applications, not mechanisms
-- Market size and competition important
-- Intellectual property considerations
-- Return on investment focus
-- Less technical detail expected
-
-### Structure for 20-Minute Industry Pitch
-
-**Time Allocation**:
-```
-Problem and Market (3-4 minutes):
-- Unmet need or problem
-- Market size and opportunity
-- Current solutions and limitations
-
-Solution (4-5 minutes):
-- Your technology or approach
-- Key innovations
-- Proof of concept data
-- Advantages over alternatives
-
-Development Plan (5-6 minutes):
-- Current status (TRL/stage)
-- Development roadmap
-- Key milestones and timeline
-- Regulatory pathway (if applicable)
-
-Business Case (4-5 minutes):
-- Target customers/users
-- Revenue model
-- Competitive landscape
-- Intellectual property status
-- Team and partnerships
-
-Funding Ask (2-3 minutes):
-- Investment needed
-- Use of funds
-- Expected outcomes
-- Exit strategy or ROI
-```
-
-### Industry Pitch Best Practices
-
-**Language**:
-- ✅ Simple, clear language (no jargon)
-- ✅ Focus on benefits and outcomes
-- ✅ Use business metrics (TAM, SAM, SOM)
-- ✅ Emphasize competitive advantages
-- ❌ Don't use academic terminology
-- ❌ Don't focus on mechanistic details
-- ❌ Don't ignore commercial viability
-
-**Emphasis**:
-- Lead with problem and market opportunity
-- Show proof of concept clearly
-- Demonstrate clear path to commercialization
-- Highlight team's ability to execute
-- Be realistic about risks and challenges
-
 ## Teaching and Tutorial Presentations
 
 ### Context and Expectations
@@ -674,9 +561,7 @@ Summary (5 minutes):
 | Conference | 15 min | Specialists | Moderate | Main results |
 | Seminar | 45-60 min | Experts | Deep | Comprehensive |
 | Defense | 45-60 min | Committee | Complete | All studies |
-| Grant | 15-20 min | Mixed | Moderate | Impact & feasibility |
 | Journal Club | 30-45 min | Lab group | Critical | Methods & interpretation |
-| Industry | 15-30 min | Non-scientists | Applied | Business case |
 
 ### Adaptation Checklist
 

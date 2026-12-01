@@ -75,4 +75,4 @@ The repository-level `SECURITY.md` was intentionally not edited in this scoped r
 
 ## 2026-10-01 maintenance checks
 
-The intake now distinguishes a disclosed conflict awaiting clearance from actual editor clearance. The reporting catalog adds SPIRIT-AI protocols and non-prediction LLM studies. Standard-library synthetic tests pass (30 tests and 7 CLI-help subtests), and `skills-ref validate` passes. A new collection-level security scan is coordinated separately; the historical scanner counts above were not rerun for this record. These checks use synthetic inputs and do not constitute a live manuscript review.
+The intake now distinguishes a disclosed conflict awaiting clearance from actual editor clearance. The reporting catalog and its selector were later removed from this copy as outside the AI-research scope. Standard-library synthetic tests pass (30 tests and 7 CLI-help subtests), and `skills-ref validate` passes. A new collection-level security scan is coordinated separately; the historical scanner counts above were not rerun for this record. These checks use synthetic inputs and do not constitute a live manuscript review.

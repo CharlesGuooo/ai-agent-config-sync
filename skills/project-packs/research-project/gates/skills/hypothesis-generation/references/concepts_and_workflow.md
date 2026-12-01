@@ -22,7 +22,7 @@ An observation can be mistaken, biased, or unrepresentative. It does not explain
 
 An answerable question that fixes the scope of inquiry. It should identify the target population/system, variables or interventions, comparator where meaningful, outcome, timeframe, context, and claim type.
 
-PICO/PICOT is appropriate for many intervention-effect questions. It is not a universal ontology. Use a framework matched to the question and involve affected stakeholders where appropriate.
+For ML intervention questions, the system–intervention–comparator–metric–evaluation-distribution frame in SKILL.md step 3 fits most cases. No frame is a universal ontology. Use one matched to the question and involve affected stakeholders where appropriate.
 
 ### Hypothesis
 

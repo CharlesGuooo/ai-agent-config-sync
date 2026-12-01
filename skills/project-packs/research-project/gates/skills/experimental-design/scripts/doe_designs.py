@@ -1,227 +1,174 @@
-"""Design-of-experiments (DOE) matrices as labeled, decoded pandas DataFrames.
+"""Two design matrices for ML experiments, standard library only.
 
-pydoe returns designs in *coded* units (-1/+1, or 0..k-1). Researchers want the
-design in *real* factor units (temperature in C, concentration in mM) with named
-columns, randomized run order, and a clear sense of what each design is for. This
-module wraps pydoe 1.5.0 to do exactly that.
+  latin_hypercube       space-filling sample of continuous ranges: a hyperparameter sweep
+  fractional_factorial  2^(k-p) two-level screen: which of k switches matter, in 2^(k-p) runs
+  write_csv             save a design so the run plan can cite the file
 
-A `factors` spec maps factor names to their real-world levels:
-  - two-level / continuous:  {"temp": (20, 60), "conc": (1, 10)}   # (low, high)
-  - multi-level categorical:  {"catalyst": ["A", "B", "C"]}
+A design is a list of dicts, one per run, keyed by factor name in the order given. With
+randomize=True a 1-based "run_order" key comes first and the rows are returned in that order.
+A seed reproduces a design under the same Python version; record both beside the CSV.
 
-Functions:
-  full_factorial          every combination of given levels (cost grows fast)
-  two_level_factorial     2^k full factorial (screening + interactions)
-  fractional_factorial    2^(k-p) fraction (screening many factors cheaply)
-  plackett_burman         very economical main-effects-only screening
-  central_composite       response-surface design (curvature / optimization)
-  box_behnken             response-surface design, no extreme corners
-  latin_hypercube         space-filling sample for simulation / computer experiments
-
-Each returns a DataFrame in real units; pass randomize=True to also get a
-randomized 'run_order' (default except for Latin hypercube).
-Requires: pydoe, numpy, pandas.
+Examples:
+  latin_hypercube({"log10_lr": (-5, -3), "warmup_frac": (0.0, 0.1)}, 16, seed=7)
+  fractional_factorial({"A": (False, True), "B": (False, True), "C": (False, True),
+                        "D": (False, True)}, "a b c abc")
 """
 
-from __future__ import annotations
+import csv
+import itertools
+import math
+import random
 
-import operator
-
-import numpy as np
-import pandas as pd
+RUN_ORDER = "run_order"
 
 
-def _factor_names(factors):
-    if not factors or "run_order" in factors:
-        raise ValueError("provide at least one factor; 'run_order' is reserved")
+def _names(factors):
+    if not factors or RUN_ORDER in factors:
+        raise ValueError(f"provide at least one factor; {RUN_ORDER!r} is reserved")
     return list(factors)
 
 
+def _is_number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _positive_int(value, what):
+    if not (_is_number(value) and math.isfinite(value) and value == int(value) and value >= 1):
+        raise ValueError(f"{what} must be a positive integer")
+    return int(value)
+
+
 def _ranges(factors):
-    """Reject malformed ranges rather than silently discarding a third level."""
-    _factor_names(factors)
-    out = {}
-    for name, levels in factors.items():
-        try:
-            values = np.asarray(levels, dtype=float)
-            valid = (values.shape == (2,) and np.isfinite(values).all()
-                     and values[0] < values[1])
-        except (TypeError, ValueError, OverflowError):
-            valid = False
-        if not valid:
-            raise ValueError(f"{name!r} needs exactly two finite numeric levels, low < high")
-        out[name] = tuple(values)
-    return out
+    names = _names(factors)
+    for name in names:
+        levels = factors[name]
+        ok = (isinstance(levels, (tuple, list)) and len(levels) == 2
+              and all(_is_number(v) and math.isfinite(v) for v in levels)
+              and levels[0] < levels[1])
+        if not ok:
+            raise ValueError(f"{name!r} needs a range of two finite numbers, low < high")
+    return names
 
 
-def _decode_two_level(coded, factors):
-    """Map a -1/+1 coded matrix to real (low/high) units per factor."""
-    names = list(factors)
-    out = {}
-    for j, name in enumerate(names):
-        lvl = factors[name]
-        low, high = lvl[0], lvl[1]
-        mid, half = (high + low) / 2.0, (high - low) / 2.0
-        out[name] = mid + coded[:, j] * half
-    return pd.DataFrame(out)
+def _with_run_order(rows, rng):
+    rows = list(rows)
+    rng.shuffle(rows)
+    return [{RUN_ORDER: i, **row} for i, row in enumerate(rows, start=1)]
 
 
-def _randomize(df, randomize, seed):
-    if not randomize:
-        return df.reset_index(drop=True)
-    rng = np.random.default_rng(seed)
-    order = rng.permutation(len(df)) + 1
-    df = df.copy()
-    df.insert(0, "run_order", order)
-    return df.sort_values("run_order").reset_index(drop=True)
+def _unit_hypercube(rng, n, d):
+    """One Latin hypercube in [0, 1)^d: each column visits each of n equal bins exactly once."""
+    columns = []
+    for _ in range(d):
+        bins = list(range(n))
+        rng.shuffle(bins)
+        columns.append([(b + rng.random()) / n for b in bins])
+    return [list(point) for point in zip(*columns)]
 
 
-def full_factorial(factors, randomize=True, seed=0):
-    """Every combination of the listed levels.
+def _min_distance(points):
+    if len(points) < 2:
+        return math.inf
+    return min(math.dist(a, b) for a, b in itertools.combinations(points, 2))
 
-    factors values are explicit level lists, e.g.
-      {"temp": [20, 40, 60], "catalyst": ["A", "B"]}  -> 3*2 = 6 runs.
-    Runs = product of level counts, so this explodes quickly with many factors.
+
+def latin_hypercube(factors, n_samples, criterion="maximin", seed=0, randomize=False, iterations=20):
+    """Space-filling sample of continuous ranges: factors maps name -> (low, high).
+
+    Each range is cut into n_samples equal bins and every bin is sampled exactly once, so a
+    sweep of 16 runs still covers each hyperparameter's whole range. A log-scale
+    hyperparameter is given as its exponent ({"log10_lr": (-5, -3)}) and exponentiated by the
+    caller. Round an integer hyperparameter after sampling, or screen it as a level instead.
+
+    criterion="maximin" keeps, of `iterations` random hypercubes, the one whose closest two
+    points (in the unit cube) are farthest apart; None keeps the first. Maximin compares every
+    pair of points, so for a few hundred samples or more pass criterion=None.
     """
-    from pydoe import fullfact
-    names = _factor_names(factors)
-    levels = [list(factors[n]) for n in names]
-    if any(not level or pd.Series(level, dtype=object).isna().any()
-           or not pd.Series(level, dtype=object).is_unique for level in levels):
-        raise ValueError("each factor needs nonempty, non-missing, distinct levels")
-    counts = [len(l) for l in levels]
-    coded = fullfact(counts).astype(int)
-    data = {n: [levels[j][coded[i, j]] for i in range(len(coded))]
-            for j, n in enumerate(names)}
-    return _randomize(pd.DataFrame(data), randomize, seed)
+    names = _ranges(factors)
+    n = _positive_int(n_samples, "n_samples")
+    if criterion not in ("maximin", None):
+        raise ValueError("criterion must be 'maximin' or None")
+    tries = _positive_int(iterations, "iterations") if criterion == "maximin" else 1
+
+    rng = random.Random(seed)
+    candidates = [_unit_hypercube(rng, n, len(names)) for _ in range(tries)]
+    best = max(candidates, key=_min_distance)  # max() keeps the first of equals
+    rows = [{name: factors[name][0] + u * (factors[name][1] - factors[name][0])
+             for name, u in zip(names, point)} for point in best]
+    return _with_run_order(rows, rng) if randomize else rows
 
 
-def two_level_factorial(factors, randomize=True, seed=0):
-    """Full 2^k factorial: all main effects and all interactions, estimable.
+def _parse_generator(generator, count):
+    """Columns of signs from Yates notation: "a b c abc" is A, B, C and D = ABC.
 
-    Each factor needs a (low, high) pair. Use for k up to ~5; beyond that the
-    run count (2^k) gets expensive — switch to fractional_factorial or
-    plackett_burman for screening.
+    Single letters are the base factors, a full factorial in 2^len(base) runs; a longer word is
+    the product of its base columns; a leading "-" negates a word.
     """
-    from pydoe import ff2n
-    factors = _ranges(factors)
-    coded = ff2n(len(factors))
-    return _randomize(_decode_two_level(coded, factors), randomize, seed)
+    words = generator.split() if isinstance(generator, str) else []
+    if not words:
+        raise ValueError("generator must name at least one factor, e.g. 'a b c abc'")
+    if len(words) != count:
+        raise ValueError(f"generator defines {len(words)} factors but {count} were named")
+    parsed = []
+    for word in words:
+        sign, letters = (-1, word[1:]) if word.startswith("-") else (1, word)
+        if not letters or not all("a" <= ch <= "z" for ch in letters):
+            raise ValueError(f"generator word {word!r} must be lowercase letters, optionally after '-'")
+        if len(set(letters)) != len(letters):
+            raise ValueError(f"generator word {word!r} repeats a letter")
+        if len(letters) == 1 and sign < 0:
+            raise ValueError(f"generator word {word!r}: a single letter is a base factor and takes no sign")
+        parsed.append((sign, letters))
+    base = [letters for sign, letters in parsed if len(letters) == 1]
+    if not base:
+        raise ValueError("generator needs at least one single base letter, e.g. 'a b ab'")
+    seen = set()
+    for sign, letters in parsed:
+        key = frozenset(letters)
+        if key in seen:
+            raise ValueError(f"generator names the column {letters!r} twice; the design would be degenerate")
+        seen.add(key)
+        missing = [ch for ch in letters if ch not in base]
+        if missing:
+            raise ValueError(f"generator word {letters!r} uses {''.join(missing)!r}, which is not a base letter")
+    return parsed, base
 
 
 def fractional_factorial(factors, generator, randomize=True, seed=0):
-    """2^(k-p) fractional factorial from a generator string.
+    """2^(k-p) fractional factorial: factors maps name -> (level at -1, level at +1).
 
-    `generator` is pydoe's Yates notation, e.g. for 4 factors in 8 runs:
-    "a b c abc" (I=ABCD, resolution IV). Each token defines a column; multi-letter tokens
-    alias a factor with an interaction (this is the tradeoff — fewer runs, some
-    effects confounded). Choose a higher-resolution generator if you need to
-    separate main effects from two-factor interactions.
+    Levels may be numbers, switches (False, True) or names ("pre", "post"). The generator's
+    words map to the factors in order. "a b c abc" puts 4 factors in 8 runs with D aliased to
+    ABC (defining relation I = ABCD, resolution IV): main effects are clear of two-factor
+    interactions, which are aliased in pairs (AB with CD). Read the aliasing before reading
+    "no effect" into a column. The base factors run in standard order, the first alternating
+    fastest.
     """
-    from pydoe import fracfact
-    factors = _ranges(factors)
-    coded = fracfact(generator)
-    if coded.shape[1] != len(factors):
-        raise ValueError(f"generator defines {coded.shape[1]} factors but "
-                         f"{len(factors)} were named")
-    return _randomize(_decode_two_level(coded, factors), randomize, seed)
+    names = _names(factors)
+    for name in names:
+        levels = factors[name]
+        ok = (isinstance(levels, (tuple, list)) and len(levels) == 2 and levels[0] != levels[1]
+              and not any(isinstance(v, float) and not math.isfinite(v) for v in levels))
+        if not ok:
+            raise ValueError(f"{name!r} needs two distinct, finite levels as a (low, high) pair")
+    parsed, base = _parse_generator(generator, len(names))
+
+    rows = []
+    for i in range(2 ** len(base)):
+        coded = {letter: 1 if (i >> j) & 1 else -1 for j, letter in enumerate(base)}
+        row = {}
+        for name, (sign, letters) in zip(names, parsed):
+            value = sign * math.prod(coded[ch] for ch in letters)
+            row[name] = factors[name][0] if value < 0 else factors[name][1]
+        rows.append(row)
+    return _with_run_order(rows, random.Random(seed)) if randomize else rows
 
 
-def plackett_burman(factors, randomize=True, seed=0):
-    """Plackett-Burman screening design: main effects only, very few runs.
-
-    The target run count is the next multiple of 4 above k. pydoe 1.5.0 supports
-    counts of form 2^a, 12*2^a, or 20*2^a; other targets (e.g. 28 runs for k=25)
-    raise ValueError. Interactions can confound main effects; inspect aliasing.
-    """
-    from pydoe import pbdesign
-    factors = _ranges(factors)
-    coded = pbdesign(len(factors))
-    return _randomize(_decode_two_level(coded, factors), randomize, seed)
-
-
-def central_composite(factors, center=(0, 1), alpha="orthogonal",
-                      face="circumscribed", randomize=True, seed=0):
-    """Central composite design (CCD) for response-surface / optimization work.
-
-    Adds axial ("star") points and center points to a 2^k factorial so you can fit
-    a quadratic model and locate an optimum. With face='circumscribed' the axial
-    points sit OUTSIDE the (low, high) box (so real levels exceed your stated
-    range); use face='inscribed' or 'faced' to keep everything within range.
-    `center` = (n center pts in factorial block, n in axial block). The default
-    supplies just one center run, so it does not estimate pure error. Add true
-    replicate runs when required. Output is globally shuffled: it does not
-    retain block membership for an experiment run in separate batches.
-    """
-    from pydoe import ccdesign
-    factors = _ranges(factors)
-    coded = ccdesign(len(factors), center=center, alpha=alpha, face=face)
-    return _randomize(_decode_two_level(coded, factors), randomize, seed)
-
-
-def box_behnken(factors, center=1, randomize=True, seed=0):
-    """Box-Behnken response-surface design (needs >= 3 factors).
-
-    Like a CCD it fits a quadratic, but it never uses the extreme corner
-    combinations (all-low or all-high), which is useful when those corners are
-    unsafe or infeasible. Compare actual run counts; it is not always smaller.
-    The default one center run does not supply pure-error replication.
-    """
-    from pydoe import bbdesign
-    factors = _ranges(factors)
-    if len(factors) < 3:
-        raise ValueError("box_behnken requires at least 3 factors")
-    coded = bbdesign(len(factors), center=center)
-    return _randomize(_decode_two_level(coded, factors), randomize, seed)
-
-
-def latin_hypercube(factors, n_samples, criterion="maximin", seed=0,
-                    randomize=False):
-    """Space-filling Latin hypercube sample over continuous factor ranges.
-
-    For computer experiments / simulations where you want even coverage of a
-    high-dimensional space with relatively few points. Each factor needs a
-    (low, high) range. `criterion`: 'maximin' spreads points apart;
-    'center'/'centermaximin'/'correlation' are alternatives.
-    """
-    from pydoe import lhs
-    factors = _ranges(factors)
-    try:
-        n_samples = operator.index(n_samples)
-    except TypeError:
-        raise ValueError("n_samples must be a positive integer") from None
-    if n_samples < 1:
-        raise ValueError("n_samples must be a positive integer")
-    # pydoe draws from its own default_rng, so seeding numpy's global RNG has
-    # no effect -- the seed has to be handed to lhs itself.
-    names = list(factors)
-    unit = lhs(  # in [0,1]
-        len(names), samples=n_samples, criterion=criterion, seed=seed
-    )
-    out = {}
-    for j, n in enumerate(names):
-        low, high = factors[n][0], factors[n][1]
-        out[n] = low + unit[:, j] * (high - low)
-    df = pd.DataFrame(out)
-    return _randomize(df, randomize, seed)
-
-
-if __name__ == "__main__":
-    f2 = {"temp": (20, 60), "conc": (1, 10), "ph": (6, 8)}
-
-    print("== 2^3 full factorial ==")
-    print(two_level_factorial(f2, seed=1).to_string(index=False))
-
-    print("\n== fractional 2^(4-1), generator 'a b c abc' ==")
-    f4 = {"A": (-1, 1), "B": (-1, 1), "C": (-1, 1), "D": (-1, 1)}
-    print(fractional_factorial(f4, "a b c abc", seed=1).to_string(index=False))
-
-    print("\n== Plackett-Burman screening, 5 factors ==")
-    f5 = {f"x{i}": (0, 1) for i in range(1, 6)}
-    print(f"runs = {len(plackett_burman(f5, randomize=False))}")
-
-    print("\n== central composite (2 factors) ==")
-    print(central_composite({"temp": (20, 60), "conc": (1, 10)}, seed=1).round(2).to_string(index=False))
-
-    print("\n== Latin hypercube, 8 samples over 3 factors ==")
-    print(latin_hypercube(f2, 8, seed=1).round(2).to_string(index=False))
+def write_csv(rows, path):
+    """Write a design to CSV with a header row, in the column order of the first row."""
+    if not rows:
+        raise ValueError("the design has no rows to write")
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)

@@ -41,7 +41,7 @@ Use “not located within the documented search boundary” when that is all the
 
 ### Ethics
 
-- Are human, animal, environmental, privacy, community, biosafety, dual-use, and regulatory implications assessed?
+- Are human-participant, privacy, community, dual-use, and regulatory implications assessed?
 - Is there a less burdensome way to answer the question?
 - Are harms, benefits, fairness, consent, and stewardship addressed?
 - Are required reviews complete before work begins?

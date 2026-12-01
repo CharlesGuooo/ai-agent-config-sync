@@ -1,13 +1,23 @@
 ---
 name: hypothesis-generation
 description: Formulates evidence-bounded scientific questions, candidate hypotheses, rival explanations, causal or associational claims, discriminating predictions, measurements, and preregistration-ready analysis plans. Used when turning observations or preliminary findings into transparent, testable research plans without treating hypotheses as facts. For turning a research direction into candidates in the first place use field-map then idea-forge; this skill starts from an observation you already have.
-allowed-tools: Read Write Edit Bash
+allowed-tools: Read, Write, Edit, Bash
 license: MIT
 compatibility: "offline — Python 3.11+ stdlib CLIs only; deterministic and local, no network, no credentials, no models or image services"
 metadata:
   version: "2.4"
   skill-author: K-Dense Inc.
   last-reviewed: "2026-10-01"
+  source: >-
+    Vendored from github.com/K-Dense-AI/scientific-agent-skills skills/hypothesis-generation v2.4
+    (MIT, (c) 2025 K-Dense Inc.). Changed here: the description points to field-map and idea-forge;
+    step 3 carries a no-novelty-scoring callout; upstream's section asking users to cite the skill
+    collection is removed. Narrowed to AI research on 2026-12-01: the clinical question frames
+    (PICO, PECO, diagnostic, prognostic) became an ML frame; the animal-research, biosafety,
+    trial-reporting and U.S. life-sciences policy material and its ledger sources were removed; the
+    human-participant, dual-use, data-governance and responsible-AI gates stay. Scripts are
+    unchanged, so the record schema still requires animal_research_gate and biosafety_gate; set both
+    to not_applicable.
 ---
 
 # Scientific Hypothesis Generation
@@ -21,16 +31,15 @@ Before using unpublished, sensitive, controlled, personal, proprietary, export-c
 1. Confirm authorization and the applicable institutional, funder, publisher, data-use, privacy, and AI policies.
 2. Keep the material local unless an authorized human explicitly approves a named external destination and data scope.
 3. Minimize inputs. Do not place sensitive or unpublished data in web searches or external AI systems without authorization.
-4. Stop at the appropriate human, animal, biosafety, dual-use, data-governance, or regulatory gate.
+4. Stop at the appropriate human-participant, dual-use, data-governance, or regulatory gate.
 
 Never:
 
 - present a hypothesis, mechanism, causal effect, citation, or apparent pattern as established evidence;
 - claim novelty because a quick search found nothing;
 - infer causation from association, temporal order alone, predictive accuracy, or model output;
-- supply patient-specific diagnosis, treatment, dose, prognosis, or other clinical advice;
-- provide harmful experimental optimization or operational detail for pathogens, toxins, weapons, evasion, or other misuse;
-- bypass IRB/REC, IACUC, IBC, biosafety, dual-use, privacy, legal, or regulatory review;
+- provide harmful optimization or operational detail for weapons (biological, chemical, cyber, or other), for defeating safeguards, for evasion, or for other misuse;
+- bypass IRB/REC, dual-use, privacy, legal, or regulatory review;
 - fabricate sources, identifiers, search coverage, data, results, approvals, or preregistration;
 - automatically score, rank, select, accept, or reject scientific hypotheses.
 
@@ -63,8 +72,8 @@ Record:
 
 - accountable human owner and intended use;
 - data sensitivity, authorization, retention, and permitted processing;
-- affected people, animals, ecosystems, communities, or security interests;
-- required ethics, feasibility, biosafety, dual-use, and regulatory reviews;
+- affected people, communities, or security interests;
+- required ethics, feasibility, dual-use, and regulatory reviews;
 - unresolved blocks and domain expertise needed.
 
 No script approval is an ethics, safety, regulatory, or scientific approval.
@@ -83,15 +92,17 @@ Use “reported,” “observed,” or “associated,” not causal language, un
 
 ### 3. Frame the research question
 
-Choose a framework only when it fits:
+For an ML question, name five parts:
 
-- **PICO/PICOT** for intervention/effectiveness questions: population, intervention, comparator, outcome, and optionally time.
-- **PECO** for exposure questions.
-- **Population–index test–reference standard–target condition** for diagnostic accuracy.
-- **Population–prognostic factor–outcome–time** for prognosis.
-- A domain-specific construct–context–outcome frame for qualitative, descriptive, mechanistic, or theoretical work.
+- **System**: the model, agent, or pipeline under study, with its scale and training recipe.
+- **Intervention**: the change being tested: a method, data, objective, architecture, or inference procedure.
+- **Comparator**: what it is compared against, at a matched training and inference budget.
+- **Metric**: what is measured, and how it is aggregated (per item, per seed).
+- **Evaluation distribution**: the benchmark, split, or environment the metric is computed on, and whether it lies inside or outside the training distribution.
 
-PICO is not a universal template. Define stakeholders, context, boundaries, feasibility, and what answer would change knowledge or practice. FINER is a question-refinement mnemonic—Feasible, Interesting, Novel, Ethical, Relevant—not a scoring system. Treat “Novel” as unresolved until a documented, fit-for-purpose search and expert review support it.
+In the hypothesis record these fill `population_or_system`, `intervention_or_exposure`, `comparator`, and `outcome` (the metric together with its evaluation distribution); `timeframe` holds the checkpoint or budget at which the metric is read. Use a construct–context–outcome frame instead for qualitative, descriptive, mechanistic (for example interpretability), or theoretical work.
+
+No frame is a universal template. Define stakeholders, context, boundaries, feasibility, and what answer would change knowledge or practice. FINER is a question-refinement mnemonic—Feasible, Interesting, Novel, Ethical, Relevant—not a scoring system. Treat “Novel” as unresolved until a documented, fit-for-purpose search and expert review support it.
 
 > **Do not score novelty here, or anywhere.** A time-split evaluation against what actually got
 > published in the following 30 months found LLM-judged novelty correlates *negatively* with real
@@ -205,7 +216,7 @@ Specify:
 
 Do not use universal sample-size minima. Do not interpret a thresholded p-value as the probability a hypothesis is true or as effect importance. See `references/experimental_design_patterns.md`.
 
-For intervention trials, use the current SPIRIT 2025 protocol guidance and CONSORT 2025 reporting guidance where applicable. These improve completeness; they do not certify design quality, ethics, or regulatory compliance.
+For reporting, follow the target venue's checklist (for example the NeurIPS Paper Checklist). A checklist improves completeness; it does not certify design quality, ethics, or regulatory compliance.
 
 ### 10. Prevent HARKing and expose deviations
 
@@ -278,4 +289,4 @@ Exit codes are `0` for structurally valid output, `1` for completed validation w
 - `references/source_ledger.md` — dated authoritative source notes
 - `references/security_validation.md` — baseline findings and validation record
 
-The bundled source ledger is `assets/source_ledger.csv`; the **2026-10-01** refresh records new verification dates per source while retaining earlier dates for historical sources. Current policy notes distinguish the issued July 2026 U.S. high-risk life-sciences policy from the August 2026 NIH biosafety draft. Recheck applicable implementation requirements before a later or jurisdiction-specific use.
+The bundled source ledger is `assets/source_ledger.csv`; the **2026-10-01** refresh records new verification dates per source while retaining earlier dates for historical sources. Recheck time-sensitive policy before a later or jurisdiction-specific use.

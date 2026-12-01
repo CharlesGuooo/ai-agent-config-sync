@@ -176,15 +176,3 @@ python3 scripts/lint_causal_claims.py local-draft.md
 ```
 
 The linter is lexical. It can miss causal language, flag benign phrases, and cannot judge whether a design identifies an effect.
-
-## Intervention-trial context
-
-For intervention hypotheses:
-
-- align objectives, estimands, outcomes, timing, harms, and analysis;
-- use SPIRIT 2025 for protocol reporting and CONSORT 2025 for trial-result reporting;
-- preserve access to protocol and statistical analysis plan;
-- report important post-start changes and non-prespecified outcomes/analyses;
-- include harms and participant/public involvement where applicable.
-
-Reporting completeness is not proof of ethical approval, design validity, regulatory compliance, or treatment efficacy.

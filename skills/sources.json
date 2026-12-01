@@ -1706,16 +1706,93 @@
     "date": "2026-10-01",
     "license": "MIT"
   },
-  "project-packs/research-project/gates/skills/experimental-design": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
-    "path": "skills/experimental-design",
+  "project-packs/research-project/gates/skills/claim-calibration": {
+    "repo": "Orchestra-Research/AI-Research-SKILLs",
+    "path": "22-agent-native-research-artifact/rigor-reviewer",
+    "commit": "28f2d29236f2bade2eb92cadb2585189589a5828",
+    "date": "2026-04-28",
+    "license": "MIT"
+  },
+  "project-packs/research-project/gates/skills/experimental-design": [
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "path": "skills/experimental-design",
+      "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
+      "date": "2026-10-01",
+      "license": "MIT",
+      "forked": true
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "path": "skills/statistical-power",
+      "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
+      "date": "2026-10-01",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "path": "skills/arbor",
+      "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
+      "date": "2026-10-01",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "path": "skills/hypogenic",
+      "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
+      "date": "2026-10-01",
+      "license": "MIT"
+    },
+    {
+      "repo": "Orchestra-Research/AI-Research-SKILLs",
+      "path": "0-autoresearch-skill",
+      "commit": "e1897fa6b1c5caf2b8d07fbac40838791ced62d7",
+      "date": "2026-03-24",
+      "license": "MIT"
+    }
+  ],
+  "project-packs/research-project/gates/skills/field-map": [
+    {
+      "repo": "Yuan1z0825/nature-skills",
+      "path": "skills/nature-paper-card",
+      "commit": "2bd443a7e58ccd024bbe31841d5a4f78d060b1eb",
+      "date": "2026-11-07",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "Yuan1z0825/nature-skills",
+      "path": "skills/nature-paper-xray",
+      "commit": "47b4bdae345809c1aa3c8d9a273bf1473d9acecd",
+      "date": "2026-10-06",
+      "license": "Apache-2.0"
+    }
+  ],
+  "project-packs/research-project/gates/skills/hypothesis-generation": {
+    "repo": "K-Dense-AI/scientific-agent-skills",
+    "path": "skills/hypothesis-generation",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
-  "project-packs/research-project/gates/skills/hypothesis-generation": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
-    "path": "skills/hypothesis-generation",
+  "project-packs/research-project/gates/skills/idea-forge": [
+    {
+      "repo": "Orchestra-Research/AI-Research-SKILLs",
+      "path": "21-research-ideation/brainstorming-research-ideas",
+      "commit": "68cd476430e2e60d455e8b3b66e349e7eaa6ec5a",
+      "date": "2026-02-19",
+      "license": "MIT"
+    },
+    {
+      "repo": "Orchestra-Research/AI-Research-SKILLs",
+      "path": "21-research-ideation/creative-thinking-for-research",
+      "commit": "68cd476430e2e60d455e8b3b66e349e7eaa6ec5a",
+      "date": "2026-02-19",
+      "license": "MIT"
+    }
+  ],
+  "project-packs/research-project/gates/skills/idea-triage": {
+    "repo": "K-Dense-AI/scientific-agent-skills",
+    "path": "skills/scientific-brainstorming",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"

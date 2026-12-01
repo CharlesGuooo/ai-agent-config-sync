@@ -143,18 +143,6 @@ Registered Reports add journal peer review before results are known:
 
 Check the current journal policy. In-principle acceptance is not ethics approval, funding, regulatory authorization, or assurance of a favorable result.
 
-## Intervention trials
-
-For randomized intervention hypotheses:
-
-- use current registration requirements for the applicable jurisdiction, funder, and venue;
-- use SPIRIT 2025 for protocol reporting;
-- align objectives, estimands, outcomes, harms, intervention details, statistical methods, and data sharing;
-- use CONSORT 2025 for completed-trial reporting;
-- report important changes, including non-prespecified outcomes or analyses.
-
-The preregistration scaffold in this skill is generic and is not a trial-registry submission, SPIRIT checklist, protocol, statistical analysis plan, or regulatory document.
-
 ## Reproducibility and replicability
 
 Use the National Academies definitions:
@@ -184,8 +172,7 @@ Use [TOP 2025](https://www.cos.io/initiatives/top-guidelines) for current transp
 - Indigenous or community data governance;
 - contractual or intellectual-property restrictions;
 - export controls;
-- biosafety and dual-use review;
-- endangered-species or sensitive-location protections;
+- dual-use review;
 - security-sensitive vulnerabilities.
 
 Share the maximum responsibly permitted, not the maximum technically possible. Use metadata, synthetic examples, controlled access, or redacted protocols when full release is unsafe.

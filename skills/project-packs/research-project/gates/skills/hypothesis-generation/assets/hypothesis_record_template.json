@@ -16,7 +16,7 @@
   },
   "research_question": {
     "statement": "In the synthetic target system, what is the effect of assigning condition X rather than the comparator on outcome Y after one measurement interval?",
-    "framework": "PICO",
+    "framework": "system-intervention-comparator-metric-distribution",
     "question_type": "causal",
     "population_or_system": "Synthetic independent units meeting the declared eligibility rule",
     "intervention_or_exposure": "Assignment to synthetic condition X",

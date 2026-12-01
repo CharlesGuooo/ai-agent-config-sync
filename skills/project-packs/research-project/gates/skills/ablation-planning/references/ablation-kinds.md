@@ -129,8 +129,8 @@ it does not, the encoder was never listening.
 
 **Holds fixed:** everything else. **Defends:** "the effect exceeds seed noise."
 
-Multiple seeds, with variance reported. Sizing is not this skill's job — `statsmodels.stats.power`
-in `~/data-analysis-project/`, or G*Power.
+Multiple seeds, with variance reported. Sizing is not this skill's job — `experimental-design` §2
+sizes the seed count against the kill threshold.
 
 The bar is not "we ran three seeds". It is "the gap exceeds the spread", stated with the spread
 visible.

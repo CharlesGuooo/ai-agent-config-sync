@@ -8,14 +8,19 @@ description: >-
   "should I drop this direction", "which of these is worth a paper". Judges each idea by the paper
   it would produce if the experiment merely works as expected, not by how it reads at proposal.
   Closes on a human decision, and records overrides and prior kills so a dead idea cannot quietly
-  return. Distinct from the global brainstorming skill, which generates candidates and must not be
-  asked to kill them, and from hypothesis-generation, which formulates and scores hypotheses from
-  observations rather than choosing between competing projects.
+  return. Distinct from idea-forge, which generates the candidates; from global brainstorming,
+  which settles what to build; and from hypothesis-generation, which turns one observation into
+  testable hypotheses without scoring or choosing.
 allowed-tools: Read, Write, Edit, Grep, Glob, AskUserQuestion
 compatibility: "offline — no scripts, no network, no credentials"
 metadata:
   category: research
   tags: [selection, kill-gate, pairwise, ideation-execution-gap, deadline]
+  source: >-
+    Written in this repo. Step 4's optional null-result sentence adapts one evaluation criterion,
+    "value if the result is null or contradicts the favored mechanism", from
+    K-Dense-AI/scientific-agent-skills skills/scientific-brainstorming (MIT, (c) 2025 K-Dense Inc.).
+    Its weighted score matrix and presentation rank were not taken.
 ---
 
 # Idea triage
@@ -66,8 +71,14 @@ Add at least one candidate the user did not author: **the strongest thing a comp
 publish in this space within roughly two conference cycles.** Source it to a named paper or a named
 group — `paper-library` over a local corpus is enough, or `paper-lookup` if there is none.
 
+**For a method paper, one rival is standing: a newer or larger base model with no method.** By the
+time a method paper is read, the next model release, or the same recipe at more scale, is what it
+is judged against. Write it as a candidate like any other ("a base model one release newer, with no
+added method, matches I3's gain on this benchmark"), sourced to the release or the scaling result
+it extrapolates. Candidates that idea-forge marked `scale-exposed` meet it in their own pair.
+
 **Done when:** the pool contains ≥1 candidate with external provenance, named to a specific paper
-or group.
+or group, and, for a method paper, the base-model rival.
 
 *This replaces a kill quota.* A quota would be a number with no justification behind it. The rival
 does the same work honestly: ideas are otherwise compared only against each other and never against
@@ -86,6 +97,15 @@ case — with a placeholder number of the magnitude you actually expect.
 > the head classes."
 
 Every later comparison judges the discounted sentence. **The proposal sentence is not used again.**
+
+Optionally, add a second sentence: **the paper if the result is null.** Write what the idea still
+yields if the expected effect does not appear, or appears against the mechanism you favoured:
+
+> **I4 if null:** "Adding `L_rw` left rare-event F1 unchanged at every scale tested; the earlier
+> gain came from the extra parameters."
+
+An idea whose null result is also a paper is the safer bet, and step 5 may use that as a deciding
+dimension. It stays a sentence; it never becomes a score.
 
 **Done when:** every candidate has a past-tense discounted headline containing an expected
 magnitude, written by the agent without asking the user to supply it. *Narrow bridge — the form is
@@ -120,12 +140,22 @@ condition** — the specific, checkable observation that would license reopening
 | `COST` | Cannot finish before the deadline at the stated resources |
 | `UNDEFENDABLE` | The mechanism claim cannot be isolated by any affordable experiment |
 | `SUBSUMED` | A survivor's experiment already answers it |
+| `REFUTED` | Results already in hand show a baseline or a simple control matching or beating the core mechanism |
 
 The vocabulary is closed so kills are comparable across runs and across papers.
 
-**Done when:** the kill list is non-empty; each entry carries a code, the pair(s) it lost, and a
-resurrection condition an observation could satisfy. **An empty kill list means the pool was not
-competitive** — return to step 3 and add a second rival.
+`REFUTED` needs results that exist and could have shown the effect: a pilot, an ablation or an
+earlier run in which the mechanism was built and the control kept up with it. An untested mechanism
+is never `REFUTED`, and neither is one whose test was too noisy to tell; both stay candidates. In
+"Lost to", name the control and the file that holds the result. Its resurrection condition names
+**new evidence**, such as a changed mechanism or a regime the refuting run did not cover, and never
+more tuning or more effort on the same design. Like every code, it is a proposal to the human at
+step 8, not a verdict.
+
+**Done when:** the kill list is non-empty; each entry carries a code, the pair(s) it lost (for
+`REFUTED`, the control and the result file), and a resurrection condition an observation could
+satisfy. **An empty kill list means the pool was not competitive** — return to step 3 and add a
+second rival.
 
 ### 7. Check the graveyard
 

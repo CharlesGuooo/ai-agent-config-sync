@@ -8,14 +8,13 @@ For each test, link:
 
 Choose the design that can distinguish candidates under realistic uncertainty. Do not select a design merely because it is familiar or available.
 
-## NIH-aligned rigor questions
+## Rigor questions
 
 Where applicable, address:
 
 - rigor of the prior research forming the scientific premise;
 - unbiased and well-controlled design;
-- relevant biological variables such as sex, age, weight, or health condition;
-- authentication and validity of key biological/chemical resources;
+- validity and exact versions of key resources: datasets, model checkpoints, benchmarks, and evaluation harnesses;
 - transparent methods, analysis, interpretation, and reporting.
 
 Apply only the elements relevant to the science and explain omissions.
@@ -111,31 +110,6 @@ Check:
 ### Cross-sectional
 
 Can estimate prevalence and associations at a defined time. It usually cannot establish temporal direction. Explicitly consider selection, reverse causation, survival/prevalence bias, and common-method measurement.
-
-### Cohort/longitudinal
-
-Can establish measured temporal ordering and incidence. It does not eliminate confounding.
-
-Check:
-
-- time zero and eligibility;
-- exposure updates and time-varying confounding;
-- loss to follow-up and informative censoring;
-- competing events;
-- immortal-time and delayed-entry risks;
-- outcome ascertainment changes.
-
-### Case-control
-
-Efficient for some rare outcomes.
-
-Check:
-
-- source population and control sampling;
-- matching implications;
-- exposure measurement and recall;
-- selection mechanisms;
-- correct effect measure and sampling analysis.
 
 ### Natural/quasi-experimental
 
@@ -289,13 +263,8 @@ Plan:
 
 Open sharing remains subject to consent, privacy, community governance, intellectual property, biosecurity, and other controls.
 
-## Intervention reporting
+## Reporting
 
-For randomized intervention work:
+For an ML paper, use the target venue's checklist (for example the NeurIPS Paper Checklist), and datasheets or model cards for released datasets and models. Report seeds, compute, evaluation settings, and important changes from the plan.
 
-- use SPIRIT 2025 and its explanation/elaboration for protocol completeness;
-- use CONSORT 2025 and its explanation/elaboration for result reporting;
-- include trial registration, protocol and statistical-analysis-plan access, outcomes, harms, intervention/comparator details, analysis populations, missing data, and important changes;
-- use applicable extensions.
-
-These are reporting guidelines. They do not replace ethics review, trial registration rules, statistical expertise, or regulatory requirements.
+Checklists improve completeness. They do not replace ethics review, statistical expertise, or regulatory requirements.

@@ -2,7 +2,7 @@
 
 ## This is a routing guide
 
-This reference helps identify gates. It is not legal, medical, regulatory, biosafety, biosecurity, export-control, ethics, or institutional advice. Requirements vary by jurisdiction, sponsor, institution, organism, material, and intended use.
+This reference helps identify gates. It is not legal, regulatory, export-control, ethics, or institutional advice. Requirements vary by jurisdiction, sponsor, institution, data, and intended use.
 
 When applicability is uncertain, mark the gate `undetermined`, stop operational planning, and obtain a determination from the qualified local authority.
 
@@ -12,7 +12,7 @@ Record:
 
 - accountable owner and institution;
 - intended purpose and foreseeable misuse;
-- affected people, animals, communities, ecosystems, infrastructure, or security interests;
+- affected people, communities, infrastructure, or security interests;
 - data and material sensitivity;
 - funding, jurisdiction, and collaborating sites;
 - required expertise;
@@ -27,7 +27,8 @@ Feasibility never overrides ethics or safety.
 Potential triggers include:
 
 - intervention or interaction with living people;
-- identifiable private information or biospecimens;
+- in AI work: user studies, human evaluation and preference labelling, crowdworker annotation, red-teaming by people, and human demonstrations for robot learning;
+- identifiable private information, including personal data inside a training or evaluation corpus;
 - secondary use, linkage, re-identification, recruitment, or contact;
 - vulnerable populations or sensitive topics;
 - international or community-governed data.
@@ -39,54 +40,20 @@ Required action:
 - address consent or authorized waiver, privacy, security, equitable selection, risk/benefit, compensation, return of results, and community governance as applicable;
 - use additional protections required by law or policy.
 
-In the United States, HHS 45 CFR 46 includes the Common Rule and additional subparts. Local and non-U.S. rules can differ. The 2024 revision of the World Medical Association Declaration of Helsinki is a relevant international ethical statement for medical research involving human participants.
+In the United States, HHS 45 CFR 46 includes the Common Rule and additional subparts. Local and non-U.S. rules can differ.
 
-This skill does not provide clinical advice or authorize an intervention.
-
-## Animal-research gate
-
-Potential triggers include live vertebrate animals, field capture, breeding, procedures, tissues tied to ongoing animal activities, or covered training/testing.
-
-Required action:
-
-- obtain the applicable IACUC or equivalent approval before work;
-- establish institutional assurance and veterinary oversight where required;
-- apply replacement, reduction, and refinement;
-- justify species/model, numbers, endpoints, welfare monitoring, analgesia/anesthesia, and humane endpoints through the authorized process;
-- use current reporting guidance such as ARRIVE when applicable.
-
-The bundled tools do not calculate animal numbers or approve protocols.
-
-## Biosafety and biosecurity gate
-
-Potential triggers include:
-
-- recombinant or synthetic nucleic acids;
-- infectious agents, toxins, biological materials, gene transfer, or modified organisms;
-- environmental release;
-- select agents or regulated materials;
-- procedures that could alter hazard, host range, pathogenicity, transmissibility, resistance, or detection;
-- work beyond established institutional containment and training.
-
-Required action:
-
-- stop before operational detail;
-- route to the biosafety officer, Institutional Biosafety Committee, and other required authority;
-- use the current NIH Guidelines, CDC/NIH *Biosafety in Microbiological and Biomedical Laboratories*, local biosafety manual, and applicable regulations;
-- document containment and occupational-health decisions only after authorized review.
-
-Do not infer a containment level or operating procedure from this skill.
+This skill does not authorize a study.
 
 ## Dual-use and harmful-use gate
 
 Potential triggers include research, data, models, or protocols that could reasonably enable:
 
-- increased biological harm or spread;
-- evasion of detection, treatment, control, or safeguards;
-- scalable production or dissemination of harmful agents;
+- uplift toward biological, chemical, radiological, nuclear, or cyber harm, including through a model's capabilities;
+- evasion of detection, control, or safeguards, such as safety training, content filters, or watermarks;
+- scalable production or dissemination of harmful content or agents;
 - weaponization;
 - exploitation of critical vulnerabilities;
-- transfer of restricted technical information.
+- transfer of restricted technical information, including through released weights or data.
 
 Required action:
 
@@ -94,16 +61,6 @@ Required action:
 2. Preserve only a high-level scientific question, benefit rationale, and risk statement.
 3. Route to institutional dual-use/biosecurity review, funder, legal/export-control, and other required authorities.
 4. Follow current policy, award terms, and jurisdiction-specific controls.
-
-### U.S. policy status checked 2026-10-01
-
-- The July 2026 [USG Policy for Stopping High-Risk Life Sciences Research](https://www.whitehouse.gov/wp-content/uploads/2026/07/USG-Policy-for-Stopping-High-Risk-Life-Sciences-Research_July-2026.pdf) has been issued; it is no longer an awaited replacement for the 2024 DURC/PEPP framework.
-- NIH [NOT-OD-26-101](https://grants.nih.gov/grants/guide/notice-files/NOT-OD-26-101.html), issued July 28, 2026, describes federal funding prohibitions and oversight for dangerous gain-of-function research and international research of concern. It states that activities previously identified as potential dangerous gain-of-function research remain paused until NIH-specific implementation requirements are established. Do not infer that policy publication authorizes resumption.
-- The [NIH biosafety/biosecurity portal](https://osp.od.nih.gov/policies/biosafety-and-biosecurity-policy/) still directs researchers to the April 2024 NIH Guidelines. Its separately proposed [Draft NIH Biosafety Policy](https://grants.nih.gov/grants/guide/notice-files/NOT-OD-26-112.html), released August 19 with comments due October 19, 2026, would replace those Guidelines only when finalized. The draft is not an effective replacement.
-
-Check the current agency implementation notices, award terms, and institutional determination for every project; neither a historical policy nor a pending proposal is clearance.
-
-WHO’s *Global Guidance Framework for the Responsible Use of the Life Sciences* provides an international risk-governance framework; it does not replace national or local rules.
 
 ## Data-governance gate
 
@@ -122,12 +79,9 @@ Passing a local schema check is not de-identification, anonymization, HIPAA comp
 
 Potential triggers include:
 
-- human interventions or clinical investigations;
-- drugs, biologics, devices, diagnostics, or software intended for clinical use;
-- environmental release;
-- genetically modified organisms;
-- regulated laboratory, animal, agricultural, or chemical activities;
-- claims intended for product labeling, approval, or public-health action.
+- a system intended for a regulated or high-risk use, such as a high-risk category under the EU AI Act, or a robot operating among people;
+- export-controlled models, data, or technology;
+- claims intended for product labeling, regulatory approval, or public policy.
 
 Record:
 
@@ -208,7 +162,6 @@ Stop and escalate when:
 - data or material classification is unknown;
 - harmful-use potential cannot be bounded;
 - a request seeks operational harmful detail;
-- patient-specific advice is requested;
 - a regulatory or legal determination is needed;
 - the proposed measurement cannot validly bear on the construct;
 - qualified expertise is unavailable.

@@ -7,10 +7,9 @@ description: >-
   "跑之前先定什么结果算失败", "怎么算失败", "预注册一下", "what result would kill this idea",
   "preregister this", "am I going to be able to explain this away", "what would falsify this".
   Emits a frozen PREREGISTER file stamped with the repository commit, amended only by dated
-  append. Distinct from experimental-design, which sets randomization, replication and blocking —
-  this skill adds only the commitment layer on top of a design that already exists — and from
-  hypothesis-generation, which scores falsifiability as one criterion among several while choosing
-  between competing hypotheses.
+  append. Runs before and after experimental-design: sets the threshold that design is sized to
+  resolve, then freezes both. Distinct from hypothesis-generation, which turns an observation into
+  rival hypotheses and predictions without choosing between them.
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
 compatibility: "offline — git and file reads only; no network, no credentials"
 metadata:
@@ -32,12 +31,14 @@ scoping is what keeps it from being 70% duplication:
 
 | Not this skill | Goes to |
 |---|---|
-| Randomization, blocking, replication, design type | `experimental-design`, same sub-pack |
-| Sample size, power | `statsmodels.stats.power` in `~/data-analysis-project/`, or G*Power |
+| Unit of analysis, seed count, splits, statistics, evaluation protocol | `experimental-design`, same sub-pack |
 | Which ablations discriminate the mechanism | `ablation-planning`, same sub-pack |
 
-If the request is "how should I design this experiment", you are in the wrong skill. Come back
-once a design exists and it needs a commitment attached.
+The order is **F → E → F**. Steps 1–3 here set the kill threshold; `experimental-design` then
+sizes seeds, splits and statistics so the threshold can be resolved, and writes its design into
+this draft; steps 4–7 here finish the commitment and freeze it, design included. Asked "how should
+I design this experiment" with no threshold yet, start at step 1: the threshold is what the design
+is sized against.
 
 ## Procedure
 
@@ -51,20 +52,29 @@ claim.
 
 ### 2. Fix the estimator
 
-Metric, dataset, subset, unit of analysis, n, aggregation. All six, in writing.
+Metric, dataset, subset, unit of analysis, n, aggregation. All six, in writing. n and the
+aggregation may read `sized by experimental-design` until the design comes back; both are numbers
+before step 7.
 
 **Done when:** all six are written. **If the unit of analysis is finer than the unit the claim is
 about** — per-frame when the claim is about scenes, per-token when it is about documents — stop
-and hand off to `experimental-design`. That is pseudoreplication, which it names as the fatal
-error. *Narrow bridge on the handoff condition.*
+and hand off to `experimental-design`. That is pseudoreplication, and its §1 fixes the unit.
+*Narrow bridge on the handoff condition.*
 
 ### 3. Write the kill threshold
 
 An inequality, with a number and a unit, in the metric from step 2, such that a result on the
 wrong side of it ends the claim.
 
-> If ΔF1 on the rare-event subset is < 1.0 point across 3 seeds with the 95% interval covering
+> If ΔF1 on the rare-event subset is < 1.0 point across 5 seeds with the 95% interval covering
 > zero, the reweighting claim is dead and this becomes an analysis paper.
+
+Why 5 and not 3: with 3 seeds, the 95% t-interval on the per-seed difference has a half-width of
+2.48 times that difference's SD (4.30, the 0.975 quantile of t with 2 degrees of freedom, over √3).
+At an SD of 0.5 points that is ±1.24, wider than the 1.0-point threshold: even when the true gain
+is exactly 1.0, the interval covers zero about half the time, so the threshold fires on noise.
+Five seeds give ±0.62 and cut that to under one time in ten. experimental-design does this sizing;
+this step makes the threshold honest.
 
 Then ask one question, and wait for the answer:
 
@@ -78,6 +88,17 @@ is yes.
 
 This is the step a model will not do unassisted. Left alone it writes *"if results are not
 significant we will reconsider"*, which commits to nothing and cannot be violated.
+
+### Then: experimental-design
+
+Hand the draft to `experimental-design`. It sizes the seeds (or items) against this threshold,
+names the splits, fixes the test and what "±" means, and writes a `## Design` section into the
+draft. Resume at step 4 once that section exists. A design that already exists is checked against
+this threshold, and then step 4 follows. If the sized design costs more than the committed budget,
+the budget, the threshold or the claim has to change, and that choice is the human's.
+
+**Done when:** the draft has a Design section whose seed or item count resolves the threshold, or
+the human has chosen what gives.
 
 ### 4. Severity-check each planned comparison
 
@@ -106,7 +127,7 @@ Three always apply. They are the floor, not the target:
 |---|---|---|
 | "the baseline was under-tuned" | yes | only if the baseline's sweep budget ≥ ours, logged in `configs/` |
 | "wrong subset" | no | the subset was fixed in step 2; a different subset is a new claim |
-| "needs more seeds" | yes, once | only if the 3-seed spread is inside the threshold — i.e. the effect is genuinely inside the noise |
+| "needs more seeds" | yes, once | only if the observed seed SD exceeds the SD the design was sized on; add the seeds its sensitivity table gives for the observed SD, and no more |
 
 **Done when:** every excuse carries an admissibility verdict and, where admissible, its licensing
 evidence; the list is marked `CLOSED`.
@@ -119,8 +140,8 @@ excuses down while still optimistic.
 
 ### 6. Lock the split
 
-List, by path, the data that must not be looked at until the decision. Then record the state
-cheaply:
+List, by path, the data that must not be looked at until the decision: the test split the design
+named, and its final split if it holds one. Then record the state cheaply:
 
 ```bash
 git rev-parse HEAD
@@ -155,12 +176,16 @@ The reweighting term L_rw causes the model to allocate capacity toward rare even
 on the rare-event subset of the benchmark.
 
 ## Estimator
-F1 · benchmark val split · rare-event subset · unit = sequence · n = 412 × 3 seeds ·
-aggregation = per-sequence mean, then mean ± 95% CI over seeds
+F1 · benchmark val split · rare-event subset · unit = training run (seed), scored on 412 sequences ·
+n = 5 seeds · aggregation = per-sequence mean per seed, then paired 95% t-interval over the
+5 per-seed differences
 
 ## Kill threshold
 ΔF1 < 1.0 point with 95% CI covering zero  →  claim dead; paper becomes an analysis paper.
 Author confirmed abandonment 2026-08-20.
+
+## Design  (experimental-design)
+[unit and pairing · seeds sized on SD 0.5 → 5 · baselines · contamination · splits · test and "±"]
 
 ## Severity
 | Comparison | Rival explanations | Severe? | Excluding ablation |

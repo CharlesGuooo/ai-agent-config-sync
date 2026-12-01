@@ -10,11 +10,18 @@ description: >-
   search that bounds every claim, so a gap is never confused with a failure to look. Distinct from
   literature-review-style synthesis, which summarises what exists; this one is looking for what
   does not hold up. Feeds idea-forge, which turns anomalies into candidates.
-allowed-tools: Read, Write, Edit, Grep, Glob, WebSearch, WebFetch, AskUserQuestion
-compatibility: "network — public scholarly APIs, no credentials required"
+allowed-tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch, AskUserQuestion
+compatibility: "network — public scholarly APIs, no credentials required; optional free S2_API_KEY, OPENALEX_API_KEY and an OpenReview login (OPENREVIEW_USERNAME, OPENREVIEW_PASSWORD, through openreview-py) widen access"
 metadata:
   category: research
   tags: [literature, gap-finding, anomalies, field-map, problematization]
+  source: >-
+    Written in this repo. Phase 2's evidence labels and source-limited mode adapt
+    skills/nature-paper-card/references/evidence-and-provenance.md, and references/rigor.md adapts
+    skills/nature-paper-xray/references/evidence-boundary.md, both from Yuan1z0825/nature-skills
+    (Apache-2.0; licence text in references/LICENSE-Apache-2.0.txt). Both were retargeted to ML and
+    AI papers; the 16-section paper card, its scripts and its clinical and materials fragments were
+    not taken.
 ---
 
 # Field map
@@ -26,7 +33,7 @@ State handling: [../idea-triage/references/state-contract.md](../idea-triage/ref
 
 ## The two things that make this different
 
-**1. Novelty is never scored.** Not here, not by you, not on a scale. A time-split evaluation —
+**1. Novelty is never rated.** Not here, not by you, not on a scale. A time-split evaluation —
 generate from pre-cutoff literature only, then check against what actually got published over the
 next 30 months — found LLM-judged novelty correlates **negatively** with real impact, ρ = −0.29
 (p < 0.01) ([2603.15164](https://arxiv.org/abs/2603.15164)). It is not a weak signal to
@@ -84,15 +91,22 @@ Use citation counts only to identify anchors, never as the ranking for what to r
 5. Snowball both ways: backward from the anchors' reference lists, forward from step 2. **A paper
    cited by several of your included papers is likely seminal** even if its own count is modest.
 
-### OpenReview is the highest-yield source here, and nothing else in the pack uses it
+### OpenReview is the highest-yield source here
 
 Reviewer objections are **expert-written, pre-labelled gap statements, published**. When a
 reviewer writes "the authors do not evaluate beyond 7B" or "no comparison against a
 compute-matched baseline", that is a named anomaly you did not have to derive.
 
-`api.openreview.net`, no credentials. Query a venue's submissions and read the review threads.
+Use API v2, `api2.openreview.net`. **It refuses anonymous reads of submissions and reviews (HTTP
+403)**, so:
 
-**Coverage boundary, and record it:** ICLR (thorough, many years), NeurIPS (recent years),
+- When `OPENREVIEW_USERNAME` and `OPENREVIEW_PASSWORD` are set, query a venue's submissions and
+  read their review threads through openreview-py's `OpenReviewClient`, which reads both variables
+  itself. Never print them or write them anywhere. Recipe: [references/sources.md](references/sources.md).
+- When they are not set, or the login fails, write **"OpenReview not reached"** in `SEARCH-LOG.md`
+  as a limit of the search boundary, and never imply the review threads were read.
+
+**Coverage boundary, and record it:** ICLR (thorough, many years), NeurIPS (recent years), TMLR,
 some ACL and many workshops. **CVPR, ICML and most journals are not there.** Say so in
 `SEARCH-LOG.md` rather than letting a reader assume the reviews were checked and clean.
 
@@ -114,6 +128,20 @@ Six fields. Nothing else. A summary is not one of them.
 | **What reviewers attacked** | From OpenReview where available. Expert-labelled, already prioritised |
 | **Rigor** | See below |
 
+**Every field says where it came from.** Tag each entry with one label:
+
+| Label | When | Example |
+|---|---|---|
+| `[Paper: <pointer>]` | The paper states it | `[Paper: p. 6, Table 2]`, `[Paper: §4.2]`, `[Paper: Fig. 3]` |
+| `[External: <source>]` | A source outside the paper states it | an OpenReview thread, a reproduction, a leaderboard entry |
+| `[Analysis]` | You inferred it | name the pointers the inference rests on |
+
+Use only pointers the source has, and never invent a page or line number. A paper you could read
+only as its abstract is **source-limited**: mark it so in the corpus, tag its fields
+`[Paper: Abstract]`, and leave *Strongest baseline* and *Limitation* empty rather than inferring
+them. Nothing unseen (methods, experiments, tables, limitations) is inferred. Do not call a method
+first, novel or state of the art because its authors do.
+
 ### Rigor appraisal, CS version
 
 This is the correct ML translation of clinical risk-of-bias, and it is better than the original
@@ -123,11 +151,14 @@ because every item is checkable from the paper:
 - **Baseline fairness** — baselines strong and *correctly tuned*, with matched compute and data
   budgets. A tuned proposed method against a default-configured baseline is the commonest unfair
   comparison in the field
-- **Benchmark validity** — appropriate datasets and metrics, no test-set leakage, honest protocol
+- **Benchmark validity** — appropriate datasets and metrics, no test-set leakage or pretraining
+  contamination, honest protocol
 - **Ablation coverage** — key design choices isolated and justified
 
 Rate High / Moderate / Low. **Low-rigor papers are not excluded** — a weak paper making a strong
-claim is itself an anomaly (pattern 4).
+claim is itself an anomaly (pattern 4). The questions behind each item (number agreement, copied
+baselines, selection pressure, leakage and contamination) and a severity ladder for what you find
+are in [references/rigor.md](references/rigor.md).
 
 ### Then, across papers: five patterns
 
@@ -179,7 +210,7 @@ paper's — they outlive any one paper. In the research environment that is
 
 ```markdown
 # FIELD-MAP: continual learning for VLMs
-Generated 2026-08-20 · 24 papers · search log: SEARCH-LOG.md
+Generated 2026-08-20 · 24 papers (3 source-limited) · search log: SEARCH-LOG.md
 
 ## Priors  [FROZEN 2026-08-20T09:14Z — recorded before any search]
 Want to be true: parameter-efficient CL beats replay without storing data.
@@ -212,8 +243,10 @@ High 6 · Moderate 13 · Low 5. The five Low all report single-seed results.
 
 ## Reference
 
-- [references/sources.md](references/sources.md) — the CS-native sources and how to query them,
-  including the OpenReview recipe and its coverage boundary.
+- [references/sources.md](references/sources.md) — the CS-native sources and how to query them:
+  the OpenReview recipe and its coverage boundary, arXiv categories, DBLP over SPARQL,
+  implementations and state-of-the-art results through Hugging Face, and the optional credentials.
+- [references/rigor.md](references/rigor.md) — the rigor appraisal in full, with a severity ladder.
 
 ## Standalone behaviour
 

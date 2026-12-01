@@ -9,8 +9,8 @@ description: >-
   "I have N GPU-hours left, what do I run", "what will Reviewer 2 demand". Flags every
   contribution-list claim that no planned ablation defends. Distinct from paper-stress-test, which
   names missing ablations as one bullet inside a rejection narrative without enumerating, costing
-  or ordering them, and from experimental-design, which sets randomization and blocking for a run
-  once its arms are chosen.
+  or ordering them, and from experimental-design, which sizes seeds, splits and statistics per
+  comparison.
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob, AskUserQuestion
 compatibility: "offline — no scripts, no network, no credentials"
 metadata:

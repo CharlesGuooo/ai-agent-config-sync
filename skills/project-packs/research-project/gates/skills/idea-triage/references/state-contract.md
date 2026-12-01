@@ -35,7 +35,7 @@ Optional to these skills, authoritative to an environment that maintains them.
 | `venue_target.name` / `.deadline` | env or user | idea-triage, ablation-planning | ask |
 | `ideas[].id` / `.claim` / `.discounted_headline` | idea-triage | idea-triage | `ideas/TRIAGE-*.md` |
 | `ideas[].verdict` (`survivor` \| `killed`) | idea-triage | idea-triage, auto-review-loop | same |
-| `ideas[].kill_reason_code` (6-value enum) | idea-triage | idea-triage | same |
+| `ideas[].kill_reason_code` (`DISCOUNT` \| `RIVAL` \| `UNFALSIFIABLE` \| `COST` \| `UNDEFENDABLE` \| `SUBSUMED` \| `REFUTED`) | idea-triage | idea-triage | same |
 | `ideas[].killed_on` / `.resurrection_condition` | idea-triage | idea-triage | same |
 | `ideas[].human_override` | idea-triage | idea-triage | same |
 | `claims[].id` / `.text` | idea-triage seeds | all four | the draft's contribution list |

@@ -26,7 +26,7 @@ Separate search objectives:
 4. **Measurement:** How have the constructs been operationalized and validated?
 5. **Design:** Which tests discriminate the candidates?
 6. **Contrary evidence:** What findings challenge each candidate?
-7. **Safety and governance:** Which ethical, biosafety, dual-use, data, or regulatory rules apply?
+7. **Safety and governance:** Which ethical, dual-use, data, or regulatory rules apply?
 8. **Priority/novelty:** What prior work, registrations, preprints, patents, and grey literature address the same claim?
 
 Use separate queries so a mechanism search is not mistaken for a novelty search.
@@ -35,15 +35,12 @@ Use separate queries so a mechanism search is not mistaken for a novelty search.
 
 Choose a structure matched to the question:
 
-- PICO/PICOT: population, intervention, comparator, outcome, optional time;
-- PECO: population, exposure, comparator, outcome;
-- diagnostic: population, index test, reference standard, target condition;
-- prognostic: population, prognostic factor, outcome, time;
+- ML intervention: system, intervention, comparator, metric, evaluation distribution;
 - qualitative: population/sample, phenomenon, context;
 - mechanistic: system, perturbation/condition, mediator/process, observable outcome;
 - computational/theoretical: model class, assumptions, parameter regime, predicted observable.
 
-Cochrane uses PICO for intervention-effect review questions and distinguishes review PICO, PICO for each synthesis, and PICO of included studies. Do not force PICO onto every domain.
+Do not force one structure onto every question.
 
 ## Source priority
 
@@ -93,11 +90,11 @@ Record whether a source challenges the mechanism, the measurement, the design, o
 
 ### 4. Foundational and historical search
 
-Use backward citation tracing from methods and review papers. Search original titles, authors, books, standards, and DOI/PMID records. Recency is not a proxy for relevance.
+Use backward citation tracing from methods and review papers. Search original titles, authors, books, standards, and DOI and arXiv records. Recency is not a proxy for relevance.
 
 ### 5. Forward citation and registration search
 
-Use citation indexes, trial registries, preregistration repositories, preprint servers, data/code repositories, and correction/retraction records as appropriate.
+Use citation indexes, preregistration repositories, OpenReview, preprint servers, data/code repositories, and correction/retraction records as appropriate.
 
 ### 6. Policy search
 
@@ -109,7 +106,7 @@ Use current official sites and record:
 - local implementation requirements;
 - date checked.
 
-For high-consequence work, a search result is not legal, regulatory, ethics, biosafety, or dual-use clearance.
+For high-consequence work, a search result is not legal, regulatory, ethics, or dual-use clearance.
 
 ## Search documentation
 

@@ -19,7 +19,7 @@
 
 {{ETHICS_AND_FEASIBILITY}}
 
-- Human/animal/biosafety/dual-use/data/regulatory determinations and identifiers: [TO COMPLETE]
+- Human-participant/dual-use/data/regulatory determinations and identifiers: [TO COMPLETE]
 - Local policy and jurisdiction checked on: [TO COMPLETE]
 - Unresolved work must not begin until the responsible authority clears it.
 
@@ -100,7 +100,7 @@ All listed hypotheses remain candidates. This scaffold does not rank or select o
 
 - Provenance and versioning: [TO COMPLETE]
 - Data/code/material availability or justified restriction: [TO COMPLETE]
-- Consent, privacy, community governance, intellectual property, export-control, biosafety, and dual-use limits: [TO COMPLETE]
+- Consent, privacy, community governance, intellectual property, export-control, and dual-use limits: [TO COMPLETE]
 - Approved storage, access, retention, and deletion: [TO COMPLETE]
 
 ## 14. AI and tool assistance

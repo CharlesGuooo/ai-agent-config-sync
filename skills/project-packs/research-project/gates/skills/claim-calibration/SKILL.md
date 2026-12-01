@@ -15,6 +15,11 @@ compatibility: "offline — grep over local results; no network, no credentials"
 metadata:
   category: research
   tags: [claims, mechanism-fidelity, provenance, over-claim, gate]
+  source: >-
+    Written in this repo. The claim-type table in step 3 adapts the type-aware entailment list (D1)
+    of Orchestra-Research/AI-Research-SKILLs 22-agent-native-research-artifact/rigor-reviewer (MIT,
+    (c) 2025 Claude AI Research Skills Contributors). Its six dimension scores and their averaged
+    grade were not taken.
 ---
 
 # Claim calibration
@@ -86,7 +91,23 @@ Apply the existing ladder — `unsupported | observed | supported | strong` — 
 once synced there is an agent directory between them, so a path that resolves in the repository
 would not resolve on disk.)
 
-**Done when:** every outcome clause carries a rung and its evidence anchor.
+A rung says how strong the evidence is, not whether it is the kind this claim needs. Read the
+claim's verb, then check the evidence type:
+
+| Claim type | Cue words | Evidence it needs |
+|---|---|---|
+| Improvement | "outperforms", "better", "improves" | A comparison against a baseline |
+| Generalization | "generalizes", "robust", "across" | Heterogeneous test conditions: more than one dataset, domain, scale or perturbation, as broad as the claim |
+| Causal | "causes", "leads to", "enables" | An ablation that isolates the cause; graded as M in step 4 |
+| Descriptive | "accounts for", "distribution", "pattern" | Sampling that represents what is described |
+| Scoping | "when", "under conditions", "limited to" | Bounds the paper declares |
+
+Evidence of the wrong kind counts as absent for that claim. The fix is to narrow the claim to what
+the evidence covers, not to hedge it: "generalizes across domains", tested on one benchmark, is
+licensed in step 7 as a result on that benchmark.
+
+**Done when:** every outcome clause carries a rung and its evidence anchor, and every claim whose
+evidence is the wrong type for it is named.
 
 ### 4. Grade M — mechanism
 

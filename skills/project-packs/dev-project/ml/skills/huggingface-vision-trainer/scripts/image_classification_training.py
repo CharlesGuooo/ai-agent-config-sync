@@ -1,6 +1,6 @@
 # /// script
 # dependencies = [
-#     "transformers>=5.2.0",
+#     "transformers>=5.6.0",
 #     "accelerate>=1.1.0",
 #     "timm",
 #     "datasets>=4.0",
@@ -17,6 +17,7 @@
 import logging
 import os
 import sys
+import time
 from dataclasses import dataclass, field
 from functools import partial
 from typing import Any
@@ -35,8 +36,6 @@ from torchvision.transforms import (
     ToTensor,
 )
 
-import trackio
-
 import transformers
 from transformers import (
     AutoConfig,
@@ -54,7 +53,7 @@ from transformers.utils.versions import require_version
 
 logger = logging.getLogger(__name__)
 
-check_min_version("4.57.0.dev0")
+check_min_version("5.6.0")
 require_version("datasets>=2.0.0")
 
 
@@ -175,14 +174,31 @@ def main():
     from huggingface_hub import login
     hf_token = os.environ.get("HF_TOKEN") or os.environ.get("hfjob")
     if hf_token:
-        login(token=hf_token)
         training_args.hub_token = hf_token
-        logger.info("Logged in to Hugging Face Hub")
+        if training_args.push_to_hub:
+            # login() writes the token to the local token cache; do it only when a push was requested
+            login(token=hf_token)
+            logger.info("Logged in to Hugging Face Hub")
     elif training_args.push_to_hub:
         logger.warning("HF_TOKEN not found in environment. Hub push will likely fail.")
 
     # --- Trackio ---
-    trackio.init(project=training_args.output_dir, name=training_args.run_name)
+    # Trackio via the Trainer callback (transformers defaults report_to to "none"). Local by default
+    # from transformers 5.6 (4.57-5.5 defaulted to a public "trackio" Space) unless
+    # --trackio_space_id is given; the project is named after output_dir unless --project is set.
+    if "trackio" not in training_args.report_to:
+        training_args.report_to.append("trackio")
+    if training_args.project == "huggingface":  # the TrainingArguments default
+        training_args.project = os.path.basename(os.path.normpath(training_args.output_dir))
+    if training_args.run_name is None:  # one run for training and the final evaluation
+        training_args.run_name = f"{training_args.project}-{time.strftime('%Y%m%d-%H%M%S')}"
+    # Never publish a public static Trackio snapshot: on a Hub push the callback would otherwise sync
+    # one, and static Spaces cannot be private.
+    if getattr(training_args, "trackio_static_space_id", False) is None:
+        training_args.trackio_static_space_id = False
+    # Pushes and an opt-in Trackio Space are private unless --hub_private_repo False is passed.
+    if (training_args.push_to_hub or training_args.trackio_space_id) and training_args.hub_private_repo is None:
+        training_args.hub_private_repo = True
 
     # --- Logging ---
     logging.basicConfig(
@@ -364,8 +380,6 @@ def main():
             metrics = trainer.evaluate(eval_dataset=test_dataset, metric_key_prefix=test_prefix)
             trainer.log_metrics(test_prefix, metrics)
             trainer.save_metrics(test_prefix, metrics)
-
-    trackio.finish()
 
     # --- Push to Hub ---
     kwargs = {

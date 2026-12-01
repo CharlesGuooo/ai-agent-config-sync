@@ -2,7 +2,8 @@
 # /// script
 # requires-python = ">=3.10"
 # dependencies = [
-#     "sentence-transformers[train]>=5.0",
+#     "sentence-transformers[train]>=5.4",
+#     "transformers>=5.6",
 #     "datasets>=2.19.0",
 #     "accelerate>=0.26.0",
 #     "trackio",
@@ -20,7 +21,7 @@ This script demonstrates a recommended setup:
 Runs identically in two modes:
 
     # Local
-    pip install "sentence-transformers[train]>=5.0"
+    pip install "sentence-transformers[train]>=5.4" "transformers>=5.6"
     python train_sentence_transformer_example.py
 
     # Or with uv (no explicit install needed)
@@ -38,11 +39,13 @@ Runs identically in two modes:
     })
 
 Adjust MODEL_NAME, DATASET_NAME, OUTPUT_DIR, RUN_NAME at the top of the script.
-Default Hub push: at end of run, public, under your authenticated user as
-`{user}/{RUN_NAME}`, wrapped in try/except. To skip the push, comment out the
-push_to_hub call. For HF Jobs (ephemeral env), also enable in-trainer push:
-add `push_to_hub=True`, `hub_model_id=RUN_NAME`, `hub_strategy="every_save"`
-to TrainingArguments.
+Default: the model is saved locally to OUTPUT_DIR/final and not pushed. Set
+PUSH_TO_HUB=1 to also push it as a private repo `{user}/{RUN_NAME}` (wrapped in
+try/except). On HF Jobs (ephemeral env) a pushed copy is the only one that survives:
+add `push_to_hub=True`, `hub_private_repo=True`, `hub_model_id=RUN_NAME`,
+`hub_strategy="every_save"` and `trackio_static_space_id=False` to TrainingArguments
+(without the last one, Trainer Hub pushes sync a public static Trackio Space, or fail
+when hub_private_repo=True; see references/hf_jobs_execution.md).
 """
 
 from __future__ import annotations
@@ -74,18 +77,17 @@ def autocast_ctx():
     return torch.autocast("cuda", dtype=dtype)
 
 
-def log_trackio_dashboard():
-    """Surface the Trackio dashboard URL so the user can watch training live."""
-    try:
-        from huggingface_hub import whoami
-
-        hf_user = whoami().get("name")
-        if hf_user:
-            logging.info(
-                f"Trackio dashboard (live training progress): https://huggingface.co/spaces/{hf_user}/trackio"
-            )
-    except Exception:
-        pass
+def log_trackio_dashboard(args):
+    """Say where Trackio is writing this run, so the user can watch training live."""
+    space_id = getattr(args, "trackio_space_id", None)
+    if space_id:
+        # Only when a Space was requested (transformers 4.57-5.5 default it to the Space "trackio").
+        private = getattr(args, "hub_private_repo", None)
+        visibility = "private" if private else "public unless your org defaults to private"
+        logging.info(f"Trackio logs to the Hugging Face Space '{space_id}' ({visibility})")
+    else:
+        project = getattr(args, "project", "huggingface")
+        logging.info(f"Trackio logs locally; watch with: trackio show --project {project}")
 
 
 MODEL_NAME = "microsoft/mpnet-base"
@@ -196,7 +198,7 @@ def main() -> None:
         evaluator=evaluator,
     )
     if not SMOKE_TEST:
-        log_trackio_dashboard()
+        log_trackio_dashboard(args)
     trainer.train()
 
     logging.info("Post-training evaluation:")
@@ -214,8 +216,20 @@ def main() -> None:
         logging.info("SMOKE_TEST=1: skipping Hub push")
         return
 
+    # Local save (above) is the default. Push only on request, and to a private repo.
+    if os.environ.get("PUSH_TO_HUB") != "1":
+        logging.info("Hub push skipped; set PUSH_TO_HUB=1 to push a private copy")
+        return
+
     try:
-        commit_url = model.push_to_hub(RUN_NAME)  # public by default. Uses your authenticated user
+        from huggingface_hub import HfApi
+
+        # private=True is ignored when the repo already exists: never push into a public one.
+        api = HfApi()
+        repo_id = api.create_repo(RUN_NAME, private=True, exist_ok=True).repo_id
+        if not api.repo_info(repo_id).private:
+            raise RuntimeError(f"{repo_id} already exists and is not private; not pushing")
+        commit_url = model.push_to_hub(repo_id, private=True, exist_ok=True)
         logging.info(f"Pushed model to {commit_url.rsplit('/commit/', 1)[0]}")
     except Exception:
         import traceback

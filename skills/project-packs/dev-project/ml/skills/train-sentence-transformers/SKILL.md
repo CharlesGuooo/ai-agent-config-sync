@@ -1,6 +1,21 @@
 ---
 name: train-sentence-transformers
-description: Train or fine-tune sentence-transformers models across `SentenceTransformer` (bi-encoder, dense or static embedding model for retrieval, similarity, clustering, classification, paraphrase mining, dedup, multimodal), `CrossEncoder` (reranker, pair scoring for two-stage retrieval / pair classification), `SparseEncoder` (SPLADE, sparse embedding model for learned-sparse retrieval), and `MultiVectorEncoder` (ColBERT / late-interaction, per-token embeddings scored with MaxSim). Covers loss selection, hard-negative mining, evaluators, distillation, LoRA, Matryoshka, and Hugging Face Hub publishing. Use for any sentence-transformers training task.
+description: >-
+  Train or fine-tune sentence-transformers models across `SentenceTransformer` (bi-encoder, dense or
+  static embedding model for retrieval, similarity, clustering, classification, paraphrase mining,
+  dedup, multimodal), `CrossEncoder` (reranker, pair scoring for two-stage retrieval / pair
+  classification), `SparseEncoder` (SPLADE, sparse embedding model for learned-sparse retrieval),
+  and `MultiVectorEncoder` (ColBERT / late-interaction, per-token embeddings scored with MaxSim).
+  Covers loss selection, hard-negative mining, evaluators, distillation, LoRA, Matryoshka, and
+  optional private Hub publishing. Use for any sentence-transformers training task: "训练 embedding
+  模型", "微调 reranker".
+compatibility: "local-tools — sentence-transformers[train]>=5.4 (6.3 current; MultiVectorEncoder needs 6.x) with transformers>=5.6 on a local GPU; Hub downloads; pushing to the Hub or HF Jobs only on request"
+allowed-tools: Read Write Edit Bash
+metadata:
+  source: >-
+    Vendored from huggingface/skills `skills/train-sentence-transformers` (Apache-2.0) at 0201949.
+    Modified here: models are saved locally by default and pushed only on request, privately
+    (PUSH_TO_HUB=1 in the scripts); run-record and verdict notes added.
 ---
 
 # Train a sentence-transformers Model
@@ -69,19 +84,19 @@ Tiebreakers when the request is ambiguous: "embedding model" / "vector search" /
 ## 3. Defaults
 
 Override only if the user specifies otherwise:
-- **Local execution.** Pitch HF Jobs only if local hardware can't fit the job.
+- **Local execution.** Pitch HF Jobs only if local hardware can't fit the job, and use it only when the human has chosen it and committed a budget. If the project keeps run records, record each run before launching it.
 - **Single run.** After it completes, propose experimentation if the user would benefit (weak/marginal verdict, "see how high you can push it" framing, etc.). Iteration rules in `references/training_args.md` (Experimentation section).
-- **Public Hub push at end-of-run, wrapped in try-except.** On HF Jobs (ephemeral env) ALSO enable in-trainer push (`push_to_hub=True` + `hub_strategy="every_save"`). Details in `references/hf_jobs_execution.md`.
+- **Local save at end-of-run; no Hub push.** The templates save to `OUTPUT_DIR/final` and push only when `PUSH_TO_HUB=1` is set, which happens only on the human's instruction; the push is always private (`private=True`). On HF Jobs (ephemeral env) a pushed copy is the only one that survives, so there enable in-trainer push to a private repo (`push_to_hub=True`, `hub_private_repo=True`, `hub_strategy="every_save"`), plus `trackio_static_space_id=False` whenever the run reports to Trackio: without it every Trainer push syncs a public static Trackio Space, or fails when `hub_private_repo=True`. Details in `references/hf_jobs_execution.md`.
 
 ## 4. Constraints the produced script must satisfy
 
 These are non-negotiable contracts. Implementation lives in the production templates and references. Do not reinvent.
 
 - Capture the pre-training evaluator score as `baseline_eval` **before** `trainer.train()`.
-- Emit a single end-of-run line: `VERDICT: WIN|MARGINAL|REGRESSION | score=... | baseline=... | delta=...`. A monitor scrapes for this.
+- Emit a single end-of-run line: `VERDICT: WIN|MARGINAL|REGRESSION | score=... | baseline=... | delta=...`. A monitor scrapes for this. It is a one-run, one-seed outcome on the evaluator's data: a smoke signal for iteration, not evidence that a method is better, and not a claim verdict.
 - Silence `httpx`, `httpcore`, `huggingface_hub`, `urllib3`, `filelock`, `fsspec` to WARNING (otherwise HF download URLs flood the agent's context).
 - Tee logs to `logs/{RUN_NAME}.log`.
-- End with `model.push_to_hub(...)` wrapped in `try/except`.
+- End with `model.save_pretrained(...)`; the optional `model.push_to_hub(repo_id, private=True, exist_ok=True)` runs only when `PUSH_TO_HUB=1`, refuses an existing repo that is not private (`private=True` is ignored for a repo that already exists), and is wrapped in `try/except`.
 - Smoke-test before any long run (`max_steps=1` + tiny dataset slice). The production templates show one common pattern (`SMOKE_TEST` env var).
 - **[CrossEncoder]** Include `EarlyStoppingCallback(patience>=3)`. CE rerankers often peak mid-training and regress.
 - **[SparseEncoder]** Log `query_active_dims` / `corpus_active_dims` on the verdict line. High nDCG with collapsed sparsity is not a win. The keys come back name-prefixed (e.g. `..._query_active_dims`). Use suffix matching to pluck them. See the SPARSE production template for the exact pattern.
@@ -100,10 +115,14 @@ These are non-negotiable contracts. Implementation lives in the production templ
 ## Prerequisites
 
 ```bash
-pip install "sentence-transformers[train]>=5.0"        # add [train,image] / [audio] / [video] for [SentenceTransformer] multimodal
+pip install "sentence-transformers[train]>=5.4" "transformers>=5.6"
+                                                       # >=5.4: the templates import sentence_transformers.base.sampler etc.
+                                                       # transformers>=5.6: report_to="trackio" stays local by default
+                                                       #   (4.57-5.5 default to a "trackio" Space, public unless hub_private_repo=True)
+                                                       # add [train,image] / [audio] / [video] for [SentenceTransformer] multimodal
                                                        # [MultiVectorEncoder] requires >=6.0
 pip install trackio                                    # optional tracker (or wandb / tensorboard / mlflow)
-hf auth login                                          # or set HF_TOKEN with write scope (for Hub push)
+hf auth login                                          # only for gated models, or HF_TOKEN with write scope if a push is requested
 ```
 
 GPU strongly recommended. CPU works only for demos and `[SentenceTransformer]` `StaticEmbedding`.

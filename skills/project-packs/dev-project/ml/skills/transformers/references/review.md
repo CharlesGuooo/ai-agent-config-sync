@@ -6,7 +6,7 @@ Reviewed 2026-10-01 against Transformers **5.18.0**. Release metadata and tagged
 
 - Transformers 5.18.0 requires Hub >=1.31,<3; its Torch extra requires Torch >=2.5 and Accelerate >=1.1. Datasets 5.0.1 requires Hub <2. The tested training stack therefore uses Hub 1.33.0, not the newer Hub 2.1.1 observed on PyPI.
 - Native checks: Python 3.11.11, Torch 2.14.1, Datasets 5.0.1, Accelerate 1.15.0, PEFT 0.21.2, Pillow 12.3.0, bitsandbytes 0.50.2. The core test environment excludes optional trackers, ONNX, timm/torchvision, and audio-file/decoder dependencies.
-- Current librosa 1.0.0 needs Python >=3.12; use a separate compatible audio environment. EvolutionaryScale's `esm` SDK has a Transformers <5 constraint and must also remain separate.
+- Current librosa 1.0.0 needs Python >=3.12; use a separate compatible audio environment.
 - Bitsandbytes 0.50.2 publishes macOS 14 ARM64, Linux x86_64/aarch64, and Windows x86_64/ARM64 wheels. CPU NF4 quantize/dequantize runs on this macOS host. This is not a test of model-wide quantized loading, 8-bit optimizers, or every accelerator/backend.
 
 Primary metadata: [Transformers](https://pypi.org/pypi/transformers/5.18.0/json), [Datasets](https://pypi.org/pypi/datasets/5.0.1/json), [Hub](https://pypi.org/pypi/huggingface-hub/2.1.1/json), [librosa](https://pypi.org/pypi/librosa/1.0.0/json), [bitsandbytes](https://pypi.org/pypi/bitsandbytes/0.50.2/json), and the [bitsandbytes installation matrix](https://huggingface.co/docs/bitsandbytes/v0.50.2/installation).

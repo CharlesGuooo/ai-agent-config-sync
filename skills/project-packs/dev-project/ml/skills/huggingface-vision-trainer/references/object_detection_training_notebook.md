@@ -540,10 +540,11 @@ Face to upload your model).
 ...     save_strategy="epoch",
 ...     save_total_limit=2,
 ...     remove_unused_columns=False,
-...     report_to="trackio",
+...     report_to="trackio",  # local Trackio database (transformers>=5.6)
+...     trackio_static_space_id=False,  # never publish a public static Trackio Space
 ...     run_name="cppe",
 ...     eval_do_concat_batches=False,
-...     push_to_hub=True,
+...     push_to_hub=False,  # push only on request, then with hub_private_repo=True
 ... )
 ```
 

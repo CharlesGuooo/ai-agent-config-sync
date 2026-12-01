@@ -210,7 +210,8 @@ training_args = TrainingArguments(
     save_total_limit=2,
     remove_unused_columns=False,
     dataloader_pin_memory=False,
-    report_to="trackio",
+    report_to="trackio",            # local Trackio database (transformers>=5.6)
+    trackio_static_space_id=False,  # never publish a public static Trackio Space
 )
 
 trainer = Trainer(

@@ -126,7 +126,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--output-path", default=None, help="Local directory to save the mined dataset to")
     p.add_argument("--push-to-hub", default=None, help="Hub repo id to push the mined dataset to (optional)")
-    p.add_argument("--private", action="store_true", help="Push as a private repo")
+    p.add_argument("--private", action=argparse.BooleanOptionalAction, default=True,
+                   help="Push as a private repo (default); --no-private only on the human's instruction")
     return p
 
 

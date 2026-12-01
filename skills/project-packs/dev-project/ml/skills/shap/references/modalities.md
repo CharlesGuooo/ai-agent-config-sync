@@ -294,28 +294,6 @@ else:
     print(values.shape)
 ```
 
-## Genomics and Other Sequences
-
-Define the attribution unit:
-
-- nucleotide or amino acid;
-- one-hot channel;
-- k-mer;
-- motif;
-- position window;
-- assay channel.
-
-Independent one-hot channels can create invalid bases. Prefer a masker or grouping that preserves valid sequence states. For motif-level claims, aggregate or test motifs explicitly and validate across background sequences.
-
-For genomic models, background choice can represent:
-
-- genomic distribution;
-- dinucleotide-shuffled controls;
-- matched GC/content cohorts;
-- experimentally defined controls.
-
-Each implies a different baseline and scientific question.
-
 ## Multiple Inputs
 
 For models with multiple inputs, use a compatible list/composite masker or framework explainer:
@@ -352,7 +330,6 @@ Text and image plots can reproduce sensitive input content. Before export:
 
 - Text examples: https://shap.readthedocs.io/en/latest/text_examples.html
 - Image examples: https://shap.readthedocs.io/en/latest/image_examples.html
-- Genomic examples: https://shap.readthedocs.io/en/latest/genomic_examples.html
 - Text masker: https://shap.readthedocs.io/en/latest/generated/shap.maskers.Text.html
 - Image masker: https://shap.readthedocs.io/en/latest/generated/shap.maskers.Image.html
 - DeepExplainer: https://shap.readthedocs.io/en/latest/generated/shap.DeepExplainer.html

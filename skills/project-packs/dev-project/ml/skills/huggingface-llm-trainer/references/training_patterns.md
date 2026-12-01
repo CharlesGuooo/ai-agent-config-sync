@@ -1,6 +1,6 @@
 # Common Training Patterns
 
-This guide provides common training patterns and use cases for TRL on Hugging Face Jobs.
+This guide provides common training patterns and use cases for TRL on Hugging Face Jobs. Launch on HF Jobs only if the project chose cloud runs and committed a budget; if the project keeps run records, record the run before launching it.
 
 ## Multi-GPU Training
 
@@ -32,12 +32,11 @@ Train with preference data for alignment:
 hf_jobs("uv", {
     "script": """
 # /// script
-# dependencies = ["trl>=0.12.0", "trackio"]
+# dependencies = ["trl>=1.0.0", "transformers>=5.6.0", "trackio"]
 # ///
 
 from datasets import load_dataset
 from trl import DPOTrainer, DPOConfig
-import trackio
 
 dataset = load_dataset("trl-lib/ultrafeedback_binarized", split="train")
 
@@ -46,14 +45,16 @@ dataset_split = dataset.train_test_split(test_size=0.1, seed=42)
 
 config = DPOConfig(
     output_dir="dpo-model",
-    push_to_hub=True,
+    push_to_hub=True,               # HF Jobs: the disk is ephemeral
+    hub_private_repo=True,          # pushes are private
     hub_model_id="username/dpo-model",
     num_train_epochs=1,
     beta=0.1,  # KL penalty coefficient
     eval_strategy="steps",
     eval_steps=50,
-    report_to="trackio",
+    report_to="trackio",            # local by default from transformers 5.6 (no Space)
     run_name="baseline_run", # use a meaningful run name
+    trackio_static_space_id=False,  # never sync a public static Trackio snapshot on push (transformers>=5.6)
     # max_length=1024,  # Default - only set if you need different sequence length
 )
 
@@ -64,9 +65,8 @@ trainer = DPOTrainer(
     args=config,
 )
 
-trainer.train()
+trainer.train()   # the Trainer's Trackio callback finishes the run; trackio.finish() here would raise
 trainer.push_to_hub()
-trackio.finish()
 """,
     "flavor": "a10g-large",
     "timeout": "3h",
@@ -82,12 +82,14 @@ Group Relative Policy Optimization for online reinforcement learning:
 
 ```python
 hf_jobs("uv", {
-    "script": "https://raw.githubusercontent.com/huggingface/trl/main/examples/scripts/grpo.py",
+    "script": "https://raw.githubusercontent.com/huggingface/trl/main/trl/scripts/grpo.py",
     "script_args": [
         "--model_name_or_path", "Qwen/Qwen2.5-0.5B-Instruct",
-        "--dataset_name", "trl-lib/math_shepherd",
+        "--dataset_name", "trl-lib/DeepMath-103K",   # prompt + solution columns
+        "--reward_funcs", "accuracy_reward",          # required: no reward source -> ValueError
         "--output_dir", "grpo-model",
         "--push_to_hub",
+        "--hub_private_repo", "True",
         "--hub_model_id", "username/grpo-model"
     ],
     "flavor": "a10g-large",
@@ -95,6 +97,8 @@ hf_jobs("uv", {
     "secrets": {"HF_TOKEN": "$HF_TOKEN"}
 })
 ```
+
+`accuracy_reward` needs `math-verify`, which the script's dependency header does not list: add it to the job (`--with math-verify` with the `hf jobs uv run` CLI, `dependencies=["math-verify"]` with `HfApi().run_uv_job()`; through the `hf_jobs` MCP tool, unverified as of 2026-12-01).
 
 **For GRPO documentation:** Use `hf_doc_fetch("https://huggingface.co/docs/trl/grpo_trainer")`
 
@@ -104,34 +108,40 @@ hf_jobs("uv", {
 
 ### Basic Pattern
 
+With a TRL trainer, configure Trackio in the config. The Trainer's Trackio callback starts the run and finishes it when training ends (it also logs the training arguments and model config), so call neither `trackio.init()` (that opens a second run) nor `trackio.finish()` (with no run left, it raises `RuntimeError`). Trackio is local by default from transformers 5.6 (4.57–5.5 defaulted `trackio_space_id` to a public `trackio` Space), so require `transformers>=5.6.0`.
+
+```python
+SFTConfig(
+    report_to="trackio",
+    project="my-training",           # Trackio project (default "huggingface")
+    run_name="baseline-run",         # Descriptive name user will recognize
+    trackio_static_space_id=False,   # never sync a public static snapshot on a Hub push
+    # Opt-in private Space only: trackio_space_id="username/trackio", hub_private_repo=True,
+)
+```
+
+For a custom training loop, call Trackio directly (`name=`, not `run_name=`; without `space_id` it logs locally):
+
 ```python
 import trackio
 
 trackio.init(
     project="my-training",
-    run_name="baseline-run",             # Descriptive name user will recognize
-    space_id="username/trackio",     # Default space: {username}/trackio
-    config={
-        # Keep config minimal - hyperparameters and model/dataset info only
-        "model": "Qwen/Qwen2.5-0.5B",
-        "dataset": "trl-lib/Capybara",
-        "learning_rate": 2e-5,
-    }
+    name="baseline-run",
+    config={"model": "Qwen/Qwen2.5-0.5B", "dataset": "trl-lib/Capybara", "learning_rate": 2e-5},
 )
-
-# Your training code...
-
+# Your training code... trackio.log({"loss": loss})
 trackio.finish()
 ```
 
 ### Grouping for Experiments (Optional)
 
-When user wants to compare related runs, use the `group` parameter:
+When user wants to compare related runs, use the `group` parameter of `trackio.init()` (the Trainer callback does not set a group):
 
 ```python
 # Hyperparameter sweep
-trackio.init(project="hyperparam-sweep", run_name="lr-0.001", group="lr_0.001")
-trackio.init(project="hyperparam-sweep", run_name="lr-0.01", group="lr_0.01")
+trackio.init(project="hyperparam-sweep", name="lr-0.001", group="lr_0.001")
+trackio.init(project="hyperparam-sweep", name="lr-0.01", group="lr_0.01")
 ```
 
 ## Pattern Selection Guide
@@ -145,7 +155,7 @@ trackio.init(project="hyperparam-sweep", run_name="lr-0.01", group="lr_0.01")
 
 ## Critical: Evaluation Dataset Requirements
 
-**⚠️ IMPORTANT**: If you set `eval_strategy="steps"` or `eval_strategy="epoch"`, you **MUST** provide an `eval_dataset` to the trainer, or the training will hang.
+**⚠️ IMPORTANT**: If you set `eval_strategy="steps"` or `eval_strategy="epoch"`, you **MUST** provide an `eval_dataset` to the trainer; otherwise creating the trainer raises `ValueError` ("you didn't pass an `eval_dataset` to `Trainer`").
 
 ### ✅ CORRECT - With eval dataset:
 ```python
@@ -159,12 +169,12 @@ trainer = SFTTrainer(
 )
 ```
 
-### ❌ WRONG - Will hang:
+### ❌ WRONG - raises ValueError:
 ```python
 trainer = SFTTrainer(
     model="Qwen/Qwen2.5-0.5B",
     train_dataset=dataset,
-    # NO eval_dataset but eval_strategy="steps" ← WILL HANG
+    # NO eval_dataset but eval_strategy="steps" ← ValueError when the trainer is created
     args=SFTConfig(eval_strategy="steps", ...),
 )
 ```

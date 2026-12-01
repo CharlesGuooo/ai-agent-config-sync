@@ -2,9 +2,9 @@
 
 Common issues and solutions when training with TRL on Hugging Face Jobs.
 
-## Training Hangs at "Starting training..." Step
+## Trainer Fails: "you didn't pass an `eval_dataset`"
 
-**Problem:** Job starts but hangs at the training step - never progresses, never times out, just sits there.
+**Problem:** Creating the trainer fails immediately with `ValueError: You have set args.eval_strategy to ... but you didn't pass an eval_dataset to Trainer. Either set args.eval_strategy to no or pass an eval_dataset.` (Older notes described this as a hang at "Starting training..."; current transformers raises in `Trainer.__init__`.)
 
 **Root Cause:** Using `eval_strategy="steps"` or `eval_strategy="epoch"` without providing an `eval_dataset` to the trainer.
 
@@ -84,7 +84,7 @@ trainer = SFTTrainer(
 3. **Disable evaluation:** Remove `eval_dataset` and `eval_strategy` (saves ~40% memory, good for demos)
 4. **Enable LoRA/PEFT:** Use `peft_config=LoraConfig(r=8, lora_alpha=16)` to train adapters only (smaller rank = less memory)
 5. **Use larger GPU:** Switch from `t4-small` → `l4x1` → `a10g-large` → `a100-large`
-6. **Enable gradient checkpointing:** Set `gradient_checkpointing=True` in config (slower but saves memory)
+6. **Activation (gradient) checkpointing:** TRL configs already enable it by default (slower but saves memory). With plain `TrainingArguments`, set `activation_checkpointing=True` (transformers ≥5.23; `gradient_checkpointing=True` still works there as a deprecated alias)
 7. **Use smaller model:** Try a smaller variant (e.g., 0.5B instead of 3B)
 
 **Memory guidelines:**
@@ -122,16 +122,9 @@ SFTConfig(max_seq_length=512)
 
 2. **Validate dataset before training:**
    ```bash
-   uv run https://huggingface.co/datasets/mcp-tools/skills/raw/main/dataset_inspector.py \
-     --dataset <dataset-name> --split train
+   uv run scripts/dataset_inspector.py --dataset <dataset-name> --split train
    ```
-   Or via hf_jobs:
-   ```python
-   hf_jobs("uv", {
-       "script": "https://huggingface.co/datasets/mcp-tools/skills/raw/main/dataset_inspector.py",
-       "script_args": ["--dataset", "dataset-name", "--split", "train"]
-   })
-   ```
+   The bundled inspector runs locally (it reads the Hub dataset viewer API); no GPU or job is needed.
 
 3. **Verify field names:**
    - **SFT:** Needs "messages" field (conversational), OR "text" field, OR "prompt"/"completion"
@@ -151,9 +144,9 @@ SFTConfig(max_seq_length=512)
    ```python
    # /// script
    # dependencies = [
-   #     "trl>=0.12.0",
-   #     "peft>=0.7.0",
-   #     "transformers>=4.36.0",
+   #     "trl>=1.0.0",
+   #     "peft>=0.18.0",
+   #     "transformers>=5.6.0",
    # ]
    # ///
    ```
@@ -240,24 +233,25 @@ SFTConfig(max_seq_length=512)
 **Problem:** Cannot resume from checkpoint or checkpoint not saved.
 
 **Solutions:**
-1. **Enable checkpoint saving:**
+1. **Enable checkpoint saving** (and, on HF Jobs, push the latest checkpoint):
    ```python
    SFTConfig(
        save_strategy="steps",
        save_steps=100,
-       hub_strategy="every_save",  # Push each checkpoint
+       push_to_hub=True,           # on HF Jobs, or when the human asks
+       hub_private_repo=True,      # pushes are private
+       hub_strategy="checkpoint",  # also pushes the latest checkpoint (with optimizer state) to last-checkpoint/
    )
    ```
 
-2. **Verify checkpoints pushed to Hub:** Check model repo for checkpoint folders
+2. **Verify the checkpoint reached the Hub:** check the model repo for a `last-checkpoint/` folder
 
-3. **Resume from checkpoint:**
+3. **Resume from checkpoint:** `resume_from_checkpoint` is an argument of `trainer.train()` (or `--resume_from_checkpoint` for the TRL scripts), not of the trainer constructor. It takes a local directory, or `True` for the latest checkpoint in `output_dir`:
    ```python
-   trainer = SFTTrainer(
-       model="username/model-name",  # Can be checkpoint path
-       resume_from_checkpoint="username/model-name/checkpoint-1000",
-   )
+   trainer = SFTTrainer(model="Qwen/Qwen2.5-0.5B", args=config, train_dataset=dataset)
+   trainer.train(resume_from_checkpoint="/previous/last-checkpoint")
    ```
+   To get a pushed checkpoint onto local disk, download it (`huggingface_hub.snapshot_download("username/model-name", allow_patterns="last-checkpoint/*", local_dir="/previous")`) or, on HF Jobs, mount the repo with `--volume hf://username/model-name:/previous`. Relaunching on HF Jobs follows the usual rule: only if the project chose cloud runs and committed a budget, with the run recorded first if the project keeps run records.
 
 ## Getting Help
 

@@ -6,7 +6,7 @@ Run training on Hugging Face's managed GPUs without provisioning any local infra
 
 - Hugging Face account with a **Pro, Team, or Enterprise** plan. Jobs are paid.
 - `HF_TOKEN` with **write** permission. Log in once locally with `hf auth login` (the modern command from the `hf` CLI, replacing the deprecated `huggingface-cli login`).
-- Access to the `hf_jobs()` MCP tool, or the `hf` CLI (`curl -LsSf https://hf.co/cli/install.sh | bash -s`).
+- Access to the `hf_jobs()` MCP tool, or the `hf` CLI, which ships with `huggingface_hub` (`uv tool install huggingface_hub` or `pip install -U huggingface_hub`); do not pipe a downloaded install script into a shell.
 
 ## The three submission paths
 
@@ -19,7 +19,7 @@ hf_jobs("uv", {
     "script": """
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["sentence-transformers[train]>=5.0", "trackio"]
+# dependencies = ["sentence-transformers[train]>=5.4", "transformers>=5.6", "trackio"]
 # ///
 
 # <full training script content>
@@ -69,9 +69,11 @@ args = SentenceTransformerTrainingArguments(
     ...,
     push_to_hub=True,
     hub_model_id="your-username/my-model",
+    hub_private_repo=True,            # create the repo private (ignored if it already exists)
     hub_strategy="every_save",        # push each checkpoint; timeout-safe
     save_strategy="steps",
     save_steps=0.1,                   # 10 saves/pushes per epoch; scales with dataset size
+    trackio_static_space_id=False,    # with report_to="trackio": no public static Trackio Space per push
 )
 ```
 
@@ -81,6 +83,8 @@ Why each matters:
 |---|---|
 | `push_to_hub=True` | The Jobs container is destroyed after the job finishes. Without Hub push, all weights are lost. |
 | `hub_model_id` | Required to identify the destination repo. |
+| `hub_private_repo=True` | Pushes are private in this setup. It only applies when the Trainer creates the repo; an existing repo keeps its visibility, so check it first. |
+| `trackio_static_space_id=False` | Needed whenever the run reports to Trackio (transformers ≥ 5.6). Otherwise each Trainer push syncs a public static Trackio Space (`<project>-static-<suffix>`), and with `hub_private_repo=True` that sync raises an error and stops the job at the first checkpoint push. |
 | `hub_strategy="every_save"` | Default, but worth being deliberate about on Jobs: each checkpoint is pushed as it's written, so a timeout leaves all completed checkpoints on the Hub. `"end"` only pushes once `trainer.train()` returns, so a timeout loses everything. |
 | `save_strategy="steps"` + `save_steps=0.1` | Checkpoints must actually be saved for `hub_strategy="every_save"` to push them. Fractional `0.1` = save every 10% of training, auto-scales with dataset size. |
 
@@ -96,7 +100,7 @@ Secrets are environment variables injected into the Jobs container. They never a
 
 The `$HF_TOKEN` syntax in the job config references the value from your local environment at submission time. The literal string `$HF_TOKEN` is replaced with your token's value. Never hardcode tokens in the script itself.
 
-Trackio (the default tracker in this skill) uses `HF_TOKEN` for auth, so no extra secrets are needed. Only switch to the W&B / MLflow rows above if you're using those trackers.
+Trackio (the default tracker in this skill) uses `HF_TOKEN` for auth, so no extra secrets are needed. Only switch to the W&B / MLflow rows above if you're using those trackers. With transformers ≥ 5.6 Trackio logs to a local database inside the container, which is lost when the job ends. To keep the metrics, the human has to ask for a private Space: `trackio_space_id="<user>/trackio"` with `hub_private_repo=True`. Otherwise rely on the `VERDICT:` line in the job logs.
 
 ## Timeout
 
@@ -147,7 +151,11 @@ schedules. `hf jobs scheduled ps/suspend/delete` manages.
 
 The run succeeded but `push_to_hub` was not enabled. The container is gone. The weights are gone.
 
-Fix: always set `push_to_hub=True` + `hub_model_id=...` + `secrets={"HF_TOKEN": "$HF_TOKEN"}`.
+Fix: always set `push_to_hub=True` + `hub_model_id=...` + `hub_private_repo=True` + `secrets={"HF_TOKEN": "$HF_TOKEN"}`.
+
+### Job stops at the first checkpoint push: "private=True is not supported for static Trackio Spaces"
+
+The run reports to Trackio, pushes with `hub_private_repo=True`, and leaves `trackio_static_space_id` unset. On each push the Trainer's Trackio callback tries to sync a static Space, which can never be private, and the error is not caught. Fix: `trackio_static_space_id=False`.
 
 ### Tracker not connecting
 
@@ -168,6 +176,6 @@ Large dataset or slow cold-cache. Increase `timeout` or pre-cache to a persisten
 
 ### `CachedMultipleNegativesRankingLoss` + `gradient_checkpointing=True` crash
 
-The cached losses are incompatible with gradient checkpointing. Disable `gradient_checkpointing`.
+The cached losses are incompatible with gradient checkpointing. Disable `gradient_checkpointing` (named `activation_checkpointing` from sentence-transformers 6.3 / transformers 5.23).
 
 After submission, the MCP returns a job ID. Monitor with `hf_jobs("logs", {"job_id": ...})` when you want an update. Don't poll in a tight loop. End-to-end submission templates live in `scripts/train_sentence_transformer_example.py` / `scripts/train_cross_encoder_example.py` / `scripts/train_sparse_encoder_example.py`. Wrap the script contents in the inline pattern from §1 above.

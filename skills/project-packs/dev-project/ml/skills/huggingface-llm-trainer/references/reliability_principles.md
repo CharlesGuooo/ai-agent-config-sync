@@ -163,8 +163,8 @@ subprocess.run([
 # ✅ COMPLETE: All dependencies explicit
 # /// script
 # dependencies = [
-#     "transformers>=4.36.0",
-#     "peft>=0.7.0",
+#     "transformers>=4.56.0",
+#     "peft>=0.18.0",
 #     "torch>=2.0.0",
 #     "accelerate>=0.24.0",
 #     "huggingface_hub>=0.20.0",

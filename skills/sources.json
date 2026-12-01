@@ -719,6 +719,13 @@
     "date": "2026-04-20",
     "license": "Complete terms in LICENSE.txt"
   },
+  "project-packs/dev-project/ml/skills/cosmos-policy": {
+    "repo": "Orchestra-Research/AI-Research-SKILLs",
+    "path": "18-multimodal/cosmos-policy",
+    "commit": "03ec53066fbbccf527305d1ac7848b1066885a41",
+    "date": "2026-03-17",
+    "license": "MIT"
+  },
   "project-packs/dev-project/ml/skills/get-available-resources": {
     "repo": "K-Dense-AI/claude-scientific-skills",
     "path": "skills/get-available-resources",
@@ -754,13 +761,22 @@
     "date": "2026-03-24",
     "license": "Apache-2.0"
   },
-  "project-packs/dev-project/ml/skills/huggingface-llm-trainer": {
-    "repo": "huggingface/skills",
-    "path": "skills/huggingface-llm-trainer",
-    "commit": "88e864e27586c1b43eb43610fd3d14252522400f",
-    "date": "2026-07-06",
-    "license": "Apache-2.0"
-  },
+  "project-packs/dev-project/ml/skills/huggingface-llm-trainer": [
+    {
+      "repo": "huggingface/skills",
+      "path": "skills/huggingface-llm-trainer",
+      "commit": "88e864e27586c1b43eb43610fd3d14252522400f",
+      "date": "2026-07-06",
+      "license": "Apache-2.0"
+    },
+    {
+      "repo": "Orchestra-Research/AI-Research-SKILLs",
+      "path": "06-post-training/grpo-rl-training",
+      "commit": "0a9ded4c36de3cf1280e4e9f4467ae502679cc50",
+      "date": "2025-11-20",
+      "license": "MIT"
+    }
+  ],
   "project-packs/dev-project/ml/skills/huggingface-local-models": {
     "repo": "huggingface/skills",
     "path": "skills/huggingface-local-models",
@@ -803,6 +819,57 @@
     "date": "2026-03-23",
     "license": "Apache-2.0"
   },
+  "project-packs/dev-project/ml/skills/ml-training-recipes": [
+    {
+      "repo": "Orchestra-Research/AI-Research-SKILLs",
+      "path": "10-optimization/ml-training-recipes",
+      "commit": "ae875608d0559ec48406f5992b164a16c5f28218",
+      "date": "2026-03-08",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "path": "skills/optimize-for-gpu",
+      "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
+      "date": "2026-10-01",
+      "license": "MIT"
+    }
+  ],
+  "project-packs/dev-project/ml/skills/modal": {
+    "repo": "K-Dense-AI/scientific-agent-skills",
+    "path": "skills/modal",
+    "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
+    "date": "2026-10-01",
+    "license": "MIT"
+  },
+  "project-packs/dev-project/ml/skills/nnsight": {
+    "repo": "Orchestra-Research/AI-Research-SKILLs",
+    "path": "04-mechanistic-interpretability/nnsight",
+    "commit": "5b0d8bfaaac07293a78c14bcb9c207fdc6f19d59",
+    "date": "2025-12-17",
+    "license": "MIT"
+  },
+  "project-packs/dev-project/ml/skills/openpi": {
+    "repo": "Orchestra-Research/AI-Research-SKILLs",
+    "path": "18-multimodal/openpi",
+    "commit": "3a10c7974ed8b286f4fc3989f4a460cd547f556f",
+    "date": "2026-03-17",
+    "license": "MIT"
+  },
+  "project-packs/dev-project/ml/skills/openvla-oft": {
+    "repo": "Orchestra-Research/AI-Research-SKILLs",
+    "path": "18-multimodal/openvla-oft",
+    "commit": "3a10c7974ed8b286f4fc3989f4a460cd547f556f",
+    "date": "2026-03-17",
+    "license": "MIT"
+  },
+  "project-packs/dev-project/ml/skills/optimize-for-gpu": {
+    "repo": "K-Dense-AI/scientific-agent-skills",
+    "path": "skills/optimize-for-gpu",
+    "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
+    "date": "2026-10-01",
+    "license": "MIT"
+  },
   "project-packs/dev-project/ml/skills/pufferlib": {
     "repo": "K-Dense-AI/claude-scientific-skills",
     "path": "skills/pufferlib",
@@ -810,25 +877,46 @@
     "date": "2026-10-01",
     "license": "MIT"
   },
+  "project-packs/dev-project/ml/skills/pytorch-fsdp2": {
+    "repo": "Orchestra-Research/AI-Research-SKILLs",
+    "path": "08-distributed-training/pytorch-fsdp2",
+    "commit": "e444bd9e8e4a671b7ba8755168da1c172a3e0118",
+    "date": "2026-01-30",
+    "license": "MIT"
+  },
   "project-packs/dev-project/ml/skills/pytorch-lightning": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/pytorch-lightning",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
+  "project-packs/dev-project/ml/skills/saelens": {
+    "repo": "Orchestra-Research/AI-Research-SKILLs",
+    "path": "04-mechanistic-interpretability/saelens",
+    "commit": "5b0d8bfaaac07293a78c14bcb9c207fdc6f19d59",
+    "date": "2025-12-17",
+    "license": "MIT"
+  },
   "project-packs/dev-project/ml/skills/scikit-learn": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/scikit-learn",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
     "license": "MIT"
   },
   "project-packs/dev-project/ml/skills/shap": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/shap",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
+    "license": "MIT"
+  },
+  "project-packs/dev-project/ml/skills/skypilot": {
+    "repo": "Orchestra-Research/AI-Research-SKILLs",
+    "path": "09-infrastructure/skypilot",
+    "commit": "c4c0e5ba4f0623873ef0b5d97462217bbef8f012",
+    "date": "2025-11-25",
     "license": "MIT"
   },
   "project-packs/dev-project/ml/skills/stable-baselines3": {
@@ -845,6 +933,13 @@
     "date": "2026-10-01",
     "license": "MIT"
   },
+  "project-packs/dev-project/ml/skills/torchtitan": {
+    "repo": "Orchestra-Research/AI-Research-SKILLs",
+    "path": "01-model-architecture/torchtitan",
+    "commit": "6f8bdc098bdf63a2a9e26f2a58c6855c3a5625e7",
+    "date": "2026-01-29",
+    "license": "MIT"
+  },
   "project-packs/dev-project/ml/skills/train-sentence-transformers": {
     "repo": "huggingface/skills",
     "path": "skills/train-sentence-transformers",
@@ -852,8 +947,15 @@
     "date": "2026-08-18",
     "license": "Apache-2.0"
   },
+  "project-packs/dev-project/ml/skills/transformer-lens": {
+    "repo": "Orchestra-Research/AI-Research-SKILLs",
+    "path": "04-mechanistic-interpretability/transformer-lens",
+    "commit": "5b0d8bfaaac07293a78c14bcb9c207fdc6f19d59",
+    "date": "2025-12-17",
+    "license": "MIT"
+  },
   "project-packs/dev-project/ml/skills/transformers": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/transformers",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
@@ -867,10 +969,24 @@
     "license": "Apache-2.0"
   },
   "project-packs/dev-project/ml/skills/umap-learn": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
+    "repo": "K-Dense-AI/scientific-agent-skills",
     "path": "skills/umap-learn",
     "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
     "date": "2026-10-01",
+    "license": "MIT"
+  },
+  "project-packs/dev-project/ml/skills/verl": {
+    "repo": "Orchestra-Research/AI-Research-SKILLs",
+    "path": "06-post-training/verl",
+    "commit": "6f8bdc098bdf63a2a9e26f2a58c6855c3a5625e7",
+    "date": "2026-01-29",
+    "license": "MIT"
+  },
+  "project-packs/dev-project/ml/skills/vllm": {
+    "repo": "Orchestra-Research/AI-Research-SKILLs",
+    "path": "12-inference-serving/vllm",
+    "commit": "72c8b2c5dca1f0ba4cb1a27f82adde337035420c",
+    "date": "2025-11-20",
     "license": "MIT"
   },
   "project-packs/dev-project/skills/anatomy": {

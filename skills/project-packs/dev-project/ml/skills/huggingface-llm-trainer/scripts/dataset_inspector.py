@@ -11,11 +11,8 @@ Uses Datasets Server API for instant results - no dataset download needed!
 
 ULTRA-EFFICIENT: Uses HF Datasets Server API - completes in <2 seconds.
 
-Usage with HF Jobs:
-    hf_jobs("uv", {
-        "script": "https://huggingface.co/datasets/evalstate/trl-helpers/raw/main/dataset_inspector.py",
-        "script_args": ["--dataset", "your/dataset", "--split", "train"]
-    })
+Usage (local; no GPU and no dataset download needed):
+    uv run scripts/dataset_inspector.py --dataset <id> --split train
 """
 
 import argparse

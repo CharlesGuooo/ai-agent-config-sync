@@ -1,135 +1,127 @@
 ---
 name: huggingface-llm-trainer
-description: Train or fine-tune language and vision models using TRL (Transformer Reinforcement Learning) or Unsloth with Hugging Face Jobs infrastructure. Covers SFT, DPO, GRPO and reward modeling training methods, plus GGUF conversion for local deployment. Includes guidance on the TRL Jobs package, UV scripts with PEP 723 format, dataset preparation and validation, hardware selection, cost estimation, Trackio monitoring, Hub authentication, model selection/leaderboards and model persistence. Use for tasks involving cloud GPU training, GGUF conversion, or when users mention training on Hugging Face Jobs without local GPU setup.
+description: >-
+  Trains or fine-tunes language and vision-language models with TRL (SFT, DPO, GRPO, reward
+  modeling) or Unsloth, on a local GPU by default and on Hugging Face Jobs only when the project has
+  chosen and budgeted it: PEP 723 uv scripts, dataset-format checks, LoRA, hardware and cost
+  estimates, GRPO reward design with reward-hacking checks, local Trackio monitoring, GGUF
+  conversion. Use for LLM fine-tuning: "微调大模型", "SFT/DPO/GRPO 训练", "RL 后训练". Multi-node RL
+  with a rollout engine belongs to verl.
 license: Complete terms in LICENSE.txt
+compatibility: "local-tools — a local CUDA GPU (Apple silicon for small runs) with uv; trl>=1.0, transformers>=5.6, peft>=0.18 on Python 3.11+; Hub downloads; the optional HF Jobs path is paid (Pro/Team/Enterprise plan, billed per hour)"
+allowed-tools: Read Write Edit Bash
+metadata:
+  source: >-
+    Vendored from huggingface/skills `skills/huggingface-llm-trainer` (Apache-2.0, see LICENSE.txt)
+    at 88e864e; upstream removed the skill on 2026-11-26 (aafb3ad). Modified here: local-first
+    workflow (script committed before any run, runs recorded first if the project keeps run
+    records, HF Jobs only when chosen and budgeted), no Hub push by default and private when
+    requested, TRL 1.x and transformers 5.x fixes checked against their source on 2026-12-01, and
+    a GRPO section whose training-dynamics notes and reward-testing rule are adapted from
+    Orchestra-Research/AI-Research-SKILLs `06-post-training/grpo-rl-training` (MIT) at 0a9ded4,
+    with a reward-hacking check written here.
 ---
 
-# TRL Training on Hugging Face Jobs
+# TRL Training (local first; Hugging Face Jobs when chosen)
 
 ## Overview
 
-Train language models using TRL (Transformer Reinforcement Learning) on fully managed Hugging Face infrastructure. No local GPU setup required—models train on cloud GPUs and results are automatically saved to the Hugging Face Hub.
+Train language models with TRL (Transformer Reinforcement Learning). The default is the local
+GPU: the script runs with `uv run`, and checkpoints and the final model land in `output_dir`.
+Hugging Face Jobs (managed cloud GPUs, paid) is the alternative when the project has chosen it
+and committed a budget; its environment is deleted when the job ends, so results are pushed to a
+**private** Hub repo there.
 
 **TRL provides multiple training methods:**
 - **SFT** (Supervised Fine-Tuning) - Standard instruction tuning
 - **DPO** (Direct Preference Optimization) - Alignment from preference data
-- **GRPO** (Group Relative Policy Optimization) - Online RL training
+- **GRPO** (Group Relative Policy Optimization) - Online RL with reward functions
 - **Reward Modeling** - Train reward models for RLHF
 
-**For detailed TRL method documentation:**
-```python
-hf_doc_search("your query", product="trl")
-hf_doc_fetch("https://huggingface.co/docs/trl/sft_trainer")  # SFT
-hf_doc_fetch("https://huggingface.co/docs/trl/dpo_trainer")  # DPO
-# etc.
-```
+**Method documentation:** https://huggingface.co/docs/trl (for example `/sft_trainer`,
+`/dpo_trainer`, `/grpo_trainer`); query it through the docs MCP when one is available.
 
-**See also:** `references/training_methods.md` for method overviews and selection guidance
+**See also:** `references/training_methods.md` for method overviews and selection guidance.
 
 ## When to Use This Skill
 
 Use this skill when users want to:
-- Fine-tune language models on cloud GPUs without local infrastructure
-- Train with TRL methods (SFT, DPO, GRPO, etc.)
-- Run training jobs on Hugging Face Jobs infrastructure
+- Fine-tune a language or vision-language model with TRL (SFT, DPO, GRPO, reward modeling)
+- Run RL post-training with verifiable rewards on one node
 - Convert trained models to GGUF for local deployment (Ollama, LM Studio, llama.cpp)
-- Ensure trained models are permanently saved to the Hub
-- Use modern workflows with optimized defaults
+- Run the same training on Hugging Face Jobs, when the project has chosen it
+
+Multi-node RL with a separate rollout engine (vLLM/SGLang) belongs to the `verl` skill.
 
 ### When to Use Unsloth
 
 Use **Unsloth** (`references/unsloth.md`) instead of standard TRL when:
-- **Limited GPU memory** - Unsloth uses ~60% less VRAM
-- **Speed matters** - Unsloth is ~2x faster
-- Training **large models (>13B)** - memory efficiency is critical
-- Training **Vision-Language Models (VLMs)** - Unsloth has `FastVisionModel` support
+- **GPU memory is limited** (Unsloth reports ~60% less VRAM)
+- **Speed matters** (Unsloth reports ~2x faster training)
+- Training **large models (>13B)** where memory efficiency is critical
+- Training **Vision-Language Models (VLMs)** with `FastVisionModel`
 
-See `references/unsloth.md` for complete Unsloth documentation and `scripts/unsloth_sft_example.py` for a production-ready training script.
+These are Unsloth's own figures; measure on your setup. Unsloth caps its TRL and Transformers
+versions (unsloth 2026.11.13: trl<=1.15.0, transformers<=5.17.0, datasets<5), so pin the stack
+from its PyPI metadata. See `scripts/unsloth_sft_example.py` for a training script.
 
-## Key Directives
+## Ground Rules
 
-When assisting with training jobs:
-
-1. **ALWAYS use `hf_jobs()` MCP tool** - Submit jobs using `hf_jobs("uv", {...})`, NOT bash `trl-jobs` commands. The `script` parameter accepts Python code directly. Do NOT save to local files unless the user explicitly requests it. Pass the script content as a string to `hf_jobs()`. If user asks to "train a model", "fine-tune", or similar requests, you MUST create the training script AND submit the job immediately using `hf_jobs()`.
-
-2. **Always include Trackio** - Every training script should include Trackio for real-time monitoring. Use example scripts in `scripts/` as templates.
-
-3. **Provide job details after submission** - After submitting, provide job ID, monitoring URL, estimated time, and note that the user can request status checks later.
-
-4. **Use example scripts as templates** - Reference `scripts/train_sft_example.py`, `scripts/train_dpo_example.py`, etc. as starting points.
+1. **Script first, committed.** Copy a template from `scripts/` into the project's code
+   repository, adapt it, and commit it before any run. A result is reproducible only from a
+   committed script plus pinned model and dataset revisions.
+2. **Record before launch.** If the project keeps run records, record each run (commit, config,
+   where it runs, budget) before launching it, locally or on HF Jobs.
+3. **Smoke test first.** Run the committed script locally with `SMOKE_TEST=1` (the templates cut
+   the data and stop after a few steps) before any long or paid run.
+4. **Where it runs is a decision.** The local GPU is the default. Use HF Jobs only when the project
+   has chosen it and committed a budget; estimate the cost first (`scripts/estimate_cost.py`) and
+   stop at the budget.
+5. **Save locally; publish only on instruction.** `push_to_hub` stays off. Push only when the human
+   asks, or on HF Jobs where the disk is ephemeral, and then to a private repo
+   (`hub_private_repo=True`). The templates push only when `HUB_MODEL_ID` is set, and always
+   privately.
+6. **Track locally.** Trackio logs to a local database by default (`trackio show`). Sync to a Space
+   only on request: set `trackio_space_id` together with `hub_private_repo=True`. Keep
+   `trackio_static_space_id=False` (transformers >=5.6) whenever a run reports to Trackio and may
+   push: otherwise each in-trainer push publishes a public static Trackio Space, and raises when
+   the repo is private.
+7. **Validation for decisions, test once.** Choose checkpoints and hyperparameters on a
+   validation split; evaluate the test split once, for the final model.
 
 ## Local Script Execution
 
-Repository scripts use PEP 723 inline dependencies. Run them with `uv run`:
+Scripts use PEP 723 inline dependencies. Run them with `uv run`:
 ```bash
 uv run scripts/estimate_cost.py --help
 uv run scripts/dataset_inspector.py --help
+SMOKE_TEST=1 uv run scripts/train_sft_example.py   # after copying it into the project and committing
 ```
 
 ## Prerequisites Checklist
 
-Before starting any training job, verify:
+### Local runs
+- A CUDA GPU (or Apple silicon for small models, see `references/local_training_macos.md`);
+  check what is actually usable before sizing a run (the `get-available-resources` skill does
+  this when installed).
+- `uv` installed; Python 3.11+ (TRL 1.x and transformers 5.x require it).
+- An HF token with read scope only for gated models or private datasets (`hf auth login`).
 
-### ✅ **Account & Authentication**
-- Hugging Face Account with [Pro](https://hf.co/pro), [Team](https://hf.co/enterprise), or [Enterprise](https://hf.co/enterprise) plan (Jobs require paid plan)
-- Authenticated login: Check with `hf_whoami()`
-- **HF_TOKEN for Hub Push** ⚠️ CRITICAL - Training environment is ephemeral, must push to Hub or ALL training results are lost
-- Token must have write permissions  
-- **MUST pass `secrets={"HF_TOKEN": "$HF_TOKEN"}` in job config** to make token available (the `$HF_TOKEN` syntax
-  references your actual token value)
+### Dataset requirements
+- Dataset must exist on the Hub or be loadable via `datasets.load_dataset()`
+- Format must match the method (SFT: "messages"/text/prompt-completion; DPO: chosen/rejected; GRPO: prompt-only plus the columns your reward functions read)
+- **Validate unknown datasets** before GPU training (see Dataset Validation below)
 
-### ✅ **Dataset Requirements**
-- Dataset must exist on Hub or be loadable via `datasets.load_dataset()`
-- Format must match training method (SFT: "messages"/text/prompt-completion; DPO: chosen/rejected; GRPO: prompt-only)
-- **ALWAYS validate unknown datasets** before GPU training to prevent format failures (see Dataset Validation section below)
-- Size appropriate for hardware (Demo: 50-100 examples on t4-small; Production: 1K-10K+ on a10g-large/a100-large)
+### HF Jobs path only
+- Hugging Face account with a [Pro](https://hf.co/pro), [Team](https://hf.co/enterprise), or [Enterprise](https://hf.co/enterprise) plan (Jobs require a paid plan)
+- A token with write scope, passed as a job secret: `secrets={"HF_TOKEN": "$HF_TOKEN"}`
+- **Timeout above the expected training time** (the default 30 min is too short; see Timeout Management)
+- **Private Hub push enabled**, because the job's files are deleted when it ends: `push_to_hub=True`, `hub_private_repo=True`, `hub_model_id="username/model-name"` (the templates do this when `HUB_MODEL_ID` is set)
 
-### ⚠️ **Critical Settings**
-- **Timeout must exceed expected training time** - Default 30min is TOO SHORT for most training. Minimum recommended: 1-2 hours. Job fails and loses all progress if timeout is exceeded.
-- **Hub push must be enabled** - Config: `push_to_hub=True`, `hub_model_id="username/model-name"`; Job: `secrets={"HF_TOKEN": "$HF_TOKEN"}`
+## Quick Start
 
-## Asynchronous Job Guidelines
-
-**⚠️ IMPORTANT: Training jobs run asynchronously and can take hours**
-
-### Action Required
-
-**When user requests training:**
-1. **Create the training script** with Trackio included (use `scripts/train_sft_example.py` as template)
-2. **Submit immediately** using `hf_jobs()` MCP tool with script content inline - don't save to file unless user requests
-3. **Report submission** with job ID, monitoring URL, and estimated time
-4. **Wait for user** to request status checks - don't poll automatically
-
-### Ground Rules
-- **Jobs run in background** - Submission returns immediately; training continues independently
-- **Initial logs delayed** - Can take 30-60 seconds for logs to appear
-- **User checks status** - Wait for user to request status updates
-- **Avoid polling** - Check logs only on user request; provide monitoring links instead
-
-### After Submission
-
-**Provide to user:**
-- ✅ Job ID and monitoring URL
-- ✅ Expected completion time
-- ✅ Trackio dashboard URL
-- ✅ Note that user can request status checks later
-
-**Example Response:**
-```
-✅ Job submitted successfully!
-
-Job ID: abc123xyz
-Monitor: https://huggingface.co/jobs/username/abc123xyz
-
-Expected time: ~2 hours
-Estimated cost: ~$10
-
-The job is running in the background. Ask me to check status/logs when ready!
-```
-
-## Quick Start: Three Approaches
-
-**💡 Tip for Demos:** For quick demos on smaller GPUs (t4-small), omit `eval_dataset` and `eval_strategy` to save ~40% memory. You'll still see training loss and learning progress.
+**Tip for demos:** on small GPUs, omit `eval_dataset` and `eval_strategy` to save memory. Setting
+an eval strategy without an `eval_dataset` fails immediately with a `ValueError`.
 
 ### Sequence Length Configuration
 
@@ -151,145 +143,117 @@ SFTConfig(max_seq_length=512)  # TypeError!
 - **Memory constraints**: Set lower (e.g., `max_length=512`)
 - **Vision models**: Set `max_length=None` (prevents cutting image tokens)
 
-**Usually you don't need to set this parameter at all** - the examples below use the sensible default.
+### Approach 1: Local UV script (default)
 
-### Approach 1: UV Scripts (Recommended—Default Choice)
+Copy `scripts/train_sft_example.py` (or the DPO/GRPO template) into the project's code
+repository, set the model and dataset, commit, then:
 
-UV scripts use PEP 723 inline dependencies for clean, self-contained training. **This is the primary approach for Claude Code.**
+```bash
+SMOKE_TEST=1 uv run train_sft.py   # a few steps on a small slice
+uv run train_sft.py                # full run; outputs in OUTPUT_DIR, metrics in local Trackio
+```
+
+The core of the SFT template, for reference:
 
 ```python
-hf_jobs("uv", {
-    "script": """
 # /// script
-# dependencies = ["trl>=0.12.0", "peft>=0.7.0", "trackio"]
+# requires-python = ">=3.11"
+# dependencies = ["trl>=1.0.0", "peft>=0.18.0", "transformers>=5.6.0", "accelerate>=1.12.0", "trackio"]
 # ///
-
 from datasets import load_dataset
 from peft import LoraConfig
-from trl import SFTTrainer, SFTConfig
-import trackio
+from trl import SFTConfig, SFTTrainer
 
 dataset = load_dataset("trl-lib/Capybara", split="train")
-
-# Create train/eval split for monitoring
-dataset_split = dataset.train_test_split(test_size=0.1, seed=42)
+split = dataset.train_test_split(test_size=0.1, seed=42)
 
 trainer = SFTTrainer(
     model="Qwen/Qwen2.5-0.5B",
-    train_dataset=dataset_split["train"],
-    eval_dataset=dataset_split["test"],
+    train_dataset=split["train"],
+    eval_dataset=split["test"],
     peft_config=LoraConfig(r=16, lora_alpha=32),
     args=SFTConfig(
         output_dir="my-model",
-        push_to_hub=True,
-        hub_model_id="username/my-model",
+        seed=42,
         num_train_epochs=3,
         eval_strategy="steps",
         eval_steps=50,
-        report_to="trackio",
-        project="meaningful_prject_name", # project name for the training name (trackio)
-        run_name="meaningful_run_name",   # descriptive name for the specific training run (trackio)
-    )
+        warmup_steps=0.1,                # a float in [0, 1) is a fraction of total steps
+        report_to="trackio",             # local Trackio database
+        project="my-project",
+        run_name="baseline",
+        trackio_static_space_id=False,   # never publish a static Trackio Space
+    ),
 )
-
 trainer.train()
-trainer.push_to_hub()
-""",
-    "flavor": "a10g-large",
-    "timeout": "2h",
-    "secrets": {"HF_TOKEN": "$HF_TOKEN"}
-})
+trainer.save_model("my-model")
 ```
 
-**Benefits:** Direct MCP tool usage, clean code, dependencies declared inline (PEP 723), no file saving required, full control
-**When to use:** Default choice for all training tasks in Claude Code, custom training logic, any scenario requiring `hf_jobs()`
+### Approach 2: TRL CLI and maintained scripts (local)
 
-#### Working with Scripts
+TRL ships maintained scripts and a `trl` CLI:
 
-⚠️ **Important:** The `script` parameter accepts either inline code (as shown above) OR a URL. **Local file paths do NOT work.**
-
-**Why local paths don't work:**
-Jobs run in isolated Docker containers without access to your local filesystem. Scripts must be:
-- Inline code (recommended for custom training)
-- Publicly accessible URLs
-- Private repo URLs (with HF_TOKEN)
-
-**Common mistakes:**
-```python
-# ❌ These will all fail
-hf_jobs("uv", {"script": "train.py"})
-hf_jobs("uv", {"script": "./scripts/train.py"})
-hf_jobs("uv", {"script": "/path/to/train.py"})
-```
-
-**Correct approaches:**
-```python
-# ✅ Inline code (recommended)
-hf_jobs("uv", {"script": "# /// script\n# dependencies = [...]\n# ///\n\n<your code>"})
-
-# ✅ From Hugging Face Hub
-hf_jobs("uv", {"script": "https://huggingface.co/user/repo/resolve/main/train.py"})
-
-# ✅ From GitHub
-hf_jobs("uv", {"script": "https://raw.githubusercontent.com/user/repo/main/train.py"})
-
-# ✅ From Gist
-hf_jobs("uv", {"script": "https://gist.githubusercontent.com/user/id/raw/train.py"})
-```
-
-**To use local scripts:** Upload to HF Hub first:
 ```bash
-hf repos create my-training-scripts --type model
-hf upload my-training-scripts ./train.py train.py
-# Use: https://huggingface.co/USERNAME/my-training-scripts/resolve/main/train.py
+trl sft --model_name_or_path Qwen/Qwen2.5-0.5B --dataset_name trl-lib/Capybara --output_dir my-model
 ```
 
-### Approach 2: TRL Maintained Scripts (Official Examples)
+The scripts live at https://github.com/huggingface/trl/tree/main/trl/scripts. Pin the TRL version
+you ran, and keep the exact command with the run.
 
-TRL provides battle-tested scripts for all methods. Can be run from URLs:
+### Approach 3: Hugging Face Jobs (paid; only when the project chose it)
+
+Use this only when the project has chosen HF Jobs and committed a budget, after a local smoke
+test, and after recording the run if the project keeps run records. Submit the **committed**
+script: pass its contents inline to the `hf_jobs()` MCP tool (when that server is configured), or
+use the `hf jobs` CLI with a URL to the committed file.
 
 ```python
 hf_jobs("uv", {
-    "script": "https://github.com/huggingface/trl/blob/main/trl/scripts/sft.py",
+    "script": "<contents of the committed train_sft.py>",
+    "flavor": "a10g-large",
+    "timeout": "2h",
+    "secrets": {"HF_TOKEN": "$HF_TOKEN"},
+    "env": {"HUB_MODEL_ID": "username/my-model"},  # the template then pushes, privately
+})
+```
+
+#### Working with scripts
+
+The `script` parameter accepts inline code or a URL. **Local file paths do not work**: jobs run in
+isolated containers without your filesystem. Pass the committed file's contents inline, or a URL
+that points at that committed file (a private Hub repo with `HF_TOKEN`, or the project's own
+repository at a fixed commit). Do not upload scripts to a public repo to make them reachable.
+
+```python
+# ❌ These fail
+hf_jobs("uv", {"script": "train.py"})
+hf_jobs("uv", {"script": "/path/to/train.py"})
+```
+
+TRL's maintained scripts can be passed by raw URL, with a private push:
+
+```python
+hf_jobs("uv", {
+    "script": "https://raw.githubusercontent.com/huggingface/trl/refs/heads/main/trl/scripts/sft.py",
     "script_args": [
         "--model_name_or_path", "Qwen/Qwen2.5-0.5B",
         "--dataset_name", "trl-lib/Capybara",
         "--output_dir", "my-model",
-        "--push_to_hub",
-        "--hub_model_id", "username/my-model"
+        "--push_to_hub", "--hub_private_repo", "True",
+        "--hub_model_id", "username/my-model",
     ],
     "flavor": "a10g-large",
     "timeout": "2h",
-    "secrets": {"HF_TOKEN": "$HF_TOKEN"}
+    "secrets": {"HF_TOKEN": "$HF_TOKEN"},
 })
 ```
 
-**Benefits:** No code to write, maintained by TRL team, production-tested
-**When to use:** Standard TRL training, quick experiments, don't need custom code
-**Available:** Scripts are available from https://github.com/huggingface/trl/tree/main/examples/scripts
+Pin TRL's script by commit rather than `main` when the run must be reproducible.
 
-### Finding More UV Scripts on Hub
-
-The `uv-scripts` organization provides ready-to-use UV scripts stored as datasets on Hugging Face Hub:
-
-```python
-# Discover available UV script collections
-dataset_search({"author": "uv-scripts", "sort": "downloads", "limit": 20})
-
-# Explore a specific collection
-hub_repo_details(["uv-scripts/classification"], repo_type="dataset", include_readme=True)
-```
-
-**Popular collections:** ocr, classification, synthetic-data, vllm, dataset-creation
-
-### Approach 3: HF Jobs CLI (Direct Terminal Commands)
-
-When the `hf_jobs()` MCP tool is unavailable, use the `hf jobs` CLI directly.
-
-**⚠️ CRITICAL: CLI Syntax Rules**
+#### HF Jobs CLI syntax
 
 ```bash
-# ✅ CORRECT syntax - flags BEFORE script URL
+# ✅ CORRECT - flags BEFORE the script URL
 hf jobs uv run --flavor a10g-large --timeout 2h --secrets HF_TOKEN "https://example.com/train.py"
 
 # ❌ WRONG - "run uv" instead of "uv run"
@@ -302,22 +266,10 @@ hf jobs uv run "https://example.com/train.py" --flavor a10g-large
 hf jobs uv run --secret HF_TOKEN "https://example.com/train.py"
 ```
 
-**Key syntax rules:**
-1. Command order is `hf jobs uv run` (NOT `hf jobs run uv`)
-2. All flags (`--flavor`, `--timeout`, `--secrets`) must come BEFORE the script URL
-3. Use `--secrets` (plural), not `--secret`
-4. Script URL must be the last positional argument
+Key rules: the command order is `hf jobs uv run`; all flags come before the script URL; use
+`--secrets` (plural); the script URL is the last positional argument.
 
-**Complete CLI example:**
-```bash
-hf jobs uv run \
-  --flavor a10g-large \
-  --timeout 2h \
-  --secrets HF_TOKEN \
-  "https://huggingface.co/user/repo/resolve/main/train.py"
-```
-
-**Check job status via CLI:**
+Check job status:
 ```bash
 hf jobs ps                        # List all jobs
 hf jobs logs <job-id>             # View logs
@@ -325,89 +277,50 @@ hf jobs inspect <job-id>          # Job details
 hf jobs cancel <job-id>           # Cancel a job
 ```
 
-### Approach 4: TRL Jobs Package (Simplified Training)
+After submitting, report the job ID, monitoring URL, expected time and estimated cost, then wait
+for the user to ask for status; do not poll repeatedly.
 
-The `trl-jobs` package provides optimized defaults and one-liner training.
-
-```bash
-uvx trl-jobs sft \
-  --model_name Qwen/Qwen2.5-0.5B \
-  --dataset_name trl-lib/Capybara
-
-```
-
-**Benefits:** Pre-configured settings, automatic Trackio integration, automatic Hub push, one-line commands
-**When to use:** User working in terminal directly (not Claude Code context), quick local experimentation
-**Repository:** https://github.com/huggingface/trl-jobs
-
-⚠️ **In Claude Code context, prefer using `hf_jobs()` MCP tool (Approach 1) when available.**
+The `trl-jobs` package (one-line SFT on HF Jobs) is not covered here: it pushes to the Hub by
+default, which this skill does not do without the human's instruction.
 
 ## Hardware Selection
 
-| Model Size | Recommended Hardware | Cost (approx/hr) | Use Case |
-|------------|---------------------|------------------|----------|
-| <1B params | `t4-small` | ~$0.75 | Demos, quick tests only without eval steps |
-| 1-3B params | `t4-medium`, `l4x1` | ~$1.50-2.50 | Development |
-| 3-7B params | `a10g-small`, `a10g-large` | ~$3.50-5.00 | Production training |
-| 7-13B params | `a10g-large`, `a100-large` | ~$5-10 | Large models (use LoRA) |
-| 13B+ params | `a100-large`, `a10g-largex2` | ~$10-20 | Very large (use LoRA) |
+| Model Size | Local GPU (rough) | HF Jobs flavor | HF Jobs cost (approx/hr) |
+|------------|------------------|----------------|--------------------------|
+| <1B params | 8-16 GB | `t4-small` | ~$0.75 |
+| 1-3B params | 16-24 GB | `t4-medium`, `l4x1` | ~$1.50-2.50 |
+| 3-7B params | 24 GB with LoRA | `a10g-small`, `a10g-large` | ~$3.50-5.00 |
+| 7-13B params | 40-80 GB with LoRA | `a10g-large`, `a100-large` | ~$5-10 |
+| 13B+ params | 80 GB+ with LoRA/QLoRA | `a100-large`, `a10g-largex2` | ~$10-20 |
 
-**GPU Flavors:** cpu-basic/upgrade/performance/xl, t4-small/medium, l4x1/x4, a10g-small/large/largex2/largex4, a100-large, h100/h100x8
+Prices are HF Jobs list prices from the upstream skill; check current pricing before budgeting.
+**GPU flavors:** cpu-basic/upgrade/performance/xl, t4-small/medium, l4x1/x4,
+a10g-small/large/largex2/largex4, a100-large, h100/h100x8.
 
-**Guidelines:**
-- Use **LoRA/PEFT** for models >7B to reduce memory
-- Multi-GPU automatically handled by TRL/Accelerate
-- Start with smaller hardware for testing
+**Guidelines:** use LoRA/PEFT for models >7B; multi-GPU is handled by TRL/Accelerate; start small.
+See `references/hardware_guide.md` for detailed specifications.
 
-**See:** `references/hardware_guide.md` for detailed specifications
+## Saving Results
 
-## Critical: Saving Results to Hub
+**Local (default):** checkpoints go to `output_dir` (`save_strategy`, `save_steps`,
+`save_total_limit`); call `trainer.save_model(output_dir)` at the end. Nothing leaves the machine.
 
-**⚠️ EPHEMERAL ENVIRONMENT—MUST PUSH TO HUB**
+**On HF Jobs:** the environment is deleted when the job ends, so push to a private repo:
 
-The Jobs environment is temporary. All files are deleted when the job ends. If the model isn't pushed to Hub, **ALL TRAINING IS LOST**.
-
-### Required Configuration
-
-**In training script/config:**
 ```python
 SFTConfig(
     push_to_hub=True,
-    hub_model_id="username/model-name",  # MUST specify
-    hub_strategy="every_save",  # Optional: push checkpoints
+    hub_private_repo=True,               # private unless the human asks otherwise
+    hub_model_id="username/model-name",
+    hub_strategy="every_save",           # optional: push checkpoints too
 )
 ```
 
-**In job submission:**
-```python
-{
-    "secrets": {"HF_TOKEN": "$HF_TOKEN"}  # Enables authentication
-}
-```
+and pass `secrets={"HF_TOKEN": "$HF_TOKEN"}` to the job. See `references/hub_saving.md`.
 
-### Verification Checklist
+## Timeout Management (HF Jobs)
 
-Before submitting:
-- [ ] `push_to_hub=True` set in config
-- [ ] `hub_model_id` includes username/repo-name
-- [ ] `secrets` parameter includes HF_TOKEN
-- [ ] User has write access to target repo
-
-**See:** `references/hub_saving.md` for detailed troubleshooting
-
-## Timeout Management
-
-**⚠️ DEFAULT: 30 MINUTES—TOO SHORT FOR TRAINING**
-
-### Setting Timeouts
-
-```python
-{
-    "timeout": "2h"   # 2 hours (formats: "90m", "2h", "1.5h", or seconds as integer)
-}
-```
-
-### Timeout Guidelines
+The default 30 minutes is too short for training.
 
 | Scenario | Recommended | Notes |
 |----------|-------------|-------|
@@ -416,156 +329,91 @@ Before submitting:
 | Production (3-7B model) | 4-6 hours | Full datasets |
 | Large model with LoRA | 3-6 hours | Depends on dataset |
 
-**Always add 20-30% buffer** for model/dataset loading, checkpoint saving, Hub push operations, and network delays.
+Add a 20-30% buffer for model/dataset loading, checkpoint saving and pushes. On timeout the job
+is killed and unsaved progress is lost; `hub_strategy="every_save"` keeps pushed checkpoints.
 
-**On timeout:** Job killed immediately, all unsaved progress lost, must restart from beginning
+## Cost
 
-## Choose a Base Model (Model Selection)
-
-**Identify models to train based on task type or benchmark results.**
-
-Use `scripts/hf_benchmarks.py` to identify top-performing models for specific tasks. This helps the user select a model as the base for training, whilst keeping size and hardware constraints in mind.
-
-```bash
-# Get help on the benchmarks command:
-uv run scripts/hf_benchmarks.py --help
-```
-
-### Example -- choosing an OCR base model
-```bash
-# Search for benchmarks containing whose name contains the text `ocr`
-uv run scripts/hf_benchmarks.py search --query ocr
-
-# Get the ranked leaderboard for the allenai/olmOCR-bench benchmark 
-uv run scripts/hf_benchmarks.py leaderboard allenai/olmOCR-bench
-```
-
-## Cost Estimation
-
-**Offer to estimate cost when planning jobs with known parameters.** Use `scripts/estimate_cost.py`:
+Local runs cost only the machine's time. HF Jobs bills per hour of the chosen flavor and needs a
+paid plan, so it runs only when the project has chosen it and committed a budget (GPU-hours or
+money). Estimate before launching:
 
 ```bash
 uv run scripts/estimate_cost.py \
-  --model meta-llama/Llama-2-7b-hf \
+  --model Qwen/Qwen2.5-7B \
   --dataset trl-lib/Capybara \
   --hardware a10g-large \
   --dataset-size 16000 \
   --epochs 3
 ```
 
-Output includes estimated time, cost, recommended timeout (with buffer), and optimization suggestions.
+The output includes estimated time, cost and a recommended timeout. Stop when the committed budget
+is spent, and report spend against it.
 
-**When to offer:** User planning a job, asks about cost/time, choosing hardware, job will run >1 hour or cost >$5
+## Choose a Base Model
+
+`scripts/hf_benchmarks.py` lists benchmark leaderboards on the Hub, to find candidate base
+models within size and hardware limits:
+
+```bash
+uv run scripts/hf_benchmarks.py --help
+uv run scripts/hf_benchmarks.py search --query ocr
+uv run scripts/hf_benchmarks.py leaderboard allenai/olmOCR-bench
+```
+
+A leaderboard position is self-reported context, not a decision: which base model and baselines a
+study uses belongs to the project's plan. Record the chosen model's revision (commit hash).
 
 ## Example Training Scripts
 
-**Production-ready templates with all best practices:**
+Templates (local first; push only when `HUB_MODEL_ID` is set, always private; local Trackio):
 
-Load these scripts for correctly:
+- **`scripts/train_sft_example.py`** - SFT with LoRA, eval split, checkpoints
+- **`scripts/train_dpo_example.py`** - DPO for preference learning
+- **`scripts/train_grpo_example.py`** - GRPO with a verifiable reward (`trl.rewards.accuracy_reward` on `trl-lib/DeepMath-103K`), including a reward probe before training
+- **`scripts/unsloth_sft_example.py`** - Unsloth text LLM training (faster, less VRAM)
 
-- **`scripts/train_sft_example.py`** - Complete SFT training with Trackio, LoRA, checkpoints
-- **`scripts/train_dpo_example.py`** - DPO training for preference learning
-- **`scripts/train_grpo_example.py`** - GRPO training for online RL
-
-These scripts demonstrate proper Hub saving, Trackio integration, checkpoint management, and optimized parameters. Pass their content inline to `hf_jobs()` or use as templates for custom scripts.
+All support `SMOKE_TEST=1` for a short first run. Copy one into the project and commit it before
+running.
 
 ## Monitoring and Tracking
 
-**Trackio** provides real-time metrics visualization. See `references/trackio_guide.md` for complete setup guide.
+**Trackio** logs locally by default: `report_to="trackio"` with `project` and `run_name` in the
+config, then `trackio show` for the dashboard. See `references/trackio_guide.md`.
 
-**Key points:**
-- Add `trackio` to dependencies
-- Configure trainer with `report_to="trackio" and run_name="meaningful_name"`
-
-### Trackio Configuration Defaults
-
-**Use sensible defaults unless user specifies otherwise.** When generating training scripts with Trackio:
-
-**Default Configuration:**
-- **Space ID**: `{username}/trackio` (use "trackio" as default space name)
-- **Run naming**: Unless otherwise specified, name the run in a way the user will recognize (e.g., descriptive of the task, model, or purpose)
-- **Config**: Keep minimal - only include hyperparameters and model/dataset info
-- **Project Name**: Use a Project Name to associate runs with a particular Project 
-
-**User overrides:** If user requests specific trackio configuration (custom space, run naming, grouping, or additional config), apply their preferences instead of defaults.
-
-
-This is useful for managing multiple jobs with the same configuration or keeping training scripts portable.
-
-See `references/trackio_guide.md` for complete documentation including grouping runs for experiments.
-
-### Check Job Status
-
-```python
-# List all jobs
-hf_jobs("ps")
-
-# Inspect specific job
-hf_jobs("inspect", {"job_id": "your-job-id"})
-
-# View logs
-hf_jobs("logs", {"job_id": "your-job-id"})
-```
-
-**Remember:** Wait for user to request status checks. Avoid polling repeatedly.
+- Keep the config minimal: hyperparameters plus model and dataset ids and revisions.
+- Name runs so the human will recognise them; group related runs under one `project`.
+- A Space dashboard only on request: `trackio_space_id="username/trackio"` with
+  `hub_private_repo=True` and `trackio_static_space_id=False`. Auto-created Spaces are public
+  unless made private.
+- Do not call `trackio.init()` or `trackio.finish()` yourself when the trainer reports to
+  Trackio: the trainer's callback starts and finishes its own run, a manual run is replaced, and
+  in trackio 0.45 `finish()` with no active run raises at the end of the script.
 
 ## Dataset Validation
 
-**Validate dataset format BEFORE launching GPU training to prevent the #1 cause of training failures: format mismatches.**
+**Validate dataset format BEFORE launching GPU training: format mismatches are the most common
+cause of failed training runs.** DPO is especially strict (`prompt`, `chosen`, `rejected`).
 
-### Why Validate
+Run the bundled inspector locally (it reads the Hub's dataset viewer API; no GPU, no cost):
 
-- 50%+ of training failures are due to dataset format issues
-- DPO especially strict: requires exact column names (`prompt`, `chosen`, `rejected`)
-- Failed GPU jobs waste $1-10 and 30-60 minutes
-- Validation on CPU costs ~$0.01 and takes <1 minute
-
-### When to Validate
-
-**ALWAYS validate for:**
-- Unknown or custom datasets
-- DPO training (CRITICAL - 90% of datasets need mapping)
-- Any dataset not explicitly TRL-compatible
-
-**Skip validation for known TRL datasets:**
-- `trl-lib/ultrachat_200k`, `trl-lib/Capybara`, `HuggingFaceH4/ultrachat_200k`, etc.
-
-### Usage
-
-```python
-hf_jobs("uv", {
-    "script": "https://huggingface.co/datasets/mcp-tools/skills/raw/main/dataset_inspector.py",
-    "script_args": ["--dataset", "username/dataset-name", "--split", "train"]
-})
+```bash
+uv run scripts/dataset_inspector.py --dataset username/dataset-name --split train
 ```
 
-The script is fast, and will usually complete synchronously.
+**Always validate** unknown or custom datasets, any DPO dataset, and anything not explicitly
+TRL-formatted. Known TRL-ready datasets such as `trl-lib/Capybara` and
+`HuggingFaceH4/ultrachat_200k` can skip it.
 
-### Reading Results
-
-The output shows compatibility for each training method:
+The output marks each training method:
 
 - **`✓ READY`** - Dataset is compatible, use directly
 - **`✗ NEEDS MAPPING`** - Compatible but needs preprocessing (mapping code provided)
 - **`✗ INCOMPATIBLE`** - Cannot be used for this method
 
-When mapping is needed, the output includes a **"MAPPING CODE"** section with copy-paste ready Python code.
-
-### Example Workflow
+When mapping is needed, the output includes copy-paste mapping code, for example:
 
 ```python
-# 1. Inspect dataset (costs ~$0.01, <1 min on CPU)
-hf_jobs("uv", {
-    "script": "https://huggingface.co/datasets/mcp-tools/skills/raw/main/dataset_inspector.py",
-    "script_args": ["--dataset", "argilla/distilabel-math-preference-dpo", "--split", "train"]
-})
-
-# 2. Check output markers:
-#    ✓ READY → proceed with training
-#    ✗ NEEDS MAPPING → apply mapping code below
-#    ✗ INCOMPATIBLE → choose different method/dataset
-
-# 3. If mapping needed, apply before training:
 def format_for_dpo(example):
     return {
         'prompt': example['instruction'],
@@ -573,166 +421,168 @@ def format_for_dpo(example):
         'rejected': example['rejected_response'],
     }
 dataset = dataset.map(format_for_dpo, remove_columns=dataset.column_names)
-
-# 4. Launch training job with confidence
 ```
 
-### Common Scenario: DPO Format Mismatch
+## GRPO: Reward Functions, Training Dynamics and Reward Hacking
 
-Most DPO datasets use non-standard column names. Example:
+GRPO samples a group of completions per prompt (`num_generations`), scores them with reward
+functions, and moves the policy toward the completions that beat their group's mean. It is only
+as good as its rewards.
 
+### Reward functions
+
+TRL calls each reward function with `prompts`, `completions` and `completion_ids`, plus every
+dataset column other than the prompt, and expects one float per completion (return `None` for a
+sample the function does not apply to, for example a coding reward on a math prompt). Write them as `def my_reward(completions, **kwargs) -> list[float]`. Built-ins live in
+`trl.rewards` (for example `accuracy_reward`, which needs `math-verify`).
+
+```python
+def format_reward(completions, **kwargs):
+    """1.0 when the completion has a reasoning block followed by an answer block."""
+    import re
+    pattern = r"<reasoning>.*?</reasoning>\s*<answer>.*?</answer>"
+    texts = [c[0]["content"] for c in completions]   # conversational datasets
+    return [1.0 if re.search(pattern, t, re.DOTALL) else 0.0 for t in texts]
 ```
-Dataset has: instruction, chosen_response, rejected_response
-DPO expects: prompt, chosen, rejected
-```
 
-The validator detects this and provides exact mapping code to fix it.
+Design rules: give each function one job (correctness, format, length) and combine a few;
+prefer partial credit where the task allows it; weight correctness above format.
+
+### Test each reward function on its own before training
+
+Call every reward function on hand-written completions before spending GPU time: a correct
+answer, a wrong answer, an empty or truncated one, a format-only answer with no content, and an
+answer that games the parser (an extra `\boxed{}`, a repeated answer). Check that each gets the
+score you intend. `scripts/train_grpo_example.py` runs such a probe before training. Then train
+with one reward function first and add the others one at a time.
+
+### Reading GRPO training curves
+
+- **Loss is not a progress signal.** With `beta > 0` the loss starts near 0 and rises as the
+  policy moves away from the reference, because it tracks the KL term; that is expected. TRL 1.x
+  defaults to `beta=0.0` (no KL term, so no `kl` metric is logged). Watch rewards instead.
+- **`reward`** (and each reward function's mean) should rise over steps.
+- **`reward_std` falling toward 0** means the completions in a group have become alike: the model
+  is collapsing to one response, and the advantages that drive learning vanish.
+  `frac_reward_zero_std` rising says the same from the other side.
+- **KL growing fast** (when `beta > 0`) means the policy is drifting too far: lower the learning
+  rate or raise `beta`.
+- **Reward stuck** means the reward is too harsh or the task too hard for the model: check the
+  reward on samples, add partial credit, or start from a stronger base model.
+
+### Reward-hacking check (before trusting a reward gain)
+
+A rising reward shows the policy found what the reward pays for, not that it solved the task.
+Before reporting a gain:
+
+1. **Read samples.** Inspect completions at several checkpoints, especially the highest-reward
+   ones. Look for degenerate patterns: repeated answers, answer spam inside the parsed field,
+   empty reasoning, special tokens, language switching, truncation exploits.
+2. **Score with a different judge.** Evaluate a held-out set with a metric that was not the
+   training reward (a stricter verifier, exact task accuracy, unit tests, or a human sample). A
+   training reward that climbs while the held-out metric is flat or falls is reward hacking.
+3. **Check correlates.** Plot reward against completion length and against format-only reward;
+   a gain explained by length or formatting alone is not a capability gain.
+4. **Keep guards.** A KL term (`beta > 0`), length limits, or penalties for malformed output limit
+   exploits; record which guards and reward weights the run used.
+
+### Common pitfalls
+
+| Problem | Symptom | Solution |
+|---------|---------|----------|
+| Mode collapse | All completions in a group identical, `reward_std` → 0 | Raise sampling temperature or `num_generations`; add a diversity or format-variety term |
+| No learning | Flat rewards | Check reward logic on samples; raise LR modestly; check the base model can solve some prompts |
+| OOM | GPU memory exceeded | Reduce `num_generations` or `max_completion_length`; use LoRA |
+| Slow training | Generation dominates step time | `use_vllm=True` (colocate mode), Unsloth, shorter completions |
+| Format ignored | Model doesn't follow the structure | Raise the format reward's weight; add partial credit |
 
 ## Converting Models to GGUF
 
-After training, convert models to **GGUF format** for use with llama.cpp, Ollama, LM Studio, and other local inference tools.
-
-**What is GGUF:**
-- Optimized for CPU/GPU inference with llama.cpp
-- Supports quantization (4-bit, 5-bit, 8-bit) to reduce model size
-- Compatible with Ollama, LM Studio, Jan, GPT4All, llama.cpp
-- Typically 2-8GB for 7B models (vs 14GB unquantized)
-
-**When to convert:**
-- Running models locally with Ollama or LM Studio
-- Reducing model size with quantization
-- Deploying to edge devices
-- Sharing models for local-first use
-
-**See:** `references/gguf_conversion.md` for complete conversion guide, including production-ready conversion script, quantization options, hardware requirements, usage examples, and troubleshooting.
-
-**Quick conversion:**
-```python
-hf_jobs("uv", {
-    "script": "<see references/gguf_conversion.md for complete script>",
-    "flavor": "a10g-large",
-    "timeout": "45m",
-    "secrets": {"HF_TOKEN": "$HF_TOKEN"},
-    "env": {
-        "ADAPTER_MODEL": "username/my-finetuned-model",
-        "BASE_MODEL": "Qwen/Qwen2.5-0.5B",
-        "OUTPUT_REPO": "username/my-model-gguf"
-    }
-})
-```
+After training, convert models to **GGUF** for llama.cpp, Ollama, LM Studio and other local
+inference tools. GGUF supports 4-, 5- and 8-bit quantization (a 7B model is typically 2-8 GB
+instead of 14 GB). Run `scripts/convert_to_gguf.py` locally; it writes the GGUF files to a local
+directory and uploads only when `OUTPUT_REPO` is set, to a private repo. See
+`references/gguf_conversion.md` for options, hardware requirements and troubleshooting.
 
 ## Common Training Patterns
 
-See `references/training_patterns.md` for detailed examples including:
-- Quick demo (5-10 minutes)
-- Production with checkpoints
-- Multi-GPU training
-- DPO training (preference learning)
-- GRPO training (online RL)
+See `references/training_patterns.md` for detailed examples: quick demo, production with
+checkpoints, multi-GPU training, DPO, and GRPO.
 
 ## Common Failure Modes
 
 ### Out of Memory (OOM)
 
 **Fix (try in order):**
-1. Reduce batch size: `per_device_train_batch_size=1`, increase `gradient_accumulation_steps=8`. Effective batch size is `per_device_train_batch_size` x `gradient_accumulation_steps`. For best performance keep effective batch size close to 128. 
-2. Enable: `gradient_checkpointing=True`
-3. Upgrade hardware: t4-small → l4x1, a10g-small → a10g-large etc. 
+1. Reduce batch size: `per_device_train_batch_size=1`, increase `gradient_accumulation_steps=8`. Effective batch size is `per_device_train_batch_size` x `gradient_accumulation_steps`.
+2. Activation checkpointing: TRL configs enable it by default; in plain transformers >=5.23 the argument is `activation_checkpointing=True` (`gradient_checkpointing` is a deprecated alias).
+3. LoRA/QLoRA, a shorter `max_length`, or a larger GPU.
 
 ### Dataset Misformatted
 
-**Fix:**
-1. Validate first with dataset inspector:
-   ```bash
-   uv run https://huggingface.co/datasets/mcp-tools/skills/raw/main/dataset_inspector.py \
-     --dataset name --split train
-   ```
-2. Check output for compatibility markers (✓ READY, ✗ NEEDS MAPPING, ✗ INCOMPATIBLE)
-3. Apply mapping code from inspector output if needed
+Validate first with the inspector (see Dataset Validation), check its markers, and apply the
+mapping code it prints.
 
-### Job Timeout
+### Job Timeout (HF Jobs)
 
-**Fix:**
-1. Check logs for actual runtime: `hf_jobs("logs", {"job_id": "..."})`
-2. Increase timeout with buffer: `"timeout": "3h"` (add 30% to estimated time)
-3. Or reduce training: lower `num_train_epochs`, use smaller dataset, enable `max_steps`
+1. Check logs for actual runtime: `hf jobs logs <job-id>`
+2. Increase timeout with buffer (add ~30% to the estimate)
+3. Or reduce training: fewer epochs, a smaller dataset, `max_steps`
 4. Save checkpoints: `save_strategy="steps"`, `save_steps=500`, `hub_strategy="every_save"`
 
-**Note:** Default 30min is insufficient for real training. Minimum 1-2 hours.
+### Hub Push Failures (only when pushing)
 
-### Hub Push Failures
-
-**Fix:**
-1. Add to job: `secrets={"HF_TOKEN": "$HF_TOKEN"}`
-2. Add to config: `push_to_hub=True`, `hub_model_id="username/model-name"`
-3. Verify auth: `mcp__huggingface__hf_whoami()`
-4. Check token has write permissions and repo exists (or set `hub_private_repo=True`)
+1. Job secrets include `HF_TOKEN`; the token has write scope
+2. Config has `push_to_hub=True`, `hub_private_repo=True`, `hub_model_id="username/model-name"`
+3. Verify auth: `hf auth whoami`
 
 ### Missing Dependencies
 
-**Fix:**
-Add to PEP 723 header:
+Add them to the PEP 723 header:
 ```python
 # /// script
-# dependencies = ["trl>=0.12.0", "peft>=0.7.0", "trackio", "missing-package"]
+# requires-python = ">=3.11"
+# dependencies = ["trl>=1.0.0", "peft>=0.18.0", "transformers>=5.6.0", "trackio", "missing-package"]
 # ///
 ```
 
-## Troubleshooting
-
-**Common issues:**
-- Job times out → Increase timeout, reduce epochs/dataset, use smaller model/LoRA
-- Model not saved to Hub → Check push_to_hub=True, hub_model_id, secrets=HF_TOKEN
-- Out of Memory (OOM) → Reduce batch size, increase gradient accumulation, enable LoRA, use larger GPU
-- Dataset format error → Validate with dataset inspector (see Dataset Validation section)
-- Import/module errors → Add PEP 723 header with dependencies, verify format
-- Authentication errors → Check `mcp__huggingface__hf_whoami()`, token permissions, secrets parameter
-
-**See:** `references/troubleshooting.md` for complete troubleshooting guide
+See `references/troubleshooting.md` for the complete troubleshooting guide.
 
 ## Resources
 
-### References (In This Skill)
+### References (in this skill)
 - `references/training_methods.md` - Overview of SFT, DPO, GRPO, KTO, PPO, Reward Modeling
 - `references/training_patterns.md` - Common training patterns and examples
-- `references/unsloth.md` - Unsloth for fast VLM training (~2x speed, 60% less VRAM)
-- `references/gguf_conversion.md` - Complete GGUF conversion guide
+- `references/unsloth.md` - Unsloth for fast training (~2x speed, 60% less VRAM by its own figures)
+- `references/gguf_conversion.md` - GGUF conversion guide
 - `references/trackio_guide.md` - Trackio monitoring setup
 - `references/hardware_guide.md` - Hardware specs and selection
-- `references/hub_saving.md` - Hub authentication troubleshooting
+- `references/hub_saving.md` - Hub pushes and authentication
 - `references/troubleshooting.md` - Common issues and solutions
 - `references/local_training_macos.md` - Local training on macOS
+- `references/reliability_principles.md` - Failure-prevention principles
 
-### Scripts (In This Skill)
-- `scripts/train_sft_example.py` - Production SFT template
-- `scripts/train_dpo_example.py` - Production DPO template
-- `scripts/train_grpo_example.py` - Production GRPO template
-- `scripts/unsloth_sft_example.py` - Unsloth text LLM training template (faster, less VRAM)
-- `scripts/estimate_cost.py` - Estimate time and cost (offer when appropriate)
-- `scripts/convert_to_gguf.py` - Complete GGUF conversion script
-- `scripts/hf_benchmarks.py` - Search for benchmark results and leaderboards by task, alias or free text.
-
-### External Scripts
-- [Dataset Inspector](https://huggingface.co/datasets/mcp-tools/skills/raw/main/dataset_inspector.py) - Validate dataset format before training (use via `uv run` or `hf_jobs`)
+### Scripts (in this skill)
+- `scripts/train_sft_example.py`, `scripts/train_dpo_example.py`, `scripts/train_grpo_example.py` - Templates
+- `scripts/unsloth_sft_example.py` - Unsloth text LLM training template
+- `scripts/dataset_inspector.py` - Dataset format validation (runs locally)
+- `scripts/estimate_cost.py` - Time and cost estimates for HF Jobs
+- `scripts/convert_to_gguf.py` - GGUF conversion
+- `scripts/hf_benchmarks.py` - Benchmark leaderboard search
 
 ### External Links
 - [TRL Documentation](https://huggingface.co/docs/trl)
 - [TRL Jobs Training Guide](https://huggingface.co/docs/trl/en/jobs_training)
-- [TRL Jobs Package](https://github.com/huggingface/trl-jobs)
 - [HF Jobs Documentation](https://huggingface.co/docs/huggingface_hub/guides/jobs)
-- [TRL Example Scripts](https://github.com/huggingface/trl/tree/main/examples/scripts)
+- [TRL Scripts](https://github.com/huggingface/trl/tree/main/trl/scripts)
 - [UV Scripts Guide](https://docs.astral.sh/uv/guides/scripts/)
-- [UV Scripts Organization](https://huggingface.co/uv-scripts)
 
 ## Key Takeaways
 
-1. **Submit scripts inline** - The `script` parameter accepts Python code directly; no file saving required unless user requests
-2. **Jobs are asynchronous** - Don't wait/poll; let user check when ready
-3. **Always set timeout** - Default 30 min is insufficient; minimum 1-2 hours recommended
-4. **Always enable Hub push** - Environment is ephemeral; without push, all results lost
-5. **Include Trackio** - Use example scripts as templates for real-time monitoring
-6. **Offer cost estimation** - When parameters are known, use `scripts/estimate_cost.py`
-7. **Use UV scripts (Approach 1)** - Default to `hf_jobs("uv", {...})` with inline scripts; TRL maintained scripts for standard training; avoid bash `trl-jobs` commands in Claude Code
-8. **Use hf_doc_fetch/hf_doc_search** for latest TRL documentation
-9. **Validate dataset format** before training with dataset inspector (see Dataset Validation section)
-10. **Choose appropriate hardware** for model size; use LoRA for models >7B
+1. **Commit the script first**, record the run if the project keeps run records, smoke-test locally
+2. **Local by default**; HF Jobs only when chosen and budgeted, with a cost estimate and a timeout
+3. **No public uploads**: push only on instruction or on HF Jobs, always private
+4. **Trackio stays local**; keep `trackio_static_space_id=False` whenever a run may push
+5. **Validate dataset format** before training
+6. **GRPO**: test each reward function alone, watch `reward_std`, and check for reward hacking before trusting a gain
+7. **Choose hardware for the model size**; use LoRA for models >7B

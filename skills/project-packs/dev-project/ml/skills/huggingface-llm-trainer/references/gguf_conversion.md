@@ -63,8 +63,8 @@ quantize_bin = "/tmp/llama.cpp/build/bin/llama-quantize"
 ```python
 # /// script
 # dependencies = [
-#     "transformers>=4.36.0",
-#     "peft>=0.7.0",
+#     "transformers>=4.56.0",   # the script loads with dtype=, added in 4.56
+#     "peft>=0.18.0",           # transformers 5 needs peft>=0.18
 #     "torch>=2.0.0",
 #     "accelerate>=0.24.0",
 #     "huggingface_hub>=0.20.0",
@@ -97,10 +97,20 @@ See `scripts/convert_to_gguf.py` for the complete, production-ready script.
 - ✅ Build tools installed automatically
 - ✅ CMake build process (reliable)
 - ✅ Comprehensive error handling
-- ✅ Environment variable configuration
-- ✅ Automatic README generation
+- ✅ Environment variable configuration (no default models: `ADAPTER_MODEL` and `BASE_MODEL` are required)
+- ✅ Local output by default (`OUTPUT_DIR`, default `./gguf`); upload only when `OUTPUT_REPO` is set, to a repo created private
+- ✅ Automatic README generation (uploaded with the files)
 
-## Quick Conversion Job
+## Quick Conversion
+
+**Locally (default):** writes the GGUF files to `OUTPUT_DIR` (default `./gguf`) and uploads nothing.
+
+```bash
+ADAPTER_MODEL=username/my-finetuned-model BASE_MODEL=Qwen/Qwen2.5-0.5B uv run scripts/convert_to_gguf.py
+# ADAPTER_MODEL can also be a local adapter directory, e.g. ./outputs/my-adapter
+```
+
+**On HF Jobs:** the disk is deleted when the job ends, so set `OUTPUT_REPO`; the script then creates that repo private and uploads the files and a README. Launch on HF Jobs only if the project chose cloud runs and committed a budget; if the project keeps run records, record the run before launching it.
 
 ```python
 # Before submitting: VERIFY MODELS EXIST
@@ -109,14 +119,14 @@ hub_repo_details(["Qwen/Qwen2.5-0.5B"], repo_type="model")
 
 # Submit conversion job
 hf_jobs("uv", {
-    "script": open("trl/scripts/convert_to_gguf.py").read(),  # Or inline the script
+    "script": open("scripts/convert_to_gguf.py").read(),  # Or inline the script
     "flavor": "a10g-large",
     "timeout": "45m",
     "secrets": {"HF_TOKEN": "$HF_TOKEN"},
     "env": {
-        "ADAPTER_MODEL": "username/my-finetuned-model",
-        "BASE_MODEL": "Qwen/Qwen2.5-0.5B",
-        "OUTPUT_REPO": "username/my-model-gguf",
+        "ADAPTER_MODEL": "username/my-finetuned-model",  # required
+        "BASE_MODEL": "Qwen/Qwen2.5-0.5B",               # required
+        "OUTPUT_REPO": "username/my-model-gguf",         # uploads to a private repo
         "HF_USERNAME": "username"  # Optional, for README
     }
 })
@@ -132,7 +142,7 @@ The script performs these steps:
 4. **Convert to GGUF** - Create FP16 GGUF using llama.cpp converter
 5. **Build Quantize Tool** - Use CMake to build `llama-quantize`
 6. **Quantize** - Create Q4_K_M, Q5_K_M, Q8_0 versions
-7. **Upload** - Upload all versions + README to Hub
+7. **Upload** (only if `OUTPUT_REPO` is set) - Upload all versions + README to a private Hub repo; otherwise the files stay in `OUTPUT_DIR`
 
 ## Quantization Options
 
@@ -291,6 +301,6 @@ hub_repo_details(["trl-lib/argilla-dpo-mix-7k"], repo_type="dataset")  # Would c
 - [ ] Correct binary path: `/tmp/llama.cpp/build/bin/llama-quantize`
 - [ ] A10G GPU selected for reasonable conversion time
 - [ ] Timeout set to 45m minimum
-- [ ] HF_TOKEN in secrets for Hub upload
+- [ ] On HF Jobs: `OUTPUT_REPO` set (private upload) and HF_TOKEN in secrets
 
 **The script in `scripts/convert_to_gguf.py` incorporates all these lessons and has been tested successfully in production.**

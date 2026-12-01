@@ -22,7 +22,8 @@ trainer = SFTTrainer(
     train_dataset=dataset,
     args=SFTConfig(
         output_dir="my-model",
-        push_to_hub=True,
+        push_to_hub=True,           # on HF Jobs, or when the human asks
+        hub_private_repo=True,      # pushes are private
         hub_model_id="username/my-model",
         eval_strategy="no",  # Disable eval for simple example
         # max_length=1024 is the default - only set if you need different length
@@ -76,16 +77,17 @@ trainer.train()
 - Online learning scenarios
 - When DPO offline data is insufficient
 
-**Dataset format:** Prompt-only format (model generates responses, reward computed online)
+**Dataset format:** Prompt-only format (model generates responses, reward computed online). GRPO also needs at least one reward function or reward model (`reward_funcs`); without one, `GRPOTrainer` raises `ValueError`. TRL's built-in `accuracy_reward` grades each completion against the dataset's `solution` column and needs `math-verify`.
 
-**Example:**
+**Example (TRL maintained script on HF Jobs):**
 ```python
-# Use TRL maintained script
+# TRL maintained script: trl/scripts/grpo.py (the old examples/scripts/ path no longer exists)
 hf_jobs("uv", {
-    "script": "https://raw.githubusercontent.com/huggingface/trl/main/examples/scripts/grpo.py",
+    "script": "https://raw.githubusercontent.com/huggingface/trl/main/trl/scripts/grpo.py",
     "script_args": [
         "--model_name_or_path", "Qwen/Qwen2.5-0.5B-Instruct",
-        "--dataset_name", "trl-lib/math_shepherd",
+        "--dataset_name", "trl-lib/DeepMath-103K",   # prompt + solution columns
+        "--reward_funcs", "accuracy_reward",
         "--output_dir", "grpo-model"
     ],
     "flavor": "a10g-large",
@@ -93,6 +95,8 @@ hf_jobs("uv", {
     "secrets": {"HF_TOKEN": "$HF_TOKEN"}
 })
 ```
+
+The script's dependency header does not list `math-verify`, which `accuracy_reward` needs: add it to the job (`--with math-verify` with the `hf jobs uv run` CLI, `dependencies=["math-verify"]` with `HfApi().run_uv_job()`; how to add it through the `hf_jobs` MCP tool is unverified as of 2026-12-01). Launch on HF Jobs only if the project chose cloud runs and committed a budget; if the project keeps run records, record the run before launching it.
 
 **Documentation:** `hf_doc_fetch("https://huggingface.co/docs/trl/grpo_trainer")`
 
@@ -138,8 +142,7 @@ hf_doc_fetch("https://huggingface.co/docs/trl/dataset_formats")
 
 Or validate your dataset:
 ```bash
-uv run https://huggingface.co/datasets/mcp-tools/skills/raw/main/dataset_inspector.py \
-  --dataset your/dataset --split train
+uv run scripts/dataset_inspector.py --dataset your/dataset --split train
 ```
 
 ## See Also
@@ -147,4 +150,4 @@ uv run https://huggingface.co/datasets/mcp-tools/skills/raw/main/dataset_inspect
 - `references/training_patterns.md` - Common training patterns and examples
 - `scripts/train_sft_example.py` - Complete SFT template
 - `scripts/train_dpo_example.py` - Complete DPO template
-- [Dataset Inspector](https://huggingface.co/datasets/mcp-tools/skills/raw/main/dataset_inspector.py) - Dataset format validation tool
+- `scripts/dataset_inspector.py` - Dataset format validation (runs locally)

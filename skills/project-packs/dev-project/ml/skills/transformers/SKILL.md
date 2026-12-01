@@ -1,10 +1,19 @@
 ---
 name: transformers
-description: Hugging Face Transformers for loading Hub models, running pipeline inference, text generation, and Trainer fine-tuning on NLP, vision, audio, and multimodal tasks. Applies when working with AutoModel, pipelines, tokenizers, generation configs, or TrainingArguments within Transformers.
+description: >-
+  Hugging Face Transformers v5 API: loading Hub models and tokenizers, chat templates, generate(),
+  pipelines, Trainer for task heads. Use for AutoModel, tokenizer, generation or pipeline code:
+  "加载 HF 模型", "transformers 推理". LLM fine-tuning belongs to huggingface-llm-trainer.
 allowed-tools: Read Write Edit Bash
-license: Apache-2.0 license
-compatibility: Requires Python 3.10+, PyTorch 2.5+, and transformers 5.18.0; optional librosa 1.0 requires Python 3.12+. Network access for Hub downloads. Gated or private Hub models need an HF token (`hf auth login` or `HF_TOKEN`).
+license: MIT
+compatibility: "local-tools — Python 3.11+, PyTorch 2.6+ and transformers 5.24.1 (examples reviewed upstream on 5.18.0); optional librosa 1.0 requires Python 3.12+. Network access for Hub downloads. Gated or private Hub models need an HF token (`hf auth login` or `HF_TOKEN`)."
 metadata:
+  library-license: Apache-2.0
+  source: >-
+    Vendored from K-Dense-AI/scientific-agent-skills `skills/transformers` (MIT) at a92663a,
+    without its upstream self-citation section. Updated here on 2026-12-01: description
+    narrowed to API use, install pins moved to the 5.24.1 stack checked against PyPI dependency
+    metadata, and the 5.24 cache rename noted from the release notes; examples not re-run.
   version: "1.5"
   last-reviewed: "2026-10-01"
   skill-author: "K-Dense Inc."
@@ -18,14 +27,14 @@ The Hugging Face Transformers library provides access to thousands of pre-traine
 
 ## Installation
 
-Targets **Transformers 5.18.0**, verified against its released source on 2026-10-01. Native CPU checks use Python 3.11, Torch 2.14.1, Datasets 5.0.1, Accelerate 1.15.0, PEFT 0.21.2, and Hub 1.33.0. The Torch extra requires Torch >=2.5. Install in a dedicated environment:
+The examples and references were verified upstream against **Transformers 5.18.0** on 2026-10-01 (native CPU checks: Python 3.11, Torch 2.14.1, Datasets 5.0.1, Accelerate 1.15.0, PEFT 0.21.2, Hub 1.33.0). The current release on 2026-12-01 is **5.24.1**: it requires Python >=3.11 and Torch >=2.6 (Torch extra), accepts Hub >=1.31,<3, and from 5.24 needs PEFT >=0.22. Datasets 5.2 now accepts Hub 2.x, so the older Hub <2 constraint is gone. The stack below was checked against PyPI dependency metadata on 2026-12-01, not re-run. Install in a dedicated environment:
 
 ```bash
 uv venv --python 3.11 .venv-transformers
-uv pip install --python .venv-transformers/bin/python "transformers[torch]==5.18.0" "torch==2.14.1" "huggingface-hub==1.33.0" "datasets==5.0.1" "accelerate==1.15.0" "peft==0.21.2"
+uv pip install --python .venv-transformers/bin/python "transformers[torch]==5.24.1" "torch==2.15.0" "huggingface-hub==2.5.0" "datasets==5.2.0" "accelerate==1.16.0" "peft==0.22.0"
 ```
 
-Use `.venv-transformers/Scripts/python.exe` on Windows. Select an appropriate Torch build for the target hardware before installation. Hub 2.1.1 is newer, but Datasets 5.0.1 requires Hub <2; upgrading every package independently makes this training stack unsatisfiable. The separate `esm` SDK currently requires Transformers <5 and belongs in another environment.
+Use `.venv-transformers/Scripts/python.exe` on Windows. Select an appropriate Torch build for the target hardware before installation. Upgrade the stack together rather than package by package. Changes between 5.18 and 5.24 that touch this skill: in 5.24 `past_key_values` / `cache_params` were renamed `cache` (old names still work with a deprecation warning), and since 5.19 deprecated pipelines redirect while removed ones raise. For anything else, read the release notes before relying on a 5.18-era detail.
 
 Optional dependencies (install only for the selected workflow): Pillow 12.3.0 for images; torchvision matched to Torch and timm 1.0.30 for models that require them; librosa 1.0.0 and soundfile 0.14.0 for audio preprocessing (librosa requires Python >=3.12); FFmpeg for encoded audio file inputs; pytesseract plus Tesseract for OCR document pipelines; bitsandbytes 0.50.2 for supported quantization backends. See [model loading](references/models.md) before choosing precision or quantization.
 
@@ -69,7 +78,7 @@ Use the narrowest token scope that works: `read` for private or gated model down
 
 ## Transformers v5
 
-Transformers v5 is **PyTorch-only** (TensorFlow and JAX backends were removed). For upgrades from v4, see the [v5 migration guide](https://github.com/huggingface/transformers/blob/v5.18.0/MIGRATION_GUIDE_V5.md). Transformers 5.18.0 accepts Hub >=1.31,<3; preserve the tighter constraint of Datasets when training.
+Transformers v5 is **PyTorch-only** (TensorFlow and JAX backends were removed). For upgrades from v4, see the [v5 migration guide](https://github.com/huggingface/transformers/blob/v5.18.0/MIGRATION_GUIDE_V5.md). Transformers 5.24.1 accepts Hub >=1.31,<3, as does Datasets 5.2.
 
 **Gated or custom architectures:** accept the model license on the Hub, then load with `trust_remote_code=True` only when required custom code has been reviewed; pin its full immutable commit with `revision` (and `code_revision` for a separate code repository). Gating and custom code are independent: a gated built-in architecture does not require remote code.
 

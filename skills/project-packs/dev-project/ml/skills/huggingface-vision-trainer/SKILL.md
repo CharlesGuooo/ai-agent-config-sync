@@ -1,11 +1,46 @@
 ---
 name: huggingface-vision-trainer
-description: Trains and fine-tunes vision models for object detection (D-FINE, RT-DETR v2, DETR, YOLOS), image classification (timm models — MobileNetV3, MobileViT, ResNet, ViT/DINOv3 — plus any Transformers classifier), and SAM/SAM2 segmentation using Hugging Face Transformers on Hugging Face Jobs cloud GPUs. Covers COCO-format dataset preparation, Albumentations augmentation, mAP/mAR evaluation, accuracy metrics, SAM segmentation with bbox/point prompts, DiceCE loss, hardware selection, cost estimation, Trackio monitoring, and Hub persistence. Use when users mention training object detection, image classification, SAM, SAM2, segmentation, image matting, DETR, D-FINE, RT-DETR, ViT, timm, MobileNet, ResNet, bounding box models, or fine-tuning vision models on Hugging Face Jobs.
+description: >-
+  Trains and fine-tunes vision models for object detection (D-FINE, RT-DETR v2, DETR, YOLOS),
+  image classification (timm models such as MobileNetV3, ResNet, ViT/DINOv3, or any Transformers
+  classifier) and SAM/SAM2 segmentation with Hugging Face Transformers, on a local GPU by default
+  and on Hugging Face Jobs when the project has chosen and budgeted it. Covers COCO-format data
+  preparation, Albumentations augmentation, mAP/mAR and accuracy evaluation, bbox/point prompts,
+  DiceCE loss, hardware and cost estimates, local Trackio monitoring and optional private Hub
+  saving. Use when users mention training object detection, image classification, SAM, SAM2,
+  segmentation, image matting, DETR, D-FINE, RT-DETR, ViT, timm or bounding-box models: "训练检测模型",
+  "微调 SAM2", "图像分类微调".
+license: Apache-2.0
+compatibility: "local-tools — a local CUDA GPU (16 GB is enough for the recommended models) with uv; transformers>=5.6 (local Trackio by default); Hub downloads; the optional HF Jobs path is paid (Pro/Team/Enterprise plan, billed per hour)"
+allowed-tools: Read Write Edit Bash
+metadata:
+  source: >-
+    Vendored from huggingface/skills `skills/huggingface-vision-trainer` (Apache-2.0) at 386571e.
+    Modified here: local-first (the training script is saved and committed in the project's code
+    repository and run locally by default; HF Jobs only when chosen and budgeted), runs recorded
+    before launch if the project keeps run records, no Hub push by default and private when
+    requested, the scripts persist an HF token only when a push was requested, dangling skill
+    references fixed, and a Cost section added.
 ---
 
-# Vision Model Training on Hugging Face Jobs
+# Vision Model Training (local first; Hugging Face Jobs when chosen)
 
-Train object detection, image classification, and SAM/SAM2 segmentation models on managed cloud GPUs. No local GPU setup required—results are automatically saved to the Hugging Face Hub.
+Train object detection, image classification, and SAM/SAM2 segmentation models. The default is a
+local GPU with results saved to `--output_dir`. Hugging Face Jobs (managed cloud GPUs, paid) is the
+alternative when the project has chosen it and committed a budget; there the environment is
+ephemeral, so results are pushed to a **private** Hub repo.
+
+## Ground rules
+
+1. **Script first, committed.** Copy the template into the project's code repository, set its
+   arguments, and commit it before any run. Record the exact `script_args` with the run.
+2. **Record before launch.** If the project keeps run records, record each run (commit, arguments,
+   where it runs, budget) before launching it, locally or on HF Jobs.
+3. **Smoke test locally.** Run with `--max_train_samples` and few epochs before a long or paid run.
+4. **No public uploads.** Do not pass `--push_to_hub` locally unless the human asks; when pushing
+   (always on HF Jobs), add `--hub_private_repo True`.
+5. **Validation, then test.** Choose checkpoints and hyperparameters on the validation split;
+   evaluate the test split once, for the final model.
 
 ## When to Use This Skill
 
@@ -16,13 +51,12 @@ Use this skill when users want to:
 - Train bounding-box detectors on custom datasets
 - Train image classifiers on custom datasets
 - Train segmentation models on custom mask datasets with prompts
-- Run vision training jobs on Hugging Face Jobs infrastructure
-- Ensure trained vision models are permanently saved to the Hub
+- Run vision training jobs on Hugging Face Jobs infrastructure, when the project has chosen it
 
 ## Related Skills
 
-- **`hugging-face-jobs`** — General HF Jobs infrastructure: token authentication, hardware flavors, timeout management, cost estimation, secrets, environment variables, scheduled jobs, and result persistence. **Refer to the Jobs skill for any non-training-specific Jobs questions** (e.g., "how do secrets work?", "what hardware is available?", "how do I pass tokens?").
-- **`hugging-face-model-trainer`** — TRL-based language model training (SFT, DPO, GRPO). Use that skill for text/language model fine-tuning.
+- **`huggingface-llm-trainer`** — TRL-based language model training (SFT, DPO, GRPO). Use that skill for text/language model fine-tuning.
+- For general HF Jobs questions (hardware flavors, secrets, scheduling) read the [HF Jobs guide](https://huggingface.co/docs/huggingface_hub/guides/jobs).
 
 ## Local Script Execution
 
@@ -37,10 +71,8 @@ uv run scripts/estimate_cost.py --help
 Before starting any training job, verify:
 
 ### Account & Authentication
-- Hugging Face Account with [Pro](https://hf.co/pro), [Team](https://hf.co/enterprise), or [Enterprise](https://hf.co/enterprise) plan (Jobs require paid plan)
-- Authenticated login: Check with `hf_whoami()` (tool) or `hf auth whoami` (terminal)
-- Token has **write** permissions
-- **MUST pass token in job secrets** — see directive #3 below for syntax (MCP tool vs Python API)
+- Local runs: a read token only for gated or private models and datasets (`hf auth login`).
+- HF Jobs path only: a Hugging Face account with [Pro](https://hf.co/pro), [Team](https://hf.co/enterprise), or [Enterprise](https://hf.co/enterprise) plan (Jobs require a paid plan); check login with `hf auth whoami`; a token with **write** permission passed in the job secrets (directive #2 below).
 
 ### Dataset Requirements — Object Detection
 - Dataset must exist on Hub
@@ -68,9 +100,9 @@ Before starting any training job, verify:
 - Example dataset: `merve/MicroMat-mini` (image matting with bbox prompts)
 - **ALWAYS validate unknown datasets** before GPU training (see Dataset Validation section)
 
-### Critical Settings
-- **Timeout must exceed expected training time** — Default 30min is TOO SHORT. See directive #6 for recommended values.
-- **Hub push must be enabled** — `push_to_hub=True`, `hub_model_id="username/model-name"`, token in `secrets`
+### Critical Settings (HF Jobs path)
+- **Timeout must exceed expected training time** — Default 30min is TOO SHORT. See directive #5 for recommended values.
+- **Hub push must be enabled, privately** — `--push_to_hub --hub_private_repo True --hub_model_id username/model-name`, token in `secrets`; the Jobs environment is deleted when the job ends.
 
 ## Dataset Validation
 
@@ -80,20 +112,20 @@ Before starting any training job, verify:
 
 ### Running the Inspector
 
-**Option 1: Via HF Jobs (recommended — avoids local SSL/dependency issues):**
-```python
-hf_jobs("uv", {
-    "script": "path/to/dataset_inspector.py",
-    "script_args": ["--dataset", "username/dataset-name", "--split", "train"]
-})
-```
-
-**Option 2: Locally:**
+**Option 1: Locally (default):**
 ```bash
 uv run scripts/dataset_inspector.py --dataset username/dataset-name --split train
 ```
 
-**Option 3: Via `HfApi().run_uv_job()` (if hf_jobs MCP unavailable):**
+**Option 2: Via HF Jobs (paid; only when the project uses HF Jobs):**
+```python
+hf_jobs("uv", {
+    "script": "<contents of scripts/dataset_inspector.py>",
+    "script_args": ["--dataset", "username/dataset-name", "--split", "train"]
+})
+```
+
+**Option 3: Via `HfApi().run_uv_job()` (HF Jobs, if the hf_jobs MCP tool is unavailable):**
 ```python
 from huggingface_hub import HfApi
 api = HfApi()
@@ -124,7 +156,7 @@ Training Progress:
 - [ ] Step 2: Validate dataset format (run dataset_inspector.py)
 - [ ] Step 3: Ask user about dataset size and validation split
 - [ ] Step 4: Prepare training script (OD: scripts/object_detection_training.py, IC: scripts/image_classification_training.py, SAM: scripts/sam_segmentation_training.py)
-- [ ] Step 5: Save script locally, submit job, and report details
+- [ ] Step 5: Commit the script, record the run, launch (local, or HF Jobs if chosen), and report
 ```
 
 **Step 1: Verify prerequisites**
@@ -179,18 +211,18 @@ AskUserQuestion({
 
 For object detection, use [scripts/object_detection_training.py](scripts/object_detection_training.py) as the production-ready template. For image classification, use [scripts/image_classification_training.py](scripts/image_classification_training.py). For SAM/SAM2 segmentation, use [scripts/sam_segmentation_training.py](scripts/sam_segmentation_training.py). All scripts use `HfArgumentParser` — all configuration is passed via CLI arguments in `script_args`, NOT by editing Python variables. For timm model details, see [references/timm_trainer.md](references/timm_trainer.md). For SAM2 training details, see [references/finetune_sam2_trainer.md](references/finetune_sam2_trainer.md).
 
-**Step 5: Save script, submit job, and report**
+**Step 5: Commit, record, launch, and report**
 
-1. **Save the script locally** to `submitted_jobs/` in the workspace root (create if needed) with a descriptive name like `training_<dataset>_<YYYYMMDD_HHMMSS>.py`. Tell the user the path.
-2. **Submit** using `hf_jobs` MCP tool (preferred) or `HfApi().run_uv_job()` — see directive #1 for both methods. Pass all config via `script_args`.
-3. **Report** the job ID (from `.id` attribute), monitoring URL, Trackio dashboard (`https://huggingface.co/spaces/{username}/trackio`), expected time, and estimated cost.
-4. **Wait for user** to request status checks — don't poll automatically. Training jobs run asynchronously and can take hours.
+1. **Save the script in the project's code repository** with a descriptive name like `training_<dataset>.py`, keep its `script_args` beside it, and commit both. Tell the user the path and commit.
+2. **Record the run** before launching it if the project keeps run records.
+3. **Launch locally** by default: `uv run training_<dataset>.py <script_args>` (no `--push_to_hub`). Results land in `--output_dir`; Trackio logs locally (`trackio show`).
+4. **On HF Jobs instead** (only when the project chose it and committed a budget): estimate cost first (`scripts/estimate_cost.py`), add `--push_to_hub --hub_private_repo True --hub_model_id <user>/<name>`, submit with the `hf_jobs` MCP tool or `HfApi().run_uv_job()` (directive #1), and report the job ID (`.id`), monitoring URL, expected time and estimated cost. Wait for the user to request status checks; don't poll automatically.
 
 ## Critical directives
 
-These rules prevent common failures. Follow them exactly.
+These rules prevent common failures. Follow them exactly. Directives 1-3 and 5 apply to the HF Jobs path only.
 
-### 1. Job submission: `hf_jobs` MCP tool vs Python API
+### 1. Job submission (HF Jobs): `hf_jobs` MCP tool vs Python API
 
 **`hf_jobs()` is an MCP tool, NOT a Python function.** Do NOT try to import it from `huggingface_hub`. Call it as a tool:
 
@@ -224,7 +256,7 @@ print(f"Job ID: {job_info.id}")
 
 **Rules for both methods:**
 - The training script MUST include PEP 723 inline metadata with dependencies
-- Do NOT use `image` or `command` parameters (those belong to `run_job()`, not `run_uv_job()`)
+- Do NOT pass `command` (that belongs to `run_job()`). `run_uv_job()` takes the script plus `script_args`; it does accept `image=` (a Docker image for the job's system layer) and `timeout` as seconds or a string such as `"4h"`
 
 ### 2. Authentication via job secrets + explicit hub_token injection
 
@@ -243,7 +275,7 @@ If you write a custom script, you MUST include this token injection before the `
 
 - Do NOT call `login()` in custom scripts unless replicating the full pattern from `scripts/object_detection_training.py`
 - Do NOT rely on implicit token resolution (`hub_token=None`) — unreliable in Jobs
-- See the `hugging-face-jobs` skill → *Token Usage Guide* for full details
+- The templates call `login()` only when `--push_to_hub` is set, so a local run never writes an `HF_TOKEN` from the environment into the local token cache
 
 ### 3. JobInfo attribute
 
@@ -266,7 +298,8 @@ Required flags for object detection:
 ```
 --no_remove_unused_columns          # MUST: preserves image column for pixel_values
 --no_eval_do_concat_batches         # MUST: images have different numbers of target boxes
---push_to_hub                       # MUST: environment is ephemeral
+--push_to_hub                       # HF Jobs only (ephemeral env); omit locally unless asked
+--hub_private_repo True             # whenever pushing
 --hub_model_id username/model-name
 --metric_for_best_model eval_map
 --greater_is_better True            # MUST pass "True" explicitly (Optional[bool])
@@ -278,7 +311,8 @@ Required flags for image classification:
 
 ```
 --no_remove_unused_columns          # MUST: preserves image column for pixel_values
---push_to_hub                       # MUST: environment is ephemeral
+--push_to_hub                       # HF Jobs only (ephemeral env); omit locally unless asked
+--hub_private_repo True             # whenever pushing
 --hub_model_id username/model-name
 --metric_for_best_model eval_accuracy
 --greater_is_better True            # MUST pass "True" explicitly (Optional[bool])
@@ -290,7 +324,8 @@ Required flags for SAM/SAM2 segmentation:
 
 ```
 --remove_unused_columns False       # MUST: preserves input_boxes/input_points
---push_to_hub                       # MUST: environment is ephemeral
+--push_to_hub                       # HF Jobs only (ephemeral env); omit locally unless asked
+--hub_private_repo True             # whenever pushing
 --hub_model_id username/model-name
 --do_train
 --prompt_type bbox                  # or "point"
@@ -310,9 +345,9 @@ Default 30 min is TOO SHORT for object detection. Set minimum 2-4 hours. Add 30%
 
 ### 6. Trackio monitoring
 
-Trackio is **always enabled** in the object detection training script — it calls `trackio.init()` and `trackio.finish()` automatically. No need to pass `--report_to trackio`. The project name is taken from `--output_dir` and the run name from `--run_name`. For image classification, pass `--report_to trackio` in `TrainingArguments`.
+Trackio is enabled in all three templates through the Trainer's Trackio callback (transformers 5 defaults `report_to` to `"none"`, so a bare `trackio.init()` would log nothing): they add `trackio` to `--report_to` when it is missing, name the Trackio project after `--output_dir` unless `--project` is given, and default `--run_name` to `<project>-<timestamp>` so training and the final evaluation land in one run. They need transformers>=5.6: Trackio is local by default from transformers 5.6 (4.57–5.5 defaulted `trackio_space_id` to a public `trackio` Space).
 
-Dashboard at: `https://huggingface.co/spaces/{username}/trackio`
+Without `--trackio_space_id` the metrics stay in a local database; view them with `trackio show`. A Space is opt-in and private: sync to one only when asked, by passing `--trackio_space_id <user>/trackio` (the templates then default `hub_private_repo` to True; see the `huggingface-trackio` skill). The templates always set `trackio_static_space_id=False`, so a Hub push never publishes a public static snapshot of the metrics.
 
 ## Model & hardware selection
 
@@ -360,11 +395,11 @@ Start with `facebook/sam2.1-hiera-small` for fast iteration. SAM2 models are gen
 
 All recommended OD and IC models are under 100M params — **`t4-small` (16 GB VRAM, $0.40/hr) is sufficient for all of them.** Image classification models are generally smaller and faster than object detection models — `t4-small` handles even ViT-Base comfortably. For SAM2 models up to `hiera-base-plus`, `t4-small` is sufficient since only the mask decoder is trained. For `sam2.1-hiera-large` or SAM v1 models, use `l4x1` or `a10g-large`. Only upgrade if you hit OOM from large batch sizes — reduce batch size first before switching hardware. Common upgrade path: `t4-small` → `l4x1` ($0.80/hr, 24 GB) → `a10g-large` ($1.50/hr, 24 GB).
 
-For full hardware flavor list: refer to the `hugging-face-jobs` skill. For cost estimation: run `scripts/estimate_cost.py`.
+Prices above are HF Jobs list prices from the upstream skill; check current pricing before budgeting. For the full flavor list see the [HF Jobs configuration docs](https://huggingface.co/docs/hub/en/jobs-configuration). For cost estimation: run `scripts/estimate_cost.py`.
 
 ## Quick start — Object Detection
 
-The `script_args` below are the same for both submission methods. See directive #1 for the critical differences between them.
+The `script_args` below run locally as `uv run scripts/object_detection_training.py <args>`. For HF Jobs, append `--push_to_hub --hub_private_repo True --hub_model_id <user>/<name>` and submit as shown (directive #1 explains the two submission methods).
 
 ```python
 OD_SCRIPT_ARGS = [
@@ -383,8 +418,6 @@ OD_SCRIPT_ARGS = [
     "--greater_is_better", "True",
     "--no_remove_unused_columns",
     "--no_eval_do_concat_batches",
-    "--push_to_hub",
-    "--hub_model_id", "username/model-name",
     "--do_train",
     "--do_eval",
 ]
@@ -393,9 +426,11 @@ OD_SCRIPT_ARGS = [
 ```python
 from huggingface_hub import HfApi, get_token
 api = HfApi()
+# HF Jobs only (paid): push privately, because the job's disk is deleted when it ends
+HUB_ARGS = ["--push_to_hub", "--hub_private_repo", "True", "--hub_model_id", "username/model-name"]
 job_info = api.run_uv_job(
     script="scripts/object_detection_training.py",
-    script_args=OD_SCRIPT_ARGS,
+    script_args=OD_SCRIPT_ARGS + HUB_ARGS,
     flavor="t4-small",
     timeout=14400,
     env={"PYTHONUNBUFFERED": "1"},
@@ -409,7 +444,7 @@ print(f"Job ID: {job_info.id}")
 - `--model_name_or_path` — recommended: `"ustc-community/dfine-small-coco"` (see model table above)
 - `--dataset_name` — the Hub dataset ID
 - `--image_square_size` — 480 (fast iteration) or 800 (better accuracy)
-- `--hub_model_id` — `"username/model-name"` for Hub persistence
+- `--hub_model_id` — `"username/model-name"`, only when pushing (HF Jobs, or on request), with `--hub_private_repo True`
 - `--num_train_epochs` — 30 typical for convergence
 - `--train_val_split` — fraction to split for validation (default 0.15), set if dataset lacks a validation split
 - `--max_train_samples` — truncate training set (useful for quick test runs, e.g. `"785"` for ~10% of a 7.8K dataset)
@@ -433,8 +468,6 @@ IC_SCRIPT_ARGS = [
     "--metric_for_best_model", "eval_accuracy",
     "--greater_is_better", "True",
     "--no_remove_unused_columns",
-    "--push_to_hub",
-    "--hub_model_id", "username/food101-classifier",
     "--do_train",
     "--do_eval",
 ]
@@ -443,9 +476,11 @@ IC_SCRIPT_ARGS = [
 ```python
 from huggingface_hub import HfApi, get_token
 api = HfApi()
+# HF Jobs only (paid): push privately, because the job's disk is deleted when it ends
+HUB_ARGS = ["--push_to_hub", "--hub_private_repo", "True", "--hub_model_id", "username/food101-classifier"]
 job_info = api.run_uv_job(
     script="scripts/image_classification_training.py",
-    script_args=IC_SCRIPT_ARGS,
+    script_args=IC_SCRIPT_ARGS + HUB_ARGS,
     flavor="t4-small",
     timeout=7200,
     env={"PYTHONUNBUFFERED": "1"},
@@ -460,7 +495,7 @@ print(f"Job ID: {job_info.id}")
 - `--dataset_name` — the Hub dataset ID
 - `--image_column_name` — column containing PIL images (default: `"image"`)
 - `--label_column_name` — column containing class labels (default: `"label"`)
-- `--hub_model_id` — `"username/model-name"` for Hub persistence
+- `--hub_model_id` — `"username/model-name"`, only when pushing (HF Jobs, or on request), with `--hub_private_repo True`
 - `--num_train_epochs` — 3-5 typical for classification (fewer than OD)
 - `--per_device_train_batch_size` — 16-64 (classification models use less memory than OD)
 - `--train_val_split` — fraction to split for validation (default 0.15), set if dataset lacks a validation split
@@ -483,8 +518,6 @@ SAM_SCRIPT_ARGS = [
     "--save_total_limit", "2",
     "--remove_unused_columns", "False",
     "--dataloader_pin_memory", "False",
-    "--push_to_hub",
-    "--hub_model_id", "username/sam2-finetuned",
     "--do_train",
     "--report_to", "trackio",
 ]
@@ -493,9 +526,11 @@ SAM_SCRIPT_ARGS = [
 ```python
 from huggingface_hub import HfApi, get_token
 api = HfApi()
+# HF Jobs only (paid): push privately, because the job's disk is deleted when it ends
+HUB_ARGS = ["--push_to_hub", "--hub_private_repo", "True", "--hub_model_id", "username/sam2-finetuned"]
 job_info = api.run_uv_job(
     script="scripts/sam_segmentation_training.py",
-    script_args=SAM_SCRIPT_ARGS,
+    script_args=SAM_SCRIPT_ARGS + HUB_ARGS,
     flavor="t4-small",
     timeout=7200,
     env={"PYTHONUNBUFFERED": "1"},
@@ -513,7 +548,7 @@ print(f"Job ID: {job_info.id}")
 - `--bbox_column_name` — dedicated bbox column (alternative to JSON prompt column)
 - `--point_column_name` — dedicated point column (alternative to JSON prompt column)
 - `--mask_column_name` — column with ground-truth masks (default: `"mask"`)
-- `--hub_model_id` — `"username/model-name"` for Hub persistence
+- `--hub_model_id` — `"username/model-name"`, only when pushing (HF Jobs, or on request), with `--hub_private_repo True`
 - `--num_train_epochs` — 20-30 typical for SAM fine-tuning
 - `--per_device_train_batch_size` — 2-4 (SAM models use significant memory)
 - `--freeze_vision_encoder` / `--freeze_prompt_encoder` — freeze encoder weights (default: both frozen, only mask decoder trains)
@@ -546,7 +581,7 @@ Reduce `per_device_train_batch_size` (try 4, then 2), reduce `IMAGE_SIZE`, or up
 Run `scripts/dataset_inspector.py` first. The training script auto-detects xyxy vs xywh, converts string categories to integer IDs, and adds `image_id` if missing. Ensure `objects.bbox` contains 4-value coordinate lists in absolute pixels and `objects.category` contains either integer IDs or string labels.
 
 ### Hub push failures (401)
-Verify: (1) job secrets include token (see directive #2), (2) script sets `training_args.hub_token` BEFORE creating the `Trainer`, (3) `push_to_hub=True` is set, (4) correct `hub_model_id`, (5) token has write permissions.
+Only relevant when pushing. Verify: (1) job secrets include token (see directive #2), (2) script sets `training_args.hub_token` BEFORE creating the `Trainer`, (3) `push_to_hub=True` and `hub_private_repo=True` are set, (4) correct `hub_model_id`, (5) token has write permissions.
 
 ### Job timeout
 Increase timeout (see directive #5 table), reduce epochs/dataset, or use checkpoint strategy with `hub_strategy="every_save"`.
@@ -575,6 +610,12 @@ For comprehensive troubleshooting: see [references/reliability_principles.md](re
 - [references/timm_trainer.md](references/timm_trainer.md) — Using timm models with HF Trainer (TimmWrapper, transforms, full example)
 - [references/hub_saving.md](references/hub_saving.md) — Detailed Hub persistence guide and verification checklist
 - [references/reliability_principles.md](references/reliability_principles.md) — Failure prevention principles from production experience
+
+## Cost
+
+HF Jobs bills per hour of the chosen flavor and needs a paid plan. Use it only when the project has
+chosen it and committed a budget: estimate with `scripts/estimate_cost.py`, set a timeout, and stop
+at the budget. Local runs cost nothing beyond the machine.
 
 ## External links
 

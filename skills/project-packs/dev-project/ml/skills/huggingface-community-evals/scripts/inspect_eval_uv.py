@@ -1,14 +1,30 @@
 # /// script
 # requires-python = ">=3.10"
 # dependencies = [
-#     "inspect-ai>=0.3.0",
-#     "inspect-evals",
+#     "inspect-ai>=0.3.292",
+#     "inspect-evals>=0.30.0",
 #     "openai",
 # ]
 # ///
 
 """
-Entry point script for running inspect-ai evaluations against Hugging Face inference providers.
+Run an inspect-ai evaluation against a model served by Hugging Face Inference Providers.
+
+This path is remote and billed per use: prompts leave the machine and usage is charged to the
+HF account behind HF_TOKEN. Use it only under a committed budget and with the human's agreement.
+
+Tasks come from the inspect_evals package and are namespaced (inspect_evals/gsm8k,
+inspect_evals/mmlu_0_shot). A bare name such as "gsm8k" is expanded to "inspect_evals/gsm8k";
+a registry name or a path to a local task file is passed through unchanged.
+
+The model must be served by at least one provider. Check before spending:
+https://huggingface.co/api/models/<org>/<model>?expand[]=inferenceProviderMapping
+(an empty mapping means no provider serves it).
+
+Usage:
+    uv run scripts/inspect_eval_uv.py --model meta-llama/Llama-3.2-3B-Instruct --task mmlu_0_shot --limit 20
+
+Verified against inspect-ai 0.3.292 and inspect_evals 0.30.0 on 2026-12-01.
 """
 
 from __future__ import annotations
@@ -18,42 +34,36 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from typing import Optional
 
 
-def _inspect_evals_tasks_root() -> Optional[Path]:
-    """Return the installed inspect_evals package path if available."""
-    try:
-        import inspect_evals
-
-        return Path(inspect_evals.__file__).parent
-    except Exception:
-        return None
-
-
-def _normalize_task(task: str) -> str:
-    """Allow lighteval-style `suite|task|shots` strings by keeping the task name."""
-    if "|" in task:
-        parts = task.split("|")
-        if len(parts) >= 2 and parts[1]:
-            return parts[1]
-    return task
+def resolve_task(task: str) -> str:
+    """Namespace a bare inspect_evals task name; leave registry names and file paths alone."""
+    if "/" in task or "\\" in task or task.endswith(".py") or Path(task).exists():
+        return task
+    return f"inspect_evals/{task}"
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Inspect-ai job runner")
-    parser.add_argument("--model", required=True, help="Model ID on Hugging Face Hub")
-    parser.add_argument("--task", required=True, help="inspect-ai task to execute")
-    parser.add_argument("--limit", type=int, default=None, help="Limit number of samples to evaluate")
-    parser.add_argument(
-        "--tasks-root",
-        default=None,
-        help="Optional path to inspect task files. Defaults to the installed inspect_evals package.",
+    parser = argparse.ArgumentParser(
+        description="Run an inspect-ai eval through Hugging Face Inference Providers (remote, billed)"
     )
     parser.add_argument(
+        "--model",
+        required=True,
+        help="Hub model ID served by an Inference Provider; may end in :fastest, :cheapest or :<provider>",
+    )
+    parser.add_argument(
+        "--task",
+        required=True,
+        help="inspect_evals task, e.g. inspect_evals/gsm8k or mmlu_0_shot (bare names get the inspect_evals/ prefix)",
+    )
+    parser.add_argument("--limit", type=int, default=None, help="Limit number of samples (smoke tests only)")
+    parser.add_argument("--log-dir", default=None, help="Directory for inspect logs (inspect's default: ./logs)")
+    parser.add_argument(
         "--sandbox",
-        default="local",
-        help="Sandbox backend to use (default: local for HF jobs without Docker).",
+        default=None,
+        help="Override the task's sandbox, e.g. docker. Default: the task's own setting. "
+        "'local' runs model-written code on this machine: only with the human's explicit OK.",
     )
     args = parser.parse_args()
 
@@ -63,23 +73,18 @@ def main() -> None:
         os.environ.setdefault("HUGGING_FACE_HUB_TOKEN", hf_token)
         os.environ.setdefault("HF_HUB_TOKEN", hf_token)
 
-    task = _normalize_task(args.task)
-    tasks_root = Path(args.tasks_root) if args.tasks_root else _inspect_evals_tasks_root()
-    if tasks_root and not tasks_root.exists():
-        tasks_root = None
-
     cmd = [
         "inspect",
         "eval",
-        task,
+        resolve_task(args.task),
         "--model",
         f"hf-inference-providers/{args.model}",
         "--log-level",
         "info",
-        # Reduce batch size to avoid OOM errors (default is 32)
+        # One request at a time: gentle on provider rate limits and on the budget
         "--max-connections",
         "1",
-        # Set a small positive temperature (HF doesn't allow temperature=0)
+        # Set a small positive temperature (HF doesn't allow temperature=0) (unverified as of 2026-12-01)
         "--temperature",
         "0.001",
     ]
@@ -90,15 +95,18 @@ def main() -> None:
     if args.limit:
         cmd.extend(["--limit", str(args.limit)])
 
+    if args.log_dir:
+        cmd.extend(["--log-dir", args.log_dir])
+
+    print(f"Running: {' '.join(cmd)}")
+
     try:
-        subprocess.run(cmd, check=True, cwd=tasks_root)
+        subprocess.run(cmd, check=True)
         print("Evaluation complete.")
     except subprocess.CalledProcessError as exc:
-        location = f" (cwd={tasks_root})" if tasks_root else ""
-        print(f"Evaluation failed with exit code {exc.returncode}{location}", file=sys.stderr)
+        print(f"Evaluation failed with exit code {exc.returncode}", file=sys.stderr)
         raise
 
 
 if __name__ == "__main__":
     main()
-

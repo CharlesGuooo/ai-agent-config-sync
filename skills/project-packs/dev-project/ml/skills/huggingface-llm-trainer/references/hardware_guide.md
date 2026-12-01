@@ -163,9 +163,9 @@ If hitting memory limits:
    gradient_accumulation_steps=8  # Effective batch size = 1×8
    ```
 
-4. **Enable gradient checkpointing**
+4. **Activation (gradient) checkpointing**: TRL configs already enable it by default. With plain `TrainingArguments`:
    ```python
-   gradient_checkpointing=True
+   activation_checkpointing=True  # transformers>=5.23; gradient_checkpointing=True is its deprecated alias
    ```
 
 5. **Use mixed precision**

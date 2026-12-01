@@ -328,7 +328,7 @@ cache = StaticCache(config=model.config, max_cache_len=inputs["input_ids"].shape
 outputs = model.generate(
     **inputs,
     max_new_tokens=100,
-    past_key_values=cache
+    past_key_values=cache  # on transformers >=5.24 write cache=cache; the old name warns
 )
 ```
 

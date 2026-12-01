@@ -193,11 +193,12 @@ At this point, only three steps remain:
 ...     num_train_epochs=3,
 ...     warmup_steps=0.1,
 ...     logging_steps=10,
-...     report_to="trackio",
+...     report_to="trackio",  # local Trackio database (transformers>=5.6)
+...     trackio_static_space_id=False,  # never publish a public static Trackio Space
 ...     run_name="food101",
 ...     load_best_model_at_end=True,
 ...     metric_for_best_model="accuracy",
-...     push_to_hub=True,
+...     push_to_hub=False,  # push only on request, then with hub_private_repo=True
 ... )
 
 >>> trainer = Trainer(

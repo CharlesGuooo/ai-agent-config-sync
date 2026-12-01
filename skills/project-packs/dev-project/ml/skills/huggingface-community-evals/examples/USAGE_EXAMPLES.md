@@ -4,6 +4,7 @@ This document provides practical examples for **running evaluations locally** ag
 
 ## What this skill covers
 
+- `lm-evaluation-harness` (`lm_eval`) local runs: the verified commands are in `SKILL.md`, Quick Start, Option A
 - `inspect-ai` local runs
 - `inspect-ai` with `vllm` or Transformers backends
 - `lighteval` local runs with `vllm` or `accelerate`
@@ -17,13 +18,13 @@ This document provides practical examples for **running evaluations locally** ag
 - model-card PR creation
 - Hugging Face Jobs orchestration
 
-If you want to run these same scripts remotely, use the `hugging-face-jobs` skill and pass one of the scripts in `scripts/`.
+Running these scripts remotely is outside this skill and is the human's decision.
 
 ## Setup
 
 ```bash
-cd skills/hugging-face-evaluation
-export HF_TOKEN=hf_xxx
+# from the directory that holds this skill's SKILL.md
+# HF_TOKEN only for gated/private models: prefer `hf auth login` over exporting a token
 uv --version
 ```
 
@@ -35,12 +36,16 @@ nvidia-smi
 
 ## inspect-ai examples
 
-### Quick smoke test
+Tasks from `inspect_evals` are namespaced (`inspect_evals/gsm8k`, `inspect_evals/mmlu_0_shot`); the scripts add the prefix to a bare name.
+
+### Quick smoke test (remote Inference Providers: billed, only under a budget)
+
+The model must be served by a provider (check `https://huggingface.co/api/models/<org>/<model>?expand[]=inferenceProviderMapping`).
 
 ```bash
 uv run scripts/inspect_eval_uv.py \
-  --model meta-llama/Llama-3.2-1B \
-  --task mmlu \
+  --model meta-llama/Llama-3.2-3B-Instruct \
+  --task inspect_evals/mmlu_0_shot \
   --limit 10
 ```
 
@@ -48,8 +53,8 @@ uv run scripts/inspect_eval_uv.py \
 
 ```bash
 uv run scripts/inspect_vllm_uv.py \
-  --model meta-llama/Llama-3.2-8B-Instruct \
-  --task gsm8k \
+  --model meta-llama/Llama-3.1-8B-Instruct \
+  --task inspect_evals/gsm8k \
   --limit 20
 ```
 
@@ -58,7 +63,7 @@ uv run scripts/inspect_vllm_uv.py \
 ```bash
 uv run scripts/inspect_vllm_uv.py \
   --model microsoft/phi-2 \
-  --task mmlu \
+  --task inspect_evals/mmlu_0_shot \
   --backend hf \
   --trust-remote-code \
   --limit 20
@@ -66,12 +71,14 @@ uv run scripts/inspect_vllm_uv.py \
 
 ## lighteval examples
 
+lighteval 0.13.0 task strings are `task|num_fewshot` (`mmlu|5`, `gsm8k|5`, `arc:challenge|25`, `hellaswag|0`); a `suite|` prefix is ignored with a deprecation warning.
+
 ### Single task
 
 ```bash
 uv run scripts/lighteval_vllm_uv.py \
   --model meta-llama/Llama-3.2-3B-Instruct \
-  --tasks "leaderboard|mmlu|5" \
+  --tasks "mmlu|5" \
   --max-samples 20
 ```
 
@@ -80,7 +87,7 @@ uv run scripts/lighteval_vllm_uv.py \
 ```bash
 uv run scripts/lighteval_vllm_uv.py \
   --model meta-llama/Llama-3.2-3B-Instruct \
-  --tasks "leaderboard|mmlu|5,leaderboard|gsm8k|5" \
+  --tasks "mmlu|5,gsm8k|5" \
   --max-samples 20 \
   --use-chat-template
 ```
@@ -90,12 +97,12 @@ uv run scripts/lighteval_vllm_uv.py \
 ```bash
 uv run scripts/lighteval_vllm_uv.py \
   --model microsoft/phi-2 \
-  --tasks "leaderboard|mmlu|5" \
+  --tasks "mmlu|5" \
   --backend accelerate \
   --trust-remote-code \
   --max-samples 20
 ```
 
-## Hand-off to Hugging Face Jobs
+## When local hardware is not enough
 
-When local hardware is not enough, switch to the `hugging-face-jobs` skill and run one of these scripts remotely. Keep the script path and args; move the orchestration there.
+Stop and tell the human. Remote compute is their call and needs a budget.

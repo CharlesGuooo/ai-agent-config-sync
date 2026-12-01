@@ -2,6 +2,12 @@
 
 The `trackio` CLI provides direct terminal access to query Trackio experiment tracking data locally without needing to start the MCP server.
 
+To read a project that was logged to a Space (for example from a run on another machine), add the global `--space` flag; a private Space also needs `--hf-token` (the CLI sends no Hub credentials otherwise):
+
+```bash
+trackio --space username/trackio --hf-token "$HF_TOKEN" list alerts --project my-project --json
+```
+
 ## Quick Command Reference
 
 | Task | Command |
@@ -19,7 +25,7 @@ The `trackio` CLI provides direct terminal access to query Trackio experiment tr
 | Get all metrics snapshot | `trackio get snapshot --project <name> --run <name> --step <N>` |
 | Get system metrics | `trackio get system-metric --project <name> --run <name>` |
 | Show dashboard | `trackio show [--project <name>]` |
-| Sync to Space | `trackio sync --project <name> --space-id <space_id>` |
+| Sync to Space (on request, private) | `trackio sync --project <name> --space-id <space_id> --private` |
 
 ## Core Commands
 
@@ -81,10 +87,11 @@ trackio show --color-palette "#FF0000,#00FF00"         # Custom colors
 ### Sync Commands
 
 ```bash
-trackio sync --project <name> --space-id <space_id>     # Sync to HF Space
-trackio sync --project <name> --space-id <space_id> --private  # Private space
-trackio sync --project <name> --space-id <space_id> --force   # Overwrite
+trackio sync --project <name> --space-id <space_id> --private  # Sync to a private HF Space (only on request)
+trackio sync --project <name> --space-id <space_id> --private --force   # Overwrite
 ```
+
+`--private` only applies when the Space is created; an existing Space keeps its visibility. Never use `--sdk static` (or `trackio freeze`) for project data unless the human wants it public: static Spaces cannot be private.
 
 ## Output Formats
 
@@ -196,6 +203,8 @@ All errors exit with non-zero status code and write to stderr.
 - `--color-palette`: Comma-separated hex colors (for `show` command)
 - `--private`: Create private Space (for `sync` command)
 - `--force`: Overwrite existing database (for `sync` command)
+- `--space`: Query a Space instead of the local database (global flag, before or after the command)
+- `--hf-token`: Hub token for a private Space (global flag, used with `--space`)
 
 ## JSON Output Structure
 
@@ -246,6 +255,6 @@ All errors exit with non-zero status code and write to stderr.
 
 ## References
 
-- **Complete CLI documentation**: See [docs/source/cli_commands.md](docs/source/cli_commands.md)
-- **API and MCP Server**: See [docs/source/api_mcp_server.md](docs/source/api_mcp_server.md)
+- **Complete CLI documentation**: See [docs/source/cli_commands.md](https://github.com/gradio-app/trackio/blob/main/docs/source/cli_commands.md) in the trackio repository
+- **API and MCP Server**: See [docs/source/api_mcp_server.md](https://github.com/gradio-app/trackio/blob/main/docs/source/api_mcp_server.md) in the trackio repository
 

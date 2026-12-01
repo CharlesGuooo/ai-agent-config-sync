@@ -1,8 +1,8 @@
 # /// script
 # requires-python = ">=3.10"
 # dependencies = [
-#     "inspect-ai>=0.3.0",
-#     "inspect-evals",
+#     "inspect-ai>=0.3.292",
+#     "inspect-evals>=0.30.0",
 #     "vllm>=0.4.0",
 #     "torch>=2.0.0",
 #     "transformers>=4.40.0",
@@ -16,11 +16,22 @@ This script runs evaluations on custom HuggingFace models using local GPU infere
 separate from inference provider scripts (which use external APIs).
 
 Usage (standalone):
-    uv run scripts/inspect_vllm_uv.py --model "meta-llama/Llama-3.2-1B" --task "mmlu"
+    uv run scripts/inspect_vllm_uv.py --model "meta-llama/Llama-3.2-1B" --task "inspect_evals/gsm8k"
 
 Model backends:
     - vllm: Fast inference with vLLM (recommended for large models)
     - hf: HuggingFace Transformers backend (broader model compatibility)
+
+Backend settings reach inspect as model args (`-M key=value`); `inspect eval` has no
+--tensor-parallel-size / --gpu-memory-utilization / --dtype / --trust-remote-code / --device
+options. For vllm, inspect starts `vllm serve` and turns each `-M key=value` into a
+`--key-with-dashes value` server flag. For hf, the model args go to `from_pretrained`.
+
+Tasks from the inspect_evals package are namespaced (inspect_evals/gsm8k); a bare name such as
+"gsm8k" is expanded to "inspect_evals/gsm8k", while a registry name or local task file is passed
+through unchanged.
+
+Verified against inspect-ai 0.3.292, inspect_evals 0.30.0 and vLLM 0.34.0 on 2026-12-01.
 """
 
 from __future__ import annotations
@@ -29,6 +40,7 @@ import argparse
 import os
 import subprocess
 import sys
+from pathlib import Path
 from typing import Optional
 
 
@@ -40,65 +52,26 @@ def setup_environment() -> None:
         os.environ.setdefault("HF_HUB_TOKEN", hf_token)
 
 
-def run_inspect_vllm(
-    model_id: str,
-    task: str,
-    limit: Optional[int] = None,
-    max_connections: int = 4,
-    temperature: float = 0.0,
-    tensor_parallel_size: int = 1,
-    gpu_memory_utilization: float = 0.8,
-    dtype: str = "auto",
-    trust_remote_code: bool = False,
-    log_level: str = "info",
-) -> None:
-    """
-    Run inspect-ai evaluation with vLLM backend.
+def resolve_task(task: str) -> str:
+    """Namespace a bare inspect_evals task name; leave registry names and file paths alone."""
+    if "/" in task or "\\" in task or task.endswith(".py") or Path(task).exists():
+        return task
+    return f"inspect_evals/{task}"
 
-    Args:
-        model_id: HuggingFace model ID
-        task: inspect-ai task to execute (e.g., "mmlu", "gsm8k")
-        limit: Limit number of samples to evaluate
-        max_connections: Maximum concurrent connections
-        temperature: Sampling temperature
-        tensor_parallel_size: Number of GPUs for tensor parallelism
-        gpu_memory_utilization: GPU memory fraction
-        dtype: Data type (auto, float16, bfloat16)
-        trust_remote_code: Allow remote code execution
-        log_level: Logging level
-    """
-    setup_environment()
 
-    model_spec = f"vllm/{model_id}"
-    cmd = [
-        "inspect",
-        "eval",
-        task,
-        "--model",
-        model_spec,
-        "--log-level",
-        log_level,
-        "--max-connections",
-        str(max_connections),
-    ]
+def model_args(pairs: dict) -> list[str]:
+    """Render {"tensor_parallel_size": 2} as ["-M", "tensor_parallel_size=2"], skipping None values."""
+    out: list[str] = []
+    for key, value in pairs.items():
+        if value is None:
+            continue
+        if isinstance(value, bool):
+            value = "true" if value else "false"
+        out.extend(["-M", f"{key}={value}"])
+    return out
 
-    # vLLM supports temperature=0 unlike HF inference providers
-    cmd.extend(["--temperature", str(temperature)])
 
-    # Older inspect-ai CLI versions do not support --model-args; rely on defaults
-    # and let vLLM choose sensible settings for small models.
-    if tensor_parallel_size != 1:
-        cmd.extend(["--tensor-parallel-size", str(tensor_parallel_size)])
-    if gpu_memory_utilization != 0.8:
-        cmd.extend(["--gpu-memory-utilization", str(gpu_memory_utilization)])
-    if dtype != "auto":
-        cmd.extend(["--dtype", dtype])
-    if trust_remote_code:
-        cmd.append("--trust-remote-code")
-
-    if limit:
-        cmd.extend(["--limit", str(limit)])
-
+def run_inspect(cmd: list[str]) -> None:
     print(f"Running: {' '.join(cmd)}")
 
     try:
@@ -109,6 +82,70 @@ def run_inspect_vllm(
         sys.exit(exc.returncode)
 
 
+def run_inspect_vllm(
+    model_id: str,
+    task: str,
+    limit: Optional[int] = None,
+    max_connections: int = 4,
+    temperature: float = 0.0,
+    tensor_parallel_size: int = 1,
+    gpu_memory_utilization: float = 0.8,
+    dtype: str = "auto",
+    revision: Optional[str] = None,
+    trust_remote_code: bool = False,
+    log_level: str = "info",
+) -> None:
+    """
+    Run inspect-ai evaluation with vLLM backend.
+
+    Args:
+        model_id: HuggingFace model ID
+        task: inspect-ai task to execute (e.g., "inspect_evals/gsm8k")
+        limit: Limit number of samples to evaluate
+        max_connections: Maximum concurrent connections
+        temperature: Sampling temperature
+        tensor_parallel_size: Number of GPUs for tensor parallelism
+        gpu_memory_utilization: GPU memory fraction
+        dtype: Data type (auto, float16, bfloat16)
+        revision: Model commit to pin (vllm serve --revision)
+        trust_remote_code: Allow remote code execution
+        log_level: Logging level
+    """
+    setup_environment()
+
+    cmd = [
+        "inspect",
+        "eval",
+        resolve_task(task),
+        "--model",
+        f"vllm/{model_id}",
+        "--log-level",
+        log_level,
+        "--max-connections",
+        str(max_connections),
+        # vLLM supports temperature=0 unlike HF inference providers
+        "--temperature",
+        str(temperature),
+    ]
+
+    cmd.extend(
+        model_args(
+            {
+                "tensor_parallel_size": tensor_parallel_size if tensor_parallel_size != 1 else None,
+                "gpu_memory_utilization": gpu_memory_utilization,
+                "dtype": dtype if dtype != "auto" else None,
+                "revision": revision,
+                "trust_remote_code": True if trust_remote_code else None,
+            }
+        )
+    )
+
+    if limit:
+        cmd.extend(["--limit", str(limit)])
+
+    run_inspect(cmd)
+
+
 def run_inspect_hf(
     model_id: str,
     task: str,
@@ -117,6 +154,7 @@ def run_inspect_hf(
     temperature: float = 0.001,
     device: str = "auto",
     dtype: str = "auto",
+    revision: Optional[str] = None,
     trust_remote_code: bool = False,
     log_level: str = "info",
 ) -> None:
@@ -131,21 +169,20 @@ def run_inspect_hf(
         limit: Limit number of samples
         max_connections: Maximum concurrent connections (keep low for memory)
         temperature: Sampling temperature
-        device: Device to use (auto, cuda, cpu)
+        device: Device to use (auto, cuda:0, cpu)
         dtype: Data type
+        revision: Model commit to pin (applies to the weights; the tokenizer loads from the default branch)
         trust_remote_code: Allow remote code execution
         log_level: Logging level
     """
     setup_environment()
 
-    model_spec = f"hf/{model_id}"
-
     cmd = [
         "inspect",
         "eval",
-        task,
+        resolve_task(task),
         "--model",
-        model_spec,
+        f"hf/{model_id}",
         "--log-level",
         log_level,
         "--max-connections",
@@ -154,24 +191,21 @@ def run_inspect_hf(
         str(temperature),
     ]
 
-    if device != "auto":
-        cmd.extend(["--device", device])
-    if dtype != "auto":
-        cmd.extend(["--dtype", dtype])
-    if trust_remote_code:
-        cmd.append("--trust-remote-code")
+    cmd.extend(
+        model_args(
+            {
+                "device": device if device != "auto" else None,
+                "dtype": dtype if dtype != "auto" else None,
+                "revision": revision,
+                "trust_remote_code": True if trust_remote_code else None,
+            }
+        )
+    )
 
     if limit:
         cmd.extend(["--limit", str(limit)])
 
-    print(f"Running: {' '.join(cmd)}")
-
-    try:
-        subprocess.run(cmd, check=True)
-        print("Evaluation complete.")
-    except subprocess.CalledProcessError as exc:
-        print(f"Evaluation failed with exit code {exc.returncode}", file=sys.stderr)
-        sys.exit(exc.returncode)
+    run_inspect(cmd)
 
 
 def main() -> None:
@@ -180,26 +214,26 @@ def main() -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Run MMLU with vLLM backend
-  uv run scripts/inspect_vllm_uv.py --model meta-llama/Llama-3.2-1B --task mmlu
+  # Run MMLU (0-shot) with vLLM backend
+  uv run scripts/inspect_vllm_uv.py --model meta-llama/Llama-3.2-1B --task inspect_evals/mmlu_0_shot
 
   # Run with HuggingFace Transformers backend
-  uv run scripts/inspect_vllm_uv.py --model meta-llama/Llama-3.2-1B --task mmlu --backend hf
+  uv run scripts/inspect_vllm_uv.py --model meta-llama/Llama-3.2-1B --task inspect_evals/mmlu_0_shot --backend hf
 
-  # Run with limited samples for testing
-  uv run scripts/inspect_vllm_uv.py --model meta-llama/Llama-3.2-1B --task mmlu --limit 10
+  # Run with limited samples for testing, pinned to a model commit
+  uv run scripts/inspect_vllm_uv.py --model meta-llama/Llama-3.2-1B --task inspect_evals/gsm8k --limit 10 --revision <commit>
 
   # Run on multiple GPUs with tensor parallelism
-  uv run scripts/inspect_vllm_uv.py --model meta-llama/Llama-3.2-70B --task mmlu --tensor-parallel-size 4
+  uv run scripts/inspect_vllm_uv.py --model meta-llama/Llama-3.1-70B --task inspect_evals/mmlu_0_shot --tensor-parallel-size 4
 
-Available tasks (from inspect-evals):
-  - mmlu: Massive Multitask Language Understanding
-  - gsm8k: Grade School Math
-  - hellaswag: Common sense reasoning
-  - arc_challenge: AI2 Reasoning Challenge
-  - truthfulqa: TruthfulQA benchmark
-  - winogrande: Winograd Schema Challenge
-  - humaneval: Code generation (HumanEval)
+Available tasks (from inspect_evals; a bare name gets the inspect_evals/ prefix):
+  - inspect_evals/mmlu_0_shot, inspect_evals/mmlu_5_shot: Massive Multitask Language Understanding
+  - inspect_evals/gsm8k: Grade School Math
+  - inspect_evals/hellaswag: Common sense reasoning
+  - inspect_evals/arc_challenge, inspect_evals/arc_easy: AI2 Reasoning Challenge
+  - inspect_evals/truthfulqa: TruthfulQA benchmark
+  - inspect_evals/winogrande: Winograd Schema Challenge
+  - inspect_evals/humaneval: Code generation (HumanEval; executes model-written code)
 
         """,
     )
@@ -212,7 +246,7 @@ Available tasks (from inspect-evals):
     parser.add_argument(
         "--task",
         required=True,
-        help="inspect-ai task to execute (e.g., mmlu, gsm8k)",
+        help="inspect-ai task to execute (e.g., inspect_evals/gsm8k or mmlu_0_shot)",
     )
     parser.add_argument(
         "--backend",
@@ -259,7 +293,12 @@ Available tasks (from inspect-evals):
     parser.add_argument(
         "--device",
         default="auto",
-        help="Device for HF backend (auto, cuda, cpu)",
+        help="Device for HF backend (auto, cuda:0, cpu)",
+    )
+    parser.add_argument(
+        "--revision",
+        default=None,
+        help="Model commit to pin (recommended; record it with the results)",
     )
     parser.add_argument(
         "--trust-remote-code",
@@ -285,6 +324,7 @@ Available tasks (from inspect-evals):
             tensor_parallel_size=args.tensor_parallel_size,
             gpu_memory_utilization=args.gpu_memory_utilization,
             dtype=args.dtype,
+            revision=args.revision,
             trust_remote_code=args.trust_remote_code,
             log_level=args.log_level,
         )
@@ -297,6 +337,7 @@ Available tasks (from inspect-evals):
             temperature=args.temperature if args.temperature is not None else 0.001,
             device=args.device,
             dtype=args.dtype,
+            revision=args.revision,
             trust_remote_code=args.trust_remote_code,
             log_level=args.log_level,
         )

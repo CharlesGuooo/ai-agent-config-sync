@@ -37,11 +37,14 @@ model_id = "unsloth/Qwen3-VL-8B-Instruct"     # Vision model
 # dependencies = [
 #     "unsloth",
 #     "trl",
+#     "transformers>=5.6.0",  # Trackio (report_to="trackio") is local by default from 5.6
 #     "datasets",
 #     "trackio",
 # ]
 # ///
 ```
+
+unsloth 2026.11.13 (PyPI) accepts `trl>=0.18.2,!=0.19.0,<=1.15.0`, `transformers>=4.52.4,…,!=5.0.0,!=5.1.0,<=5.17.0` and `datasets<5.0.0`, so the resolver lands on TRL 1.15 / transformers 5.17 at most; newer Unsloth releases may raise these caps.
 
 ## Basic Usage: Text LLM
 
@@ -74,7 +77,7 @@ dataset = load_dataset("trl-lib/Capybara", split="train")
 # Train with TRL
 trainer = SFTTrainer(
     model=model,
-    tokenizer=tokenizer,
+    processing_class=tokenizer,  # TRL 1.x name; Unsloth's patch also maps tokenizer= to it
     train_dataset=dataset,
     args=SFTConfig(
         output_dir="./output",
@@ -82,7 +85,8 @@ trainer = SFTTrainer(
         gradient_accumulation_steps=4,
         max_steps=500,
         learning_rate=2e-4,
-        report_to="trackio",
+        report_to="trackio",            # local by default from transformers 5.6
+        trackio_static_space_id=False,  # never sync a public static snapshot on a Hub push
     ),
 )
 
@@ -162,7 +166,8 @@ trainer = SFTTrainer(
         remove_unused_columns=False,
         dataset_text_field="",
         dataset_kwargs={"skip_prepare_dataset": True},
-        report_to="trackio",
+        report_to="trackio",            # local by default from transformers 5.6
+        trackio_static_space_id=False,  # never sync a public static snapshot on a Hub push
     ),
 )
 
@@ -222,9 +227,9 @@ SFTConfig(max_steps=500, ...)
 model.save_pretrained("./adapter")
 processor.save_pretrained("./adapter")
 
-# Push to Hub
-model.push_to_hub("username/my-vlm-adapter")
-processor.push_to_hub("username/my-vlm-adapter")
+# Push to Hub (on HF Jobs, or when the human asks), privately
+model.push_to_hub("username/my-vlm-adapter", private=True)
+processor.push_to_hub("username/my-vlm-adapter", private=True)
 ```
 
 ### Merge and Save Full Model
@@ -286,15 +291,14 @@ See `scripts/unsloth_sft_example.py` for a complete production-ready example tha
 - Hub push
 - CLI arguments
 
-Run locally:
+Run locally (results stay in `--save-local`; add `--output-repo` only when the human asks for a private push):
 ```bash
 uv run scripts/unsloth_sft_example.py \
     --dataset trl-lib/Capybara \
-    --max-steps 500 \
-    --output-repo username/my-model
+    --max-steps 500
 ```
 
-Run on HF Jobs:
+Run on HF Jobs (pass `--output-repo` in the script arguments: the job's disk is ephemeral). Launch on HF Jobs only if the project chose cloud runs and committed a budget; if the project keeps run records, record the run before launching it:
 ```python
 hf_jobs("uv", {
     "script": "<script content>",

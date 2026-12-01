@@ -1,11 +1,23 @@
 ---
 name: huggingface-trackio
-description: Track and visualize ML training experiments with Trackio. Use when logging metrics during training (Python API), firing alerts for training diagnostics, or retrieving/analyzing logged metrics (CLI). Supports real-time dashboard visualization, alerts with webhooks, HF Space syncing, and JSON output for automation.
+description: >-
+  Track and visualize ML training experiments with Trackio, locally by default. Use when logging
+  metrics during training (Python API), firing alerts for training diagnostics, or retrieving and
+  analyzing logged metrics (CLI): "记录训练指标", "看训练曲线", "训练报警". Supports a local
+  dashboard, alerts with webhooks, JSON output for automation, and private HF Space syncing on
+  request.
+compatibility: "offline — trackio (0.45 current) stores runs in a local database and serves a local dashboard; syncing to a Hugging Face Space or webhooks needs network and an HF token, only on request"
+allowed-tools: Read Write Edit Bash
+metadata:
+  source: >-
+    Vendored from huggingface/skills `skills/huggingface-trackio` (Apache-2.0) at 88e864e.
+    Modified here: local storage is the default, a Space sync happens only on request and always
+    with private=True, and public embedding needs the human's instruction.
 ---
 
 # Trackio - Experiment Tracking for ML Training
 
-Trackio is an experiment tracking library for logging and visualizing ML training metrics. It syncs to Hugging Face Spaces for real-time monitoring dashboards.
+Trackio is an experiment tracking library for logging and visualizing ML training metrics. It stores runs in a local database and serves a local dashboard; it can also sync to a Hugging Face Space, which this skill does only when the human asks, and always privately.
 
 ## Three Interfaces
 
@@ -25,7 +37,7 @@ Use `import trackio` in your training scripts to log metrics:
 - Log metrics with `trackio.log()` or use TRL's `report_to="trackio"`
 - Finalize with `trackio.finish()`
 
-**Key concept**: For remote/cloud training, pass `space_id` — metrics sync to a Space dashboard so they persist after the instance terminates. Auto-created Spaces are **public by default** — pass `private=True` if the metrics should not be public.
+**Key concept**: Local is the default: call `trackio.init()` without `space_id`. Pass `space_id` only when the human asks for a Space or the run is on a cloud machine whose disk is lost when it stops, and then always with `private=True`: auto-created Spaces are **public by default**, and the flag is ignored if the Space already exists, so check an existing Space's visibility first.
 
 → See [references/logging_metrics.md](references/logging_metrics.md) for setup, TRL integration, and configuration options.
 
@@ -49,7 +61,7 @@ Use the `trackio` command to query logged metrics and alerts:
 - `trackio get project/run/metric` — retrieve summaries and values
 - `trackio list alerts --project <name> --json` — retrieve alerts
 - `trackio show` — launch the dashboard
-- `trackio sync` — sync to HF Space
+- `trackio sync --private` — sync to an HF Space, only on request and privately
 
 **Key concept**: Add `--json` for programmatic output suitable for automation and LLM agents.
 
@@ -60,12 +72,14 @@ Use the `trackio` command to query logged metrics and alerts:
 ```python
 import trackio
 
-# Spaces are PUBLIC by default (good for shareable dashboards);
-# pass private=True if the metrics should not be public
-trackio.init(project="my-project", space_id="username/trackio", private=True)
+# Local by default: metrics stay in the local database (view with `trackio show`)
+trackio.init(project="my-project")
 trackio.log({"loss": 0.1, "accuracy": 0.9})
 trackio.log({"loss": 0.09, "accuracy": 0.91})
 trackio.finish()
+
+# Only when the human asks for a Space (or the run's disk is ephemeral), and always privately:
+# trackio.init(project="my-project", space_id="username/trackio", private=True)
 ```
 
 ### Minimal Retrieval

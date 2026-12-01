@@ -26,7 +26,7 @@ args = SentenceTransformerTrainingArguments(
 
     # Optimizer
     learning_rate=2e-5,
-    warmup_steps=0.1,                      # transformers v5.2 deprecated `warmup_ratio`; pass the ratio as a float directly to `warmup_steps`
+    warmup_steps=0.1,                      # a float < 1 is a fraction of total steps; transformers removed `warmup_ratio` in v5.16
     lr_scheduler_type="linear",
     weight_decay=0.0,
 
@@ -75,7 +75,7 @@ Rules of thumb:
 - `2e-5` is the safe default for full fine-tuning of BERT-family encoders.
 - `1e-4` to `5e-4` for LoRA / PEFT adapters.
 - `2e-1` for training a `StaticEmbedding` model from scratch (much higher than transformers because each token is a free-floating vector with no upstream gradients).
-- `lr_scheduler_type="linear"` with `warmup_steps=0.1` is standard (a float `< 1` is interpreted as a fraction of total steps). `"cosine"` works equally well. `"constant_with_warmup"` is fine for very short runs. The legacy `warmup_ratio` was deprecated in transformers v5.2 in favor of `warmup_steps` accepting floats. Passing `warmup_ratio=...` still works but emits a DeprecationWarning.
+- `lr_scheduler_type="linear"` with `warmup_steps=0.1` is standard (a float `< 1` is interpreted as a fraction of total steps). `"cosine"` works equally well. `"constant_with_warmup"` is fine for very short runs. The legacy `warmup_ratio` was deprecated in transformers v5.0 in favor of `warmup_steps` accepting floats, and removed from `TrainingArguments` in v5.16. The Sentence Transformers training-argument classes still accept `warmup_ratio=...` and convert it to `warmup_steps`, logging a deprecation warning.
 - If loss goes NaN, **drop LR first** before anything else.
 
 ## Precision
@@ -173,27 +173,33 @@ This requires `load_best_model_at_end=True` and `metric_for_best_model=...` to b
 
 State that persists across resumption: optimizer, scheduler, random seeds, trainer step counter. State that does **not**: dataset iteration order for `IterableDataset`. If you use streaming datasets, you must handle resumption yourself.
 
-## Hub push
+## Hub push (only on request, always private)
 
-`push_to_hub=True` + `hub_model_id="your-username/my-model"` + `hub_strategy="every_save"` is the standard pattern. On HF Jobs, also pass `secrets={"HF_TOKEN": "$HF_TOKEN"}` on the job submission. The four `hub_strategy` values: `"every_save"` (each checkpoint, mandatory for HF Jobs), `"end"` (final only), `"checkpoint"` (latest, overwrite), `"all_checkpoints"` (each as a separate commit).
+`push_to_hub=True` + `hub_model_id="your-username/my-model"` + `hub_private_repo=True` + `hub_strategy="every_save"` is the in-trainer pattern. `hub_private_repo=True` makes the Trainer create the repo private; like every `private` flag it is ignored if the repo already exists, so check the visibility of an existing repo first. When the run reports to Trackio, also set `trackio_static_space_id=False` (transformers ≥ 5.6). Without it, each Trainer Hub push syncs a public static Trackio Space named `<project>-static-<suffix>` (when no `trackio_space_id` is set), and a requested Space is frozen into a public static copy after training. With `hub_private_repo=True` the push-time sync raises an error instead, and training stops at the first checkpoint push. On HF Jobs, also pass `secrets={"HF_TOKEN": "$HF_TOKEN"}` on the job submission. The four `hub_strategy` values: `"every_save"` (each checkpoint, mandatory for HF Jobs), `"end"` (final only), `"checkpoint"` (latest, overwrite), `"all_checkpoints"` (each as a separate commit).
+
+For an end-of-run copy, `model.push_to_hub(repo_id, private=True, exist_ok=True)`. Without `exist_ok=True` the call fails when the repo already exists, for example after an in-trainer push to the same id. With it, `private=True` no longer protects you, so the templates refuse to push when `HfApi().repo_info(repo_id).private` is not `True`.
 
 ## Logging
 
 ```python
 logging_steps=0.01,             # fraction: ~100 log lines per epoch (use an int for a fixed cadence)
 logging_first_step=True,        # log before any training; useful sanity check
-logging_dir=None,               # defaults to output_dir/runs
 report_to="trackio",            # or ["trackio", "tensorboard"] for multiple; "none" disables all
 run_name="meaningful-name",     # shown in the tracker UI
+project="my-project",           # Trackio project (default: "huggingface")
+trackio_space_id=None,          # local only; a Space only on request: "<user>/trackio" with hub_private_repo=True
+trackio_static_space_id=False,  # never a public static Trackio Space on Hub pushes or after training (transformers >= 5.6)
 ```
 
+`logging_dir` was removed from `TrainingArguments` in transformers 5.16 (passing it raises a `TypeError`). TensorBoard now writes to `output_dir/runs/<timestamp>_<host>`, or to the directory in the `TENSORBOARD_LOGGING_DIR` environment variable.
+
 **Tracker recommendation:**
-- **Trackio** (default) for solo / small-team work: zero friction beyond `HF_TOKEN`. Auto-creates a Space at `https://huggingface.co/spaces/<your-username>/trackio` on the first run. Subsequent runs append and group by `run_name`.
+- **Trackio** (default) for solo / small-team work: logs to a local database; watch it with `trackio show --project <project>`. Since transformers 5.6, `trackio_space_id` defaults to `None` (local only). On transformers 4.57–5.5 it defaults to `"trackio"`, which auto-creates `https://huggingface.co/spaces/<your-username>/trackio`, public unless `hub_private_repo=True`: pass `trackio_space_id=None` there. A Space only on request, and private (`trackio_space_id="<user>/trackio"`, `hub_private_repo=True`).
 - **W&B** for larger teams or sweep / report features. `pip install wandb && wandb login` (or set `WANDB_API_KEY`).
 - **TensorBoard** for air-gapped environments. No remote dashboard.
 - **MLflow** when it's already the org standard.
 
-For trackio sweeps / ablations, use `trackio.init(project="...", name="...", group="v1", config={...})` before training to group related runs side-by-side. Without `trackio.init()`, defaults are derived from `run_name` and HF username.
+For trackio sweeps / ablations, put related runs in one `project=` and give each a distinct `run_name=` in the training arguments. Do not call `trackio.init()` before `trainer.train()`: the Trainer's Trackio callback calls `trackio.init(project=args.project, name=args.run_name, ...)` itself, and that finishes any run already open, so a manual run (with its `group` and `config`) is replaced. The training arguments have no `group` field; the callback logs the training arguments and model config as the run config.
 
 **Tracker gotchas:**
 - `report_to="all"` enables every installed integration (usually more than you want). `"none"` disables everything (the current `transformers` default). Always set explicitly.
@@ -203,15 +209,17 @@ For trackio sweeps / ablations, use `trackio.init(project="...", name="...", gro
 ## Memory-saving arguments
 
 ```python
-gradient_checkpointing=True,    # trades compute for memory. ~30% slowdown, ~40% less memory.
-gradient_checkpointing_kwargs={"use_reentrant": False},
+activation_checkpointing=True,  # trades compute for memory. ~30% slowdown, ~40% less memory.
+activation_checkpointing_kwargs={"use_reentrant": False},
 torch_empty_cache_steps=1000,   # periodically clear PyTorch allocator cache
 dataloader_num_workers=2,       # parallel data loading, past 2 adds startup cost but no throughput
 dataloader_persistent_workers=True,  # recommended on Windows/macOS, can be False on Linux
 dataloader_pin_memory=True,
 ```
 
-Do **not** combine `gradient_checkpointing=True` with any `Cached*` loss. They conflict.
+`activation_checkpointing` needs sentence-transformers ≥ 6.3 or transformers ≥ 5.23. On older stacks use `gradient_checkpointing=True` / `gradient_checkpointing_kwargs=...`, which transformers ≥ 5.23 still accepts as deprecated aliases (to be removed in transformers v6).
+
+Do **not** combine activation (gradient) checkpointing with any `Cached*` loss. They conflict.
 
 ## Hyperparameter search
 

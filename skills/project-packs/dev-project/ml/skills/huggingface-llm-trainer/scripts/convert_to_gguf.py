@@ -2,8 +2,8 @@
 # /// script
 # requires-python = ">=3.10"
 # dependencies = [
-#     "transformers>=4.36.0",
-#     "peft>=0.7.0",
+#     "transformers>=4.56.0",
+#     "peft>=0.18.0",
 #     "torch>=2.0.0",
 #     "accelerate>=0.24.0",
 #     "huggingface_hub>=0.20.0",
@@ -30,10 +30,16 @@ PREREQUISITES (install these FIRST):
 
 Usage:
     Set environment variables:
-    - ADAPTER_MODEL: Your fine-tuned model (e.g., "username/my-finetuned-model")
-    - BASE_MODEL: Base model used for fine-tuning (e.g., "Qwen/Qwen2.5-0.5B")
-    - OUTPUT_REPO: Where to upload GGUF files (e.g., "username/my-model-gguf")
-    - HF_USERNAME: Your Hugging Face username (optional, for README)
+    - ADAPTER_MODEL (required): your LoRA adapter, a Hub id (e.g., "username/my-finetuned-model")
+      or a local adapter directory (e.g., "./outputs/my-adapter")
+    - BASE_MODEL (required): base model used for fine-tuning (e.g., "Qwen/Qwen2.5-0.5B")
+    - OUTPUT_DIR (optional): where the GGUF files are written (default: "./gguf")
+    - OUTPUT_REPO (optional): upload the GGUF files and a README to this Hub repo, created
+      private (e.g., "username/my-model-gguf"). Without it nothing is uploaded. Set it on
+      HF Jobs, whose disk is deleted when the job ends.
+    - HF_USERNAME (optional): author name for the uploaded README
+
+    ADAPTER_MODEL=username/my-finetuned-model BASE_MODEL=Qwen/Qwen2.5-0.5B uv run convert_to_gguf.py
 
 Dependencies: All required packages are declared in PEP 723 header above.
 """
@@ -107,16 +113,21 @@ if not check_system_dependencies():
     print("\n❌ Please install the missing system dependencies and try again.")
     sys.exit(1)
 
-# Configuration from environment variables
-ADAPTER_MODEL = os.environ.get("ADAPTER_MODEL", "evalstate/qwen-capybara-medium")
-BASE_MODEL = os.environ.get("BASE_MODEL", "Qwen/Qwen2.5-0.5B")
-OUTPUT_REPO = os.environ.get("OUTPUT_REPO", "evalstate/qwen-capybara-medium-gguf")
-username = os.environ.get("HF_USERNAME", ADAPTER_MODEL.split('/')[0])
+# Configuration from environment variables (no default models: name them explicitly)
+ADAPTER_MODEL = os.environ.get("ADAPTER_MODEL")  # Hub id or local adapter directory
+BASE_MODEL = os.environ.get("BASE_MODEL")
+OUTPUT_DIR = os.environ.get("OUTPUT_DIR", "./gguf")
+OUTPUT_REPO = os.environ.get("OUTPUT_REPO")  # optional: upload (private) only when set
+if not ADAPTER_MODEL or not BASE_MODEL:
+    print("\n❌ Set ADAPTER_MODEL (Hub id or local adapter directory) and BASE_MODEL.")
+    sys.exit(1)
+username = os.environ.get("HF_USERNAME") or (OUTPUT_REPO.split("/")[0] if OUTPUT_REPO else "")
 
 print(f"\n📦 Configuration:")
 print(f"   Base model: {BASE_MODEL}")
 print(f"   Adapter model: {ADAPTER_MODEL}")
-print(f"   Output repo: {OUTPUT_REPO}")
+print(f"   Output dir: {OUTPUT_DIR}")
+print(f"   Output repo: {OUTPUT_REPO or '(none: local files only)'}")
 
 # Step 1: Load base model and adapter
 print("\n🔧 Step 1: Loading base model and LoRA adapter...")
@@ -159,7 +170,7 @@ except Exception as e:
 print("\n💾 Step 2: Saving merged model...")
 merged_dir = "/tmp/merged_model"
 try:
-    merged_model.save_pretrained(merged_dir, safe_serialization=True)
+    merged_model.save_pretrained(merged_dir)  # safetensors
     tokenizer.save_pretrained(merged_dir)
     print(f"   ✅ Merged model saved to {merged_dir}")
 except Exception as e:
@@ -198,11 +209,11 @@ if not run_command(
 
 # Step 4: Convert to GGUF (FP16)
 print("\n🔄 Step 4: Converting to GGUF format (FP16)...")
-gguf_output_dir = "/tmp/gguf_output"
+gguf_output_dir = OUTPUT_DIR
 os.makedirs(gguf_output_dir, exist_ok=True)
 
 convert_script = "/tmp/llama.cpp/convert_hf_to_gguf.py"
-model_name = ADAPTER_MODEL.split('/')[-1]
+model_name = os.path.basename(os.path.normpath(ADAPTER_MODEL))  # Hub id or local path
 gguf_file = f"{gguf_output_dir}/{model_name}-f16.gguf"
 
 print(f"   Running conversion...")
@@ -278,14 +289,30 @@ if not quantized_files:
     print("   ❌ No quantized versions were created successfully")
     sys.exit(1)
 
-# Step 6: Upload to Hub
+# Without OUTPUT_REPO the run ends here, with the files in OUTPUT_DIR
+if not OUTPUT_REPO:
+    local_dir = os.path.abspath(gguf_output_dir)
+    print("\n" + "=" * 60)
+    print("✅ GGUF Conversion Complete! (nothing uploaded: OUTPUT_REPO is not set)")
+    print(f"📁 Files in {local_dir}:")
+    print(f"   {model_name}-f16.gguf")
+    for _, quant_type in quantized_files:
+        print(f"   {model_name}-{quant_type.lower()}.gguf")
+    print(f"\n🚀 Use with Ollama:")
+    print(f"   1. Create Modelfile: FROM {local_dir}/{model_name}-q4_k_m.gguf")
+    print("   2. ollama create my-model -f Modelfile")
+    print("   3. ollama run my-model")
+    print("=" * 60)
+    sys.exit(0)
+
+# Step 6: Upload to Hub (OUTPUT_REPO is set)
 print("\n☁️  Step 6: Uploading to Hugging Face Hub...")
 api = HfApi()
 
-# Create repo
-print(f"   Creating repository: {OUTPUT_REPO}")
+# Create the repo private (an existing repo keeps its current visibility)
+print(f"   Creating repository: {OUTPUT_REPO} (private)")
 try:
-    api.create_repo(repo_id=OUTPUT_REPO, repo_type="model", exist_ok=True)
+    api.create_repo(repo_id=OUTPUT_REPO, repo_type="model", private=True, exist_ok=True)
     print("   ✅ Repository ready")
 except Exception as e:
     print(f"   ℹ️  Repository may already exist: {e}")
@@ -319,6 +346,13 @@ for quant_file, quant_type in quantized_files:
 
 # Create README
 print("\n📝 Creating README...")
+# A local adapter path has no Hub page (and should not leak into the README)
+local_adapter = os.path.isdir(ADAPTER_MODEL)
+adapter_name = model_name if local_adapter else ADAPTER_MODEL
+adapter_ref = (
+    f"a local LoRA adapter (`{model_name}`)" if local_adapter
+    else f"[{ADAPTER_MODEL}](https://huggingface.co/{ADAPTER_MODEL})"
+)
 readme_content = f"""---
 base_model: {BASE_MODEL}
 tags:
@@ -331,12 +365,12 @@ tags:
 
 # {OUTPUT_REPO.split('/')[-1]}
 
-This is a GGUF conversion of [{ADAPTER_MODEL}](https://huggingface.co/{ADAPTER_MODEL}), which is a LoRA fine-tuned version of [{BASE_MODEL}](https://huggingface.co/{BASE_MODEL}).
+This is a GGUF conversion of {adapter_ref}, which is a LoRA fine-tuned version of [{BASE_MODEL}](https://huggingface.co/{BASE_MODEL}).
 
 ## Model Details
 
 - **Base Model:** {BASE_MODEL}
-- **Fine-tuned Model:** {ADAPTER_MODEL}
+- **Fine-tuned Model:** {adapter_name}
 - **Training:** Supervised Fine-Tuning (SFT) with TRL
 - **Format:** GGUF (for llama.cpp, Ollama, LM Studio, etc.)
 

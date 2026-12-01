@@ -1,6 +1,11 @@
 # Saving Training Results to Hugging Face Hub
 
-**⚠️ CRITICAL:** Training environments are ephemeral. ALL results are lost when a job completes unless pushed to the Hub.
+**Scope:** this guide applies when a push is needed: on Hugging Face Jobs, whose environment is
+ephemeral, or when the human asks to publish a model. Local runs save to `output_dir` and do not
+push. Every push goes to a **private** repo (`hub_private_repo=True`) unless the human explicitly
+asks for a public one.
+
+**⚠️ CRITICAL (HF Jobs):** Training environments are ephemeral. ALL results are lost when a job completes unless pushed to the Hub.
 
 ## Why Hub Push is Required
 
@@ -20,14 +25,15 @@ In your SFTConfig or trainer config:
 
 ```python
 SFTConfig(
-    push_to_hub=True,                    # Enable Hub push
+    push_to_hub=True,                    # Enable Hub push (HF Jobs, or on request)
+    hub_private_repo=True,               # Private unless the human asks otherwise
     hub_model_id="username/model-name",   # Target repository
 )
 ```
 
 ### 2. Job Configuration
 
-When submitting the job:
+Launch on HF Jobs only if the project chose cloud runs and committed a budget; if the project keeps run records, record the run before launching it. When submitting the job:
 
 ```python
 hf_jobs("uv", {
@@ -59,11 +65,9 @@ config = SFTConfig(
     # ✅ CRITICAL: Hub push configuration
     push_to_hub=True,
     hub_model_id="myusername/my-trained-model",
-    
-    # Optional: Push strategy
-    push_to_hub_model_id="myusername/my-trained-model",
-    push_to_hub_organization=None,
-    push_to_hub_token=None,  # Uses environment token
+    hub_private_repo=True,  # private unless the human asks otherwise
+    # The token is the HF_TOKEN from the job secrets. (push_to_hub_model_id,
+    # push_to_hub_organization and push_to_hub_token were removed in transformers 5.)
 )
 
 trainer = SFTTrainer(
@@ -110,6 +114,7 @@ Save intermediate checkpoints during training:
 SFTConfig(
     output_dir="my-model",
     push_to_hub=True,
+    hub_private_repo=True,
     hub_model_id="username/my-model",
     
     # Checkpoint configuration
@@ -158,7 +163,7 @@ Pass as regular environment variable (less secure than secrets).
 
 Before submitting any training job, verify:
 
-- [ ] `push_to_hub=True` in training config
+- [ ] `push_to_hub=True` and `hub_private_repo=True` in training config
 - [ ] `hub_model_id` is specified (format: `username/model-name`)
 - [ ] `secrets={"HF_TOKEN": "$HF_TOKEN"}` in job config
 - [ ] Repository name doesn't conflict with existing repos
@@ -181,7 +186,7 @@ api = HfApi()
 api.create_repo(
     repo_id="username/model-name",
     repo_type="model",
-    private=False,  # or True for private repo
+    private=True,  # public only on the human's explicit instruction
 )
 ```
 
@@ -254,15 +259,15 @@ model = AutoModel.from_pretrained("./output_dir")
 tokenizer = AutoTokenizer.from_pretrained("./output_dir")
 
 # Push to Hub
-model.push_to_hub("username/model-name", token="hf_abc123...")
-tokenizer.push_to_hub("username/model-name", token="hf_abc123...")
+model.push_to_hub("username/model-name", private=True)  # token from `hf auth login` or HF_TOKEN
+tokenizer.push_to_hub("username/model-name", private=True)
 ```
 
 **Note:** Only possible if job hasn't completed (files still exist).
 
 ## Best Practices
 
-1. **Always enable `push_to_hub=True`**
+1. **On HF Jobs, always push, privately** (`push_to_hub=True`, `hub_private_repo=True`); locally, push only when the human asks
 2. **Use checkpoint saving** for long training runs
 3. **Verify Hub push** in logs before job completes
 4. **Set appropriate `save_total_limit`** to avoid excessive checkpoints
@@ -290,7 +295,7 @@ Upload file pytorch_model.bin: 100%
 ```python
 # production_train.py
 # /// script
-# dependencies = ["trl>=0.12.0", "peft>=0.7.0"]
+# dependencies = ["trl>=1.0.0", "peft>=0.18.0", "transformers>=5.6.0"]
 # ///
 
 from datasets import load_dataset
@@ -312,6 +317,7 @@ config = SFTConfig(
     # Hub configuration
     push_to_hub=True,
     hub_model_id="myusername/qwen-capybara-sft",
+    hub_private_repo=True,      # private unless the human asks otherwise
     hub_strategy="checkpoint",  # Push checkpoints
     
     # Checkpoint configuration

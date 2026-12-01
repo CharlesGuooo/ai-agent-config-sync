@@ -7,7 +7,7 @@ Training embedding models is memory-bound more often than compute-bound.
 Try in this order:
 
 1. **Reduce `per_device_train_batch_size`**. Raise `gradient_accumulation_steps` to keep the effective batch size for regression losses. (For MNRL, effective batch via grad-accum is **not** equivalent. See point 3.)
-2. **Enable `gradient_checkpointing=True`**. ~30% slower, ~40% less activation memory. Incompatible with `Cached*` losses.
+2. **Enable `activation_checkpointing=True`** (sentence-transformers ≥ 6.3 or transformers ≥ 5.23; `gradient_checkpointing=True` on older stacks). ~30% slower, ~40% less activation memory. Incompatible with `Cached*` losses.
 3. **Switch to a `Cached*` loss**:
    - `CachedMultipleNegativesRankingLoss(model, mini_batch_size=32)`: forwards in mini-batches, accumulates the contrastive loss over the full batch. Can simulate batch sizes of 1024+ on a 24GB GPU.
    - `CachedSpladeLoss(model, loss=..., mini_batch_size=16)`: same trick for sparse.

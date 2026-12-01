@@ -10,7 +10,7 @@ Common failures in sentence-transformers training, with root causes and fixes. O
 
 1. Reduce `per_device_train_batch_size`. For MNRL, compensate via `CachedMultipleNegativesRankingLoss(model, mini_batch_size=...)` with a large outer batch.
 2. Set `gradient_accumulation_steps` to accumulate gradients over multiple smaller batches (for non-contrastive losses).
-3. Enable `gradient_checkpointing=True`. ~30% slower, ~40% less activation memory. **Incompatible with `Cached*` losses.**
+3. Enable `activation_checkpointing=True` (sentence-transformers ≥ 6.3 or transformers ≥ 5.23; `gradient_checkpointing=True` on older stacks). ~30% slower, ~40% less activation memory. **Incompatible with `Cached*` losses.**
 4. Use `bf16=True` instead of fp32 (if your GPU supports Ampere+).
 5. Reduce `max_seq_length` on the transformer module: `model[0].max_seq_length = 128`.
 6. Use LoRA (`peft`) for large decoder bases. See `../scripts/train_sentence_transformer_with_lora_example.py` (docstring covers when to use, hyperparams, QLoRA, gotchas).
@@ -80,6 +80,8 @@ Same applies to `CachedSpladeLoss`, `CachedGISTEmbedLoss`, and any other `Cached
 2. Token needs **write** permission. Regenerate from https://huggingface.co/settings/tokens.
 3. Repo either must exist and you have write access, or `hub_private_repo=True`/`False` is set so the library can create it.
 4. On HF Jobs: pass `secrets={"HF_TOKEN": "$HF_TOKEN"}` on the job submission.
+5. `409 Conflict` from `model.push_to_hub(...)`: the repo already exists and `exist_ok` defaults to `False`. Pass `exist_ok=True`, but `private=True` is then ignored for that existing repo, so confirm `HfApi().repo_info(repo_id).private` first (the templates refuse to push otherwise).
+6. `private=True is not supported for static Trackio Spaces` at the first checkpoint push: the run reports to Trackio and pushes from the Trainer with `hub_private_repo=True`. Set `trackio_static_space_id=False` (see `hf_jobs_execution.md`).
 
 ## Tracker (Trackio / W&B / TensorBoard) not logging
 
@@ -90,7 +92,8 @@ Same applies to `CachedSpladeLoss`, `CachedGISTEmbedLoss`, and any other `Cached
 - Trackio: confirm `pip install trackio` succeeded. No login step. Trackio uses your `HF_TOKEN` (set by `hf auth login` or the `HF_TOKEN` env var). On HF Jobs, `HF_TOKEN` must be in `secrets`.
 - W&B: confirm `wandb login` succeeded, or `WANDB_API_KEY` env var is set. On HF Jobs, `WANDB_API_KEY` must be in `secrets`.
 - `report_to` not set to the right tracker: `report_to="trackio"` (or `"wandb"`, or a list like `["trackio", "tensorboard"]`).
-- TensorBoard: check `logging_dir` (defaults to `output_dir/runs/<timestamp>`). Point TB at the parent.
+- TensorBoard: logs go to `output_dir/runs/<timestamp>_<host>`, or to `$TENSORBOARD_LOGGING_DIR` if set (`TrainingArguments` has had no `logging_dir` since transformers 5.16). Point TB at the parent.
+- Trackio: with `report_to="trackio"` it logs locally (transformers ≥ 5.6) to the project named by `project=` (default `"huggingface"`); look there with `trackio show --project huggingface`.
 
 ## Base model loads but `encode` produces garbage
 

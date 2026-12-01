@@ -2,9 +2,10 @@
 name: pytorch-lightning
 description: Deep learning framework (PyTorch Lightning / lightning package). Organize PyTorch code into LightningModules, configure Trainers for multi-GPU/TPU, implement data pipelines, callbacks, logging (W&B, TensorBoard, MLflow), distributed training (DDP, FSDP, DeepSpeed), for scalable neural network training.
 allowed-tools: Read Write Edit Bash
-license: Apache-2.0 license
-compatibility: Requires Python 3.10+ with lightning 2.6.6 and compatible PyTorch. CPU examples need no network after installation. CUDA/DDP/FSDP/DeepSpeed need suitable hardware; optional loggers require separate packages and online services need credentials/network.
+license: MIT
+compatibility: "local-tools — Requires Python 3.10+ with lightning 2.6.6 and compatible PyTorch. CPU examples need no network after installation. CUDA/DDP/FSDP/DeepSpeed need suitable hardware; optional loggers require separate packages and online services need credentials/network."
 metadata:
+  library-license: Apache-2.0
   version: "1.4"
   last-reviewed: "2026-10-01"
   skill-author: K-Dense Inc.

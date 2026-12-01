@@ -37,7 +37,7 @@ Run small LoRA fine-tuning jobs locally on Mac for smoke tests and quick iterati
 ```bash
 xcode-select --install
 python3 -m venv .venv && source .venv/bin/activate
-pip install -U "torch>=2.2" "transformers>=4.40" "trl>=0.12" "peft>=0.10" \
+pip install -U "torch>=2.6" "transformers>=5.0" "trl>=1.0" "peft>=0.18" \
     datasets accelerate safetensors huggingface_hub
 ```
 
@@ -83,12 +83,12 @@ class Cfg:
 cfg = Cfg()
 device = "mps" if torch.backends.mps.is_available() else "cpu"
 
-tokenizer = AutoTokenizer.from_pretrained(cfg.model_id, use_fast=True)
+tokenizer = AutoTokenizer.from_pretrained(cfg.model_id)
 if tokenizer.pad_token is None:
     tokenizer.pad_token = tokenizer.eos_token
 tokenizer.padding_side = "right"
 
-model = AutoModelForCausalLM.from_pretrained(cfg.model_id, torch_dtype=torch.float32)
+model = AutoModelForCausalLM.from_pretrained(cfg.model_id, dtype=torch.float32)
 model.to(device)
 model.config.use_cache = False
 
@@ -123,8 +123,8 @@ lora = LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, bias="none",
 sft_kwargs = dict(
     output_dir=cfg.out_dir, per_device_train_batch_size=1, gradient_accumulation_steps=8,
     learning_rate=2e-4, logging_steps=10, save_steps=200, save_total_limit=2,
-    gradient_checkpointing=True, report_to="none", fp16=False, bf16=False,
-    max_seq_length=cfg.max_seq_length, dataset_text_field="text",
+    report_to="none", fp16=False, bf16=False,  # TRL enables activation checkpointing by default
+    max_length=cfg.max_seq_length, dataset_text_field="text",
 )
 if cfg.max_steps > 0:
     sft_kwargs["max_steps"] = cfg.max_steps
@@ -184,8 +184,8 @@ BASE = os.environ.get("MODEL_ID", "Qwen/Qwen2.5-0.5B-Instruct")
 ADAPTER = os.environ.get("ADAPTER_DIR", "outputs/local-lora")
 device = "mps" if torch.backends.mps.is_available() else "cpu"
 
-tokenizer = AutoTokenizer.from_pretrained(BASE, use_fast=True)
-model = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.float32)
+tokenizer = AutoTokenizer.from_pretrained(BASE)
+model = AutoModelForCausalLM.from_pretrained(BASE, dtype=torch.float32)
 model.to(device)
 model = PeftModel.from_pretrained(model, ADAPTER)
 
@@ -208,7 +208,7 @@ For general training issues, see [troubleshooting.md](troubleshooting.md).
 | OOM / system instability | Reduce `MAX_SEQ_LENGTH`, use smaller model, set `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0` (caution) |
 | fp16 NaN / loss explosion | Keep `fp16=False` (default), lower learning rate |
 | LoRA "module not found" | Print `model.named_modules()` to find correct target names |
-| TRL TypeError on args | Check TRL version; script uses `SFTConfig` + `processing_class` (TRL ≥0.12) |
+| TRL TypeError on args | Check TRL version; script uses `SFTConfig(max_length=...)` + `processing_class` (TRL ≥1.0) |
 | Intel Mac | No MPS — use HF Jobs instead |
 
 **Common LoRA target modules by architecture:**

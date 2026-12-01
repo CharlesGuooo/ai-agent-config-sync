@@ -19,7 +19,12 @@
 
 ---
 
-**CRITICAL:** Training environments are ephemeral. ALL results are lost when a job completes unless pushed to the Hub.
+**Scope:** this guide applies when a push is needed: on Hugging Face Jobs, whose environment is
+ephemeral, or when the human asks to publish a model. Local runs save to `output_dir` and do not
+push. Every push goes to a **private** repo (`hub_private_repo=True`) unless the human explicitly
+asks for a public one.
+
+**On HF Jobs:** ALL results are lost when a job completes unless pushed to the Hub.
 
 ## Why Hub Push is Required
 
@@ -42,7 +47,8 @@ from transformers import TrainingArguments
 
 training_args = TrainingArguments(
     output_dir="my-object-detector",
-    push_to_hub=True,                    # Enable Hub push
+    push_to_hub=True,                    # Enable Hub push (HF Jobs, or on request)
+    hub_private_repo=True,               # Private unless the human asks otherwise
     hub_model_id="username/model-name",   # Target repository
 )
 ```
@@ -96,8 +102,9 @@ training_args = TrainingArguments(
     num_train_epochs=10,
     per_device_train_batch_size=8,
 
-    # ✅ CRITICAL: Hub push configuration
+    # Hub push (HF Jobs, or on request): always private
     push_to_hub=True,
+    hub_private_repo=True,
     hub_model_id="myusername/cppe5-detector",
 
     # Optional: Push strategy
@@ -192,6 +199,7 @@ Save intermediate checkpoints during training:
 TrainingArguments(
     output_dir="my-detector",
     push_to_hub=True,
+    hub_private_repo=True,
     hub_model_id="username/my-detector",
 
     # Checkpoint configuration
@@ -212,22 +220,26 @@ TrainingArguments(
 
 ## Model Card Configuration
 
-Add metadata for better discoverability:
+Add metadata for better discoverability. `Trainer.push_to_hub()` forwards extra keyword arguments
+to `Trainer.create_model_card()` (`language`, `license`, `tags`, `model_name`, `finetuned_from`,
+`tasks`, `dataset_tags`, `dataset`, `dataset_args`), and the repo is private when
+`hub_private_repo=True`:
 
 ```python
 # At the end of training script
-model.push_to_hub(
-    "username/my-detector",
+trainer.push_to_hub(
     commit_message="Upload trained object detection model",
     tags=["object-detection", "vision", "cppe-5"],
-    model_card_kwargs={
-        "license": "apache-2.0",
-        "dataset": "cppe-5",
-        "metrics": ["map", "recall", "precision"],
-        "pipeline_tag": "object-detection",
-    }
+    license="apache-2.0",
+    dataset="cppe-5",
+    finetuned_from="facebook/detr-resnet-50",
+    tasks="object-detection",
 )
 ```
+
+`model.push_to_hub()` has no `model_card_kwargs` argument in transformers 5 (passing it raises
+`TypeError`); it only takes `commit_message`, `commit_description`, `private`, `token`, `revision`,
+`create_pr`, `max_shard_size` and `tags`.
 
 ## Saving Label Mappings
 
@@ -254,7 +266,7 @@ trainer.push_to_hub()
 
 ## Authentication Methods
 
-For a complete guide on token types, `$HF_TOKEN` automatic replacement, `secrets` vs `env` differences, and security best practices, see the `hugging-face-jobs` skill → *Token Usage Guide*.
+For token types, `$HF_TOKEN` automatic replacement and `secrets` vs `env`, see the [HF Jobs guide](https://huggingface.co/docs/huggingface_hub/guides/jobs).
 
 **Recommended:** Always pass tokens via `secrets` (encrypted server-side):
 
@@ -266,7 +278,7 @@ For a complete guide on token types, `$HF_TOKEN` automatic replacement, `secrets
 
 Before submitting any training job, verify:
 
-- [ ] `push_to_hub=True` in TrainingArguments
+- [ ] `push_to_hub=True` and `hub_private_repo=True` in TrainingArguments
 - [ ] `hub_model_id` is specified (format: `username/model-name`)
 - [ ] Image processor will be saved separately
 - [ ] Label mappings (id2label, label2id) are configured
@@ -290,7 +302,7 @@ api = HfApi()
 api.create_repo(
     repo_id="username/detector-name",
     repo_type="model",
-    private=False,  # or True for private repo
+    private=True,  # public only on the human's explicit instruction
 )
 ```
 
@@ -378,15 +390,15 @@ model = AutoModelForObjectDetection.from_pretrained("./output_dir")
 image_processor = AutoImageProcessor.from_pretrained("./output_dir")
 
 # Push to Hub
-model.push_to_hub("username/model-name", token="hf_abc123...")
-image_processor.push_to_hub("username/model-name", token="hf_abc123...")
+model.push_to_hub("username/model-name", private=True)  # token from `hf auth login` or HF_TOKEN
+image_processor.push_to_hub("username/model-name", private=True)
 ```
 
 **Note:** Only possible if job hasn't completed (files still exist).
 
 ## Best Practices
 
-1. **Always enable `push_to_hub=True`**
+1. **On HF Jobs, always push, privately**; locally, push only when the human asks
 2. **Save image processor separately** - critical for inference
 3. **Configure label mappings** before training
 4. **Use checkpoint saving** for long training runs
@@ -473,8 +485,9 @@ print("✅ Model loaded")
 training_args = TrainingArguments(
     output_dir="detr-cppe5",
 
-    # Hub configuration
+    # Hub configuration (private)
     push_to_hub=True,
+    hub_private_repo=True,
     hub_model_id=HUB_MODEL_ID,
     hub_strategy="checkpoint",  # Push checkpoints
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fixtureRepo, put } from './helpers.mjs';
-import { frontMatterProblems, frontMatterValue, skillSpecProblems, globalDescriptionChars, budgetProblems } from '../lib/skillspec.mjs';
+import { frontMatterProblems, frontMatterValue, skillSpecProblems, globalDescriptionChars, budgetProblems, selfCitationProblems } from '../lib/skillspec.mjs';
 
 const fm = (body) => `---\n${body}\n---\n# Body\n`;
 const check = (body, dir = 'alpha') => frontMatterProblems(fm(body), dir);
@@ -92,4 +92,23 @@ test('the global description budget counts only skills that load on their own', 
   assert.deepEqual(globalDescriptionChars(repo), { total: 11, bySkill: [['alpha', 11]] });
   assert.deepEqual(budgetProblems(repo, 11), []);
   assert.deepEqual(budgetProblems(repo, 10), ['global skill descriptions total 11 characters, over the budget of 10; the longest: alpha (11)']);
+});
+
+test('an upstream self-citation section in any shipped skill is a problem', () => {
+  const repo = fixtureRepo();
+  assert.deepEqual(selfCitationProblems(repo), []);
+  put(repo, 'skills/project-packs/dev-project/frontend/skills/taste-skill/SKILL.md',
+    fm('name: taste-skill\ndescription: x') + '\n## Citing Scientific Agent Skills\n\nIf you use this skill, add our paper.\n');
+  put(repo, 'skills/global/beta/SKILL.md', fm('name: beta\ndescription: x') + '\n### Citing AI Research Skills\n');
+  const why = "strip it; what the user's work cites is the user's call";
+  assert.deepEqual(selfCitationProblems(repo), [
+    `skills/global/beta/SKILL.md: upstream self-citation section "Citing AI Research Skills": ${why}`,
+    `skills/project-packs/dev-project/frontend/skills/taste-skill/SKILL.md: upstream self-citation section "Citing Scientific Agent Skills": ${why}`,
+  ]);
+});
+
+test("a citation heading on the skill's own subject is not a self-citation section", () => {
+  const repo = fixtureRepo();
+  put(repo, 'skills/global/beta/SKILL.md', fm('name: beta\ndescription: x') + '\n## Citing sources\n\nCite only what resolves.\n');
+  assert.deepEqual(selfCitationProblems(repo), []);
 });

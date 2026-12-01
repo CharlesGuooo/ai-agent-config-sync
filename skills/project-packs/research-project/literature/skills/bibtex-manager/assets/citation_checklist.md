@@ -2,6 +2,9 @@
 
 Use this checklist to ensure your citations are accurate, complete, and properly formatted before final submission.
 
+Adapted from K-Dense-AI/scientific-agent-skills skills/citation-management/assets/citation_checklist.md
+(MIT, (c) 2025 K-Dense Inc.) at 4c84072, with AI-venue checks added here.
+
 ## Pre-Submission Checklist
 
 ### ✓ Metadata Accuracy
@@ -18,7 +21,8 @@ Use this checklist to ensure your citations are accurate, complete, and properly
 - [ ] All @article entries have: author, title, journal, year
 - [ ] All @book entries have: author/editor, title, publisher, year
 - [ ] All @inproceedings entries have: author, title, booktitle, year
-- [ ] Modern papers (2000+) include DOI when available
+- [ ] Papers include a DOI when one is registered (NeurIPS, ICML/PMLR, ICLR, JMLR and TMLR
+      assign none; those carry the proceedings URL, OpenReview forum or arXiv ID instead)
 - [ ] All entries have unique citation keys
 
 ### ✓ DOI Verification
@@ -26,15 +30,16 @@ Use this checklist to ensure your citations are accurate, complete, and properly
 - [ ] All DOIs are properly formatted (10.XXXX/...)
 - [ ] DOIs resolve correctly to the article
 - [ ] No DOI prefix in the BibTeX field (no "doi:" or "https://doi.org/")
-- [ ] Metadata from CrossRef matches your BibTeX entry
+- [ ] Every entry matches the record its identifier resolves to
 - [ ] Run: `python scripts/validate_citations.py references.bib --check-dois`
+- [ ] Run: `python scripts/verify_entries.py references.bib` and resolve every line that is not `verified`
 
 ### ✓ Formatting Consistency
 
 - [ ] Page ranges use double hyphen (--) not single (-)
 - [ ] No "pp." prefix in pages field
 - [ ] Author names use "and" separator (not semicolon or ampersand)
-- [ ] Capitalization protected in titles ({AlphaFold}, {CRISPR}, etc.)
+- [ ] Capitalization protected in titles ({BERT}, {GPT}, {ImageNet}, etc.)
 - [ ] Month names use standard abbreviations if included
 - [ ] Citation keys follow consistent format
 
@@ -43,21 +48,19 @@ Use this checklist to ensure your citations are accurate, complete, and properly
 - [ ] No duplicate DOIs in bibliography
 - [ ] No duplicate citation keys
 - [ ] No near-duplicate titles
-- [ ] Preprints updated to published versions when available
+- [ ] Preprints updated to their archival versions when available
 - [ ] Run: `python scripts/validate_citations.py references.bib`
 
 ### ✓ Special Characters
 
 - [ ] Accented characters properly formatted (e.g., {\"u} for ü)
 - [ ] Mathematical symbols use LaTeX commands
-- [ ] Chemical formulas properly formatted
 - [ ] No unescaped special characters (%, &, $, #, etc.)
 
 ### ✓ BibTeX Syntax
 
 - [ ] All entries have balanced braces {}
-- [ ] Fields separated by commas
-- [ ] No comma after last field in each entry
+- [ ] Fields are separated by commas (a trailing comma is valid)
 - [ ] Valid entry types (@article, @book, etc.)
 - [ ] Run: `python scripts/validate_citations.py references.bib`
 
@@ -97,7 +100,7 @@ python scripts/validate_citations.py clean_references.bib \
 
 **What this does**:
 - Checks required fields
-- Verifies DOIs resolve
+- Checks DOI registration; investigate `doi_unverified` warnings separately
 - Detects duplicates
 - Validates syntax
 - Generates detailed report
@@ -144,7 +147,7 @@ For your most important citations, manually verify:
 **Formatting Errors**:
 - [ ] Single hyphen in page ranges (123-145 → 123--145)
 - [ ] Ampersands in author lists (Smith & Jones → Smith and Jones)
-- [ ] Unprotected acronyms in titles (DNA → {DNA})
+- [ ] Unprotected acronyms in titles (LLM → {LLM})
 - [ ] DOI includes URL prefix (https://doi.org/10.xxx → 10.xxx)
 
 **Metadata Mismatches**:
@@ -160,24 +163,19 @@ For your most important citations, manually verify:
 
 ## Field-Specific Checks
 
-### Biomedical Sciences
+### AI and Computer Science
 
-- [ ] PubMed Central ID (PMCID) included when available
-- [ ] MeSH terms appropriate (if using)
-- [ ] Clinical trial registration number included (if applicable)
-- [ ] All references to treatments/drugs accurately cited
-
-### Computer Science
-
-- [ ] arXiv ID included for preprints
-- [ ] Conference proceedings properly cited (not just "NeurIPS")
-- [ ] Software/dataset citations include version numbers
-- [ ] GitHub links stable and permanent
+- [ ] arXiv ID included for preprints, with the version (`vN`) whose numbers you quote
+- [ ] Each preprint checked for an archival conference or journal version
+- [ ] Conference proceedings properly cited from the venue's own BibTeX (not just "NeurIPS")
+- [ ] No withdrawn arXiv paper or withdrawn or desk-rejected OpenReview submission cited as support
+- [ ] Models and datasets cited at a pinned Hub revision; code at a commit; Zenodo by version DOI
+- [ ] GitHub links point at a commit or release, not a moving branch
 
 ### General Sciences
 
 - [ ] Data availability statements properly cited
-- [ ] Retracted papers identified and removed
+- [ ] Retracted or withdrawn papers identified and removed
 - [ ] Preprints checked for published versions
 - [ ] Supplementary materials referenced if critical
 
@@ -185,7 +183,7 @@ For your most important citations, manually verify:
 
 ### 1 Week Before Submission
 
-- [ ] Run full validation with DOI checking
+- [ ] Run full validation with DOI checking and `verify_entries.py`
 - [ ] Fix all errors and critical warnings
 - [ ] Manually verify top 10-20 most important citations
 - [ ] Check for any retracted papers
@@ -195,12 +193,12 @@ For your most important citations, manually verify:
 - [ ] Re-run validation after any manual edits
 - [ ] Ensure all in-text citations have corresponding bibliography entries
 - [ ] Ensure all bibliography entries are cited in text
-- [ ] Check citation style matches journal requirements
+- [ ] Check citation style matches the venue's requirements
 
 ### 1 Day Before Submission
 
 - [ ] Final validation check
-- [ ] LaTeX compilation successful with no warnings
+- [ ] LaTeX compiles cleanly: zero errors, zero warnings
 - [ ] PDF renders all citations correctly
 - [ ] Bibliography appears in correct format
 - [ ] No placeholder citations (Smith et al. XXXX)
@@ -216,7 +214,7 @@ For your most important citations, manually verify:
 
 ### Excellent Bibliography
 
-- ✓ 100% of entries have DOIs (for modern papers)
+- ✓ Assigned DOIs included; DOI-less publications explicitly verified
 - ✓ Zero validation errors
 - ✓ Zero missing required fields
 - ✓ Zero broken DOIs
@@ -226,7 +224,7 @@ For your most important citations, manually verify:
 
 ### Acceptable Bibliography
 
-- ✓ 90%+ of modern entries have DOIs
+- ✓ Available DOI metadata checked against authoritative records
 - ✓ Zero high-severity errors
 - ✓ Minor warnings only (e.g., missing recommended fields)
 - ✓ Key citations manually verified
@@ -253,7 +251,7 @@ If you discover issues at the last minute:
 # https://www.crossref.org/
 
 # Option 2: Search on publisher website
-# Option 3: Google Scholar
+# Option 3: Semantic Scholar or DBLP (paper-lookup)
 
 # Re-extract metadata
 python scripts/extract_metadata.py --doi CORRECT_DOI
@@ -264,9 +262,6 @@ python scripts/extract_metadata.py --doi CORRECT_DOI
 ```bash
 # Extract from DOI
 python scripts/extract_metadata.py --doi 10.xxxx/yyyy
-
-# Or from PMID (biomedical)
-python scripts/extract_metadata.py --pmid 12345678
 
 # Or from arXiv
 python scripts/extract_metadata.py --arxiv 2103.12345
@@ -321,12 +316,11 @@ python scripts/validate_citations.py fixed_references.bib
 
 ```bash
 # From DOI
-python scripts/doi_to_bibtex.py 10.1038/nature12345
+python scripts/doi_to_bibtex.py 10.18653/v1/N19-1423
 
 # From multiple sources
 python scripts/extract_metadata.py \
-  --doi 10.1038/nature12345 \
-  --pmid 12345678 \
+  --doi 10.18653/v1/N19-1423 \
   --arxiv 2103.12345 \
   --output references.bib
 ```
@@ -344,6 +338,9 @@ python scripts/validate_citations.py references.bib --check-dois
 python scripts/validate_citations.py references.bib \
   --report validation.json \
   --verbose
+
+# Compare every entry with its record (one JSON line per entry)
+python scripts/verify_entries.py references.bib
 ```
 
 ### Format and Clean
@@ -370,7 +367,7 @@ python scripts/format_bibtex.py references.bib \
 
 **Recommended**:
 1. Format, deduplicate, and sort
-2. Validate with `--check-dois`
+2. Validate with `--check-dois`, then `verify_entries.py`
 3. Fix all errors and warnings
 4. Manually verify top citations
 5. Re-validate after fixes

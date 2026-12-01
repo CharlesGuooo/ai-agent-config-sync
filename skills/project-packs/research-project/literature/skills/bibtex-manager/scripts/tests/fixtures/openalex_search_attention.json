@@ -1,0 +1,123 @@
+{
+ "meta": {
+  "notice": "No API key, so this request shares one free daily budget ($0.10) with everyone on your network's IP address. Get a free key with its own $1/day at https://openalex.org/settings/api and add api_key=YOUR_KEY to your requests. An AI agent can get one for its user in one call: POST https://api.openalex.org/api-keys with {\"email\": \"<your user's email>\"}; we email them a link, and the key works once they click it. Docs for agents: https://help.openalex.org/llms.txt",
+  "count": 4026393,
+  "per_page": 3
+ },
+ "results": [
+  {
+   "id": "https://openalex.org/W2626778328",
+   "display_name": "Attention Is All You Need",
+   "publication_year": 2017,
+   "doi": "https://doi.org/10.48550/arxiv.1706.03762",
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Ashish Vaswani"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Noam Shazeer"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Niki Parmar"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jakob Uszkoreit"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Llion Jones"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Aidan N. Gomez"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Łukasz Kaiser"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Illia Polosukhin"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W3163652268",
+   "display_name": "Attention Is All You Need In Speech Separation",
+   "publication_year": 2021,
+   "doi": "https://doi.org/10.1109/icassp39728.2021.9413901",
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Cem Subakan"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Mirco Ravanelli"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Samuele Cornell"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Mirko Bronzi"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Jianyuan Zhong"
+     }
+    }
+   ]
+  },
+  {
+   "id": "https://openalex.org/W2997150500",
+   "display_name": "Channel Attention Is All You Need for Video Frame Interpolation",
+   "publication_year": 2020,
+   "doi": "https://doi.org/10.1609/aaai.v34i07.6693",
+   "authorships": [
+    {
+     "author": {
+      "display_name": "Myungsub Choi"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Heewon Kim"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Bohyung Han"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Ning Xu"
+     }
+    },
+    {
+     "author": {
+      "display_name": "Kyoung Mu Lee"
+     }
+    }
+   ]
+  }
+ ]
+}

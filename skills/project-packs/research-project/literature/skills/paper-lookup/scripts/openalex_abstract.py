@@ -11,7 +11,7 @@ Reads a single work object, a list of works, or a `/works` list response
 reconstructed abstract, plus a per-work note when the abstract could not be
 rebuilt.
 
-    curl -s "https://api.openalex.org/works/doi:10.7717/peerj.4375" | python3 openalex_abstract.py -
+    python3 openalex_abstract.py work.json  # a saved response from api.openalex.org
     python3 openalex_abstract.py results.json --text-only
 """
 
@@ -117,7 +117,7 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "Reconstruct readable abstracts from OpenAlex abstract_inverted_index payloads."
         ),
-        epilog='curl -s "https://api.openalex.org/works/doi:10.7717/peerj.4375" | %(prog)s -',
+        epilog='%(prog)s work.json  (a response saved from api.openalex.org; - reads stdin)',
     )
     parser.add_argument("source", help="path to an OpenAlex JSON payload, or - for stdin")
     parser.add_argument("-o", "--output", help="write JSON here instead of stdout")

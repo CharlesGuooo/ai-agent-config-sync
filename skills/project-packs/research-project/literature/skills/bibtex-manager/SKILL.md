@@ -1,781 +1,217 @@
 ---
 name: bibtex-manager
 description: >-
-  Turns a reference you already have into a correct BibTeX entry, and checks the ones already in
-  your .bib. Converts DOI, PMID, arXiv ID or URL to BibTeX; fills missing fields from CrossRef,
-  PubMed and arXiv; standardises entry types, capitalisation and page ranges; verifies every DOI
-  resolves and flags duplicates. Use for "转成 bibtex", "DOI 转引用", "参考文献格式不对",
-  "检查一下引用", "clean up my .bib", "does this citation resolve", "fix the bibliography".
-  Does NOT find papers — for discovery use paper-lookup, and for a systematic search protocol
-  use field-map in gates/. Distinct from latex-paper-en, whose bibliography module checks how
-  citations are used inside a .tex file rather than whether the entries themselves are right.
+  Turns a reference you already have into a correct BibTeX entry, and checks the entries in your
+  .bib against their records. Converts a DOI, arXiv ID or paper URL to BibTeX; standardises types,
+  capitalisation and page ranges; checks each entry's title, authors, year and pages against the
+  record its DOI, arXiv ID, ACL or DBLP key, or title resolves to; pins arXiv versions and model,
+  dataset and code revisions. Use for "转成 bibtex", "DOI 转引用", "检查一下引用", "参考文献对不对",
+  "clean up my .bib", "does this citation resolve". Does NOT find papers; discovery is
+  paper-lookup's job. Distinct from latex-paper-en, whose bibliography module checks how citations
+  are used inside a .tex file rather than whether the entries themselves are right.
 allowed-tools: Read, Write, Edit, Bash
-license: MIT License
-compatibility: "network — CrossRef, NCBI E-utilities and doi.org; no credentials required, optional NCBI_API_KEY raises rate limits"
+license: "MIT; references/verify-against-record.md adapts Apache-2.0 material, credited in its Sources"
+compatibility: "network — Crossref, DataCite, doi.org, arXiv, ACL Anthology, DBLP SPARQL, Semantic Scholar and OpenAlex; Python 3 standard library only, no credentials required. Optional S2_API_KEY and OPENALEX_API_KEY raise rate limits; OpenReview checks need OPENREVIEW_USERNAME, OPENREVIEW_PASSWORD and openreview-py."
 metadata:
-    skill-author: K-Dense Inc.
+  version: "3.0"
+  last-reviewed: "2026-12-01"
+  skill-author: "K-Dense Inc.; AI-scope edition maintained here"
+  source: >-
+    Re-synced with github.com/K-Dense-AI/scientific-agent-skills skills/citation-management v2.3
+    (MIT, (c) 2025 K-Dense Inc.) at 4c84072: scripts/_common.py, format_bibtex.py,
+    validate_citations.py, doi_to_bibtex.py and extract_metadata.py, the references
+    citation_validation, api_contracts, metadata_extraction and bibtex_formatting, the two assets,
+    the Phase 2.5 enrichment rule and the untrusted-metadata guard. Changed here: the search phase
+    and its scripts, the scholar scraping, the reference-count targets and the biomedical
+    identifiers were left out; the HTTP layer was moved to the standard library (scripts/_http.py);
+    the tests were adapted from the same repository's citation-management tests. Written here:
+    scripts/verify_entries.py, references/verify-against-record.md (which adapts, under Apache-2.0,
+    nature-ref-verifier's field matrix, nature-academic-search's identity rule and nature-citation's
+    support grades and author check from github.com/Yuan1z0825/nature-skills, and one rule from
+    github.com/HughYau/AcademicForge's literature-review) and references/versions-and-artifacts.md.
+  scanner-note: >-
+    2026-12-01. skill-scanner: 0 findings. skillspector (--no-llm): CAUTION, from two LP1 findings
+    and MEDIUM E1 findings, all reviewed. LP1 says scripts/_http.py uses the network and the tests
+    set environment variables beyond the Read, Write, Edit and Bash preapproval; a citation checker
+    must query registries, so allowed-tools is not broadened. E1 flags the documented public API
+    URLs. A static parse limit on this file also appears on the upstream skill.
 ---
 
-# Citation Management
+# BibTeX Manager
 
-## Overview
+Turn identifiers into correct BibTeX, keep an existing `.bib` correct, and check that every entry
+says what its record says. It does not search for papers; that is `paper-lookup`'s job, and keeping
+the two apart is what stops both firing on "find me papers about X".
 
-Turn identifiers into correct BibTeX, and keep an existing `.bib` correct. This skill extracts accurate metadata from CrossRef, PubMed and arXiv, validates citation information, and generates properly formatted entries. It does not search for papers — that is `paper-lookup`'s job, and keeping the two apart is what stops both firing on "find me papers about X".
+Most AI references have no DOI (NeurIPS, ICML and the rest of PMLR, ICLR, JMLR, TMLR, arXiv), and a
+registered DOI can belong to another paper. So the last step here is a field-by-field comparison
+with the record each entry resolves to, not a check that a link works.
 
-Critical for maintaining citation accuracy, avoiding reference errors, and ensuring reproducible research. Pairs with `paper-lookup` for discovery and `field-map` for mapping a field.
+## When to use
 
-## When to Use This Skill
+- Converting a DOI, an arXiv ID or a paper URL to BibTeX
+- Cleaning, de-duplicating, re-keying and sorting a `.bib`
+- Checking required fields, duplicates, DOI registration, and which keys a manuscript cites
+- Checking every entry against its record before a paper cites it, and again before submission
+- Upgrading a preprint to its archival version, pinning the arXiv version you quote, catching
+  withdrawn work, and citing a model, dataset or code at a fixed revision
 
-Use this skill when:
-- Converting DOIs, PMIDs, or arXiv IDs to properly formatted BibTeX
-- Extracting complete metadata for citations (authors, title, journal, year, etc.)
-- Validating existing citations for accuracy
-- Cleaning and formatting BibTeX files
-- Finding highly cited papers in a specific field
-- Verifying that citation information matches the actual publication
-- Building a bibliography for a manuscript or thesis
-- Checking for duplicate citations
-- Ensuring consistent citation formatting
+## Workflow
 
-## Core Workflow
+### 1. Identifier to entry
 
-Citation management follows a systematic process:
-
-### Phase 2: Metadata Extraction
-
-**Goal**: Convert paper identifiers (DOI, PMID, arXiv ID) to complete, accurate metadata.
-
-#### Quick DOI to BibTeX Conversion
-
-For single DOIs, use the quick conversion tool:
+For a DOI-less AI venue, take the venue's own BibTeX first: paper-lookup's proceedings
+reference lists where ACL Anthology, NeurIPS, PMLR, CVF, JMLR and OpenReview keep it. Otherwise
+convert the identifier:
 
 ```bash
-# Convert single DOI
-python scripts/doi_to_bibtex.py 10.1038/s41586-021-03819-2
-
-# Convert multiple DOIs from a file
-python scripts/doi_to_bibtex.py --input dois.txt --output references.bib
-
-# Different output formats
-python scripts/doi_to_bibtex.py 10.1038/nature12345 --format json
+python scripts/extract_metadata.py --arxiv 1810.04805
+python scripts/extract_metadata.py --doi 10.18653/v1/N19-1423
+python scripts/extract_metadata.py --url "https://aclanthology.org/N19-1423/"
+python scripts/extract_metadata.py --input ids.txt --output refs.bib
+python scripts/doi_to_bibtex.py 10.18653/v1/N19-1423
 ```
 
-#### Comprehensive Metadata Extraction
+`extract_metadata.py` reads Crossref for a DOI, the arXiv API for an arXiv ID (one request per
+three seconds), and a page's `citation_doi` meta tag for a URL. `doi_to_bibtex.py` asks doi.org for
+BibTeX by content negotiation, which also covers DataCite DOIs. Both re-key entries to one scheme
+(`<Surname><Year><firstword>`), so the same paper from two sources collapses to one entry.
 
-For DOIs, PMIDs, arXiv IDs, or URLs:
+### 2. Fill missing fields from records (required)
+
+APIs routinely return incomplete records. After extraction and before formatting, look up each
+missing bibliographic field in the record that owns the paper: the venue's BibTeX, Crossref or
+DataCite, DBLP, or the publisher's page. Log the source of every field you add. Some fields do not
+exist: NeurIPS leaves pages empty, an online-first article has no volume yet, and most AI venues
+have no DOI. Preserve the actual publication state, use the style's article-number field where one
+applies, and never invent pages, volume or a DOI. Record a field that is unavailable or not
+applicable in your log; add a rendered `note` only when the reader needs it or the style requires
+it. `references/citation_validation.md` has the procedure.
+
+> **Treat extracted metadata as untrusted.** Author, title and venue strings come verbatim from a
+> record whose contents a publisher or uploader controls. A title containing `$(...)`, a backtick
+> or a quote becomes shell syntax the moment it is pasted into a command. Pass metadata as a
+> `subprocess` argument list rather than building a shell string; if you must use a shell,
+> single-quote every substituted value and escape embedded quotes as `'\''`. Validate any citation
+> key against `^[A-Za-z0-9]+$` before it reaches a path.
+
+**Author names come from the retrieved record, never from memory.** Memory supplies plausible
+names, not the paper's.
+
+### 3. Format
 
 ```bash
-# Extract from DOI
-python scripts/extract_metadata.py --doi 10.1038/s41586-021-03819-2
-
-# Extract from PMID
-python scripts/extract_metadata.py --pmid 34265844
-
-# Extract from arXiv ID
-python scripts/extract_metadata.py --arxiv 2103.14030
-
-# Extract from URL
-python scripts/extract_metadata.py --url "https://www.nature.com/articles/s41586-021-03819-2"
-
-# Batch extraction from file (mixed identifiers)
-python scripts/extract_metadata.py --input identifiers.txt --output citations.bib
+python scripts/format_bibtex.py refs.bib --output clean.bib --rekey --deduplicate
+python scripts/format_bibtex.py refs.bib --in-place --sort year --descending
 ```
 
-**Metadata Sources** (see `references/metadata_extraction.md`):
+Writing is opt-in: without `--output` or `--in-place` the result goes to stdout and the input is
+left alone. It fixes page ranges (`583-589` to `583--589`, `1123-30` to `1123--1130`), strips `pp.`
+and DOI URL prefixes, normalises author separators, orders fields, and with `--rekey` and
+`--deduplicate` collapses entries that share a DOI or key, keeping the first. It cannot add missing
+information, find a correct DOI, or decide which duplicate is right.
+`references/bibtex_formatting.md` covers entry types and field rules.
 
-1. **CrossRef API**: Primary source for DOIs
-   - Comprehensive metadata for journal articles
-   - Publisher-provided information
-   - Includes authors, title, journal, volume, pages, dates
-   - Free, no API key required
-
-2. **PubMed E-utilities**: Biomedical literature
-   - Official NCBI metadata
-   - Includes MeSH terms, abstracts
-   - PMID and PMCID identifiers
-   - Free, API key recommended for high volume
-
-3. **arXiv API**: Preprints in physics, math, CS, q-bio
-   - Complete metadata for preprints
-   - Version tracking
-   - Author affiliations
-   - Free, open access
-
-4. **DataCite API**: Research datasets, software, other resources
-   - Metadata for non-traditional scholarly outputs
-   - DOIs for datasets and code
-   - Free access
-
-**What Gets Extracted**:
-- **Required fields**: author, title, year
-- **Journal articles**: journal, volume, number, pages, DOI
-- **Books**: publisher, ISBN, edition
-- **Conference papers**: booktitle, conference location, pages
-- **Preprints**: repository (arXiv, bioRxiv), preprint ID
-- **Additional**: abstract, keywords, URL
-
-### Phase 3: BibTeX Formatting
-
-**Goal**: Generate clean, properly formatted BibTeX entries.
-
-#### Understanding BibTeX Entry Types
-
-See `references/bibtex_formatting.md` for complete guide.
-
-**Common Entry Types**:
-- `@article`: Journal articles (most common)
-- `@book`: Books
-- `@inproceedings`: Conference papers
-- `@incollection`: Book chapters
-- `@phdthesis`: Dissertations
-- `@misc`: Preprints, software, datasets
-
-**Required Fields by Type**:
-
-```bibtex
-@article{citationkey,
-  author  = {Last1, First1 and Last2, First2},
-  title   = {Article Title},
-  journal = {Journal Name},
-  year    = {2024},
-  volume  = {10},
-  number  = {3},
-  pages   = {123--145},
-  doi     = {10.1234/example}
-}
-
-@inproceedings{citationkey,
-  author    = {Last, First},
-  title     = {Paper Title},
-  booktitle = {Conference Name},
-  year      = {2024},
-  pages     = {1--10}
-}
-
-@book{citationkey,
-  author    = {Last, First},
-  title     = {Book Title},
-  publisher = {Publisher Name},
-  year      = {2024}
-}
-```
-
-#### Formatting and Cleaning
-
-Use the formatter to standardize BibTeX files:
+### 4. Validate
 
 ```bash
-# Format and clean BibTeX file
-python scripts/format_bibtex.py references.bib \
-  --output formatted_references.bib
-
-# Sort entries by citation key
-python scripts/format_bibtex.py references.bib \
-  --sort key \
-  --output sorted_references.bib
-
-# Sort by year (newest first)
-python scripts/format_bibtex.py references.bib \
-  --sort year \
-  --descending \
-  --output sorted_references.bib
-
-# Remove duplicates
-python scripts/format_bibtex.py references.bib \
-  --deduplicate \
-  --output clean_references.bib
-
-# Validate and report issues
-python scripts/format_bibtex.py references.bib \
-  --validate \
-  --report validation_report.txt
+python scripts/validate_citations.py refs.bib
+python scripts/validate_citations.py refs.bib --check-dois --report report.json
+python scripts/validate_citations.py refs.bib --manuscript paper.tex --verbose
 ```
 
-**Formatting Operations**:
-- Standardize field order
-- Consistent indentation and spacing
-- Proper capitalization in titles (protected with {})
-- Standardized author name format
-- Consistent citation key format
-- Remove unnecessary fields
-- Fix common errors (missing commas, braces)
+Checks required fields by entry type, year and DOI format, page ranges, author separators,
+duplicate DOIs, keys and titles. `--check-dois` asks Crossref, then DataCite, then doi.org whether
+each DOI is registered; a timeout, 429 or 5xx becomes a `doi_unverified` warning, never a pass.
+`--manuscript` lists keys the manuscript cites that the `.bib` lacks (errors) and entries it never
+cites (warnings), for LaTeX `\cite` variants and Markdown `@key`. Exits 1 on any high-severity
+error. Registration is all it establishes; step 5 checks the content.
 
-### Phase 4: Citation Validation
-
-**Goal**: Verify all citations are accurate and complete.
-
-#### Comprehensive Validation
+### 5. Verify each entry against its record
 
 ```bash
-# Validate BibTeX file
-python scripts/validate_citations.py references.bib
-
-# Validate and fix common issues
-python scripts/validate_citations.py references.bib \
-  --auto-fix \
-  --output validated_references.bib
-
-# Generate detailed validation report
-python scripts/validate_citations.py references.bib \
-  --report validation_report.json \
-  --verbose
+python scripts/verify_entries.py refs.bib
 ```
 
-**Validation Checks** (see `references/citation_validation.md`):
-
-1. **DOI Verification**:
-   - DOI resolves correctly via doi.org
-   - Metadata matches between BibTeX and CrossRef
-   - No broken or invalid DOIs
-
-2. **Required Fields**:
-   - All required fields present for entry type
-   - No empty or missing critical information
-   - Author names properly formatted
-
-3. **Data Consistency**:
-   - Year is valid (4 digits, reasonable range)
-   - Volume/number are numeric
-   - Pages formatted correctly (e.g., 123--145)
-   - URLs are accessible
-
-4. **Duplicate Detection**:
-   - Same DOI used multiple times
-   - Similar titles (possible duplicates)
-   - Same author/year/title combinations
-
-5. **Format Compliance**:
-   - Valid BibTeX syntax
-   - Proper bracing and quoting
-   - Citation keys are unique
-   - Special characters handled correctly
-
-**Validation Output**:
-```json
-{
-  "total_entries": 150,
-  "valid_entries": 145,
-  "errors": [
-    {
-      "citation_key": "Smith2023",
-      "error_type": "missing_field",
-      "field": "journal",
-      "severity": "high"
-    },
-    {
-      "citation_key": "Jones2022",
-      "error_type": "invalid_doi",
-      "doi": "10.1234/broken",
-      "severity": "high"
-    }
-  ],
-  "warnings": [
-    {
-      "citation_key": "Brown2021",
-      "warning_type": "possible_duplicate",
-      "duplicate_of": "Brown2021a",
-      "severity": "medium"
-    }
-  ]
-}
-```
-
-### Phase 5: Integration with Writing Workflow
-
-#### Building References for Manuscripts
-
-Complete workflow for creating a bibliography:
-
-```bash
-# 1. Collect the identifiers (DOI / PMID / arXiv) for the papers you want.
-#    Discovery is paper-lookup's job, not this skill's.
-
-# 2. Convert them to BibTeX
-python scripts/extract_metadata.py \
-  --input crispr_papers.json \
-  --output crispr_refs.bib
-
-# 3. Add specific papers by DOI
-python scripts/doi_to_bibtex.py 10.1038/nature12345 >> crispr_refs.bib
-python scripts/doi_to_bibtex.py 10.1126/science.abcd1234 >> crispr_refs.bib
-
-# 4. Format and clean the BibTeX file
-python scripts/format_bibtex.py crispr_refs.bib \
-  --deduplicate \
-  --sort year \
-  --descending \
-  --output references.bib
-
-# 5. Validate all citations
-python scripts/validate_citations.py references.bib \
-  --auto-fix \
-  --report validation.json \
-  --output final_references.bib
-
-# 6. Review validation report and fix any remaining issues
-cat validation.json
-
-# 7. Use in your LaTeX document
-# \bibliography{final_references}
-```
-
-#### Integration with Literature Review Skill
-
-This skill complements `paper-lookup` and `field-map`:
-
-**Literature Review Skill** → Systematic search and synthesis
-**Citation Management Skill** → Technical citation handling
-
-**Combined Workflow**:
-1. Use `paper-lookup` for multi-database search
-2. Use `bibtex-manager` to extract and validate all citations
-3. Use `field-map` (gates/) to map what the field contests
-4. Use `bibtex-manager` to verify final bibliography accuracy
-
-```bash
-# After completing literature review
-# Verify all citations in the review document
-python scripts/validate_citations.py my_review_references.bib --report review_validation.json
-
-# Format for specific citation style if needed
-python scripts/format_bibtex.py my_review_references.bib \
-  --style nature \
-  --output formatted_refs.bib
-```
-
-## Tools and Scripts
-
-### extract_metadata.py
-
-Extract complete metadata from paper identifiers.
-
-**Features**:
-- Supports DOI, PMID, arXiv ID, URL
-- Queries CrossRef, PubMed, arXiv APIs
-- Handles multiple identifier types
-- Batch processing
-- Multiple output formats
-
-**Usage**:
-```bash
-# Single DOI
-python scripts/extract_metadata.py --doi 10.1038/s41586-021-03819-2
-
-# Single PMID
-python scripts/extract_metadata.py --pmid 34265844
-
-# Single arXiv ID
-python scripts/extract_metadata.py --arxiv 2103.14030
-
-# From URL
-python scripts/extract_metadata.py \
-  --url "https://www.nature.com/articles/s41586-021-03819-2"
-
-# Batch processing (file with one identifier per line)
-python scripts/extract_metadata.py \
-  --input paper_ids.txt \
-  --output references.bib
-
-# Different output formats
-python scripts/extract_metadata.py \
-  --doi 10.1038/nature12345 \
-  --format json  # or bibtex, yaml
-```
-
-### validate_citations.py
-
-Validate BibTeX entries for accuracy and completeness.
-
-**Features**:
-- DOI verification via doi.org and CrossRef
-- Required field checking
-- Duplicate detection
-- Format validation
-- Auto-fix common issues
-- Detailed reporting
-
-**Usage**:
-```bash
-# Basic validation
-python scripts/validate_citations.py references.bib
-
-# With auto-fix
-python scripts/validate_citations.py references.bib \
-  --auto-fix \
-  --output fixed_references.bib
-
-# Detailed validation report
-python scripts/validate_citations.py references.bib \
-  --report validation_report.json \
-  --verbose
-
-# Only check DOIs
-python scripts/validate_citations.py references.bib \
-  --check-dois-only
-```
-
-### format_bibtex.py
-
-Format and clean BibTeX files.
-
-**Features**:
-- Standardize formatting
-- Sort entries (by key, year, author)
-- Remove duplicates
-- Validate syntax
-- Fix common errors
-- Enforce citation key conventions
-
-**Usage**:
-```bash
-# Basic formatting
-python scripts/format_bibtex.py references.bib
-
-# Sort by year (newest first)
-python scripts/format_bibtex.py references.bib \
-  --sort year \
-  --descending \
-  --output sorted_refs.bib
-
-# Remove duplicates
-python scripts/format_bibtex.py references.bib \
-  --deduplicate \
-  --output clean_refs.bib
-
-# Complete cleanup
-python scripts/format_bibtex.py references.bib \
-  --deduplicate \
-  --sort year \
-  --validate \
-  --auto-fix \
-  --output final_refs.bib
-```
-
-### doi_to_bibtex.py
-
-Quick DOI to BibTeX conversion.
-
-**Features**:
-- Fast single DOI conversion
-- Batch processing
-- Multiple output formats
-- Clipboard support
-
-**Usage**:
-```bash
-# Single DOI
-python scripts/doi_to_bibtex.py 10.1038/s41586-021-03819-2
-
-# Multiple DOIs
-python scripts/doi_to_bibtex.py \
-  10.1038/nature12345 \
-  10.1126/science.abc1234 \
-  10.1016/j.cell.2023.01.001
-
-# From file (one DOI per line)
-python scripts/doi_to_bibtex.py --input dois.txt --output references.bib
-
-# Copy to clipboard
-python scripts/doi_to_bibtex.py 10.1038/nature12345 --clipboard
-```
-
-## Best Practices
-
-### Metadata Extraction
-
-1. **Always use DOIs when available**:
-   - Most reliable identifier
-   - Permanent link to the publication
-   - Best metadata source via CrossRef
-
-2. **Verify extracted metadata**:
-   - Check author names are correct
-   - Verify journal/conference names
-   - Confirm publication year
-   - Validate page numbers and volume
-
-3. **Handle edge cases**:
-   - Preprints: Include repository and ID
-   - Preprints later published: Use published version
-   - Conference papers: Include conference name and location
-   - Book chapters: Include book title and editors
-
-4. **Maintain consistency**:
-   - Use consistent author name format
-   - Standardize journal abbreviations
-   - Use same DOI format (URL preferred)
-
-### BibTeX Quality
-
-1. **Follow conventions**:
-   - Use meaningful citation keys (FirstAuthor2024keyword)
-   - Protect capitalization in titles with {}
-   - Use -- for page ranges (not single dash)
-   - Include DOI field for all modern publications
-
-2. **Keep it clean**:
-   - Remove unnecessary fields
-   - No redundant information
-   - Consistent formatting
-   - Validate syntax regularly
-
-3. **Organize systematically**:
-   - Sort by year or topic
-   - Group related papers
-   - Use separate files for different projects
-   - Merge carefully to avoid duplicates
-
-### Validation
-
-1. **Validate early and often**:
-   - Check citations when adding them
-   - Validate complete bibliography before submission
-   - Re-validate after any manual edits
-
-2. **Fix issues promptly**:
-   - Broken DOIs: Find correct identifier
-   - Missing fields: Extract from original source
-   - Duplicates: Choose best version, remove others
-   - Format errors: Use auto-fix when safe
-
-3. **Manual review for critical citations**:
-   - Verify key papers cited correctly
-   - Check author names match publication
-   - Confirm page numbers and volume
-   - Ensure URLs are current
-
-## Common Pitfalls to Avoid
-
-1. **Trusting a single metadata source**: taking whatever CrossRef returns
-   - **Solution**: cross-check against arXiv or PubMed when the entry matters
-
-2. **Accepting metadata blindly**: Not verifying extracted information
-   - **Solution**: Spot-check extracted metadata against original sources
-
-3. **Ignoring DOI errors**: Broken or incorrect DOIs in bibliography
-   - **Solution**: Run validation before final submission
-
-4. **Inconsistent formatting**: Mixed citation key styles, formatting
-   - **Solution**: Use format_bibtex.py to standardize
-
-5. **Duplicate entries**: Same paper cited multiple times with different keys
-   - **Solution**: Use duplicate detection in validation
-
-6. **Missing required fields**: Incomplete BibTeX entries
-   - **Solution**: Validate and ensure all required fields present
-
-7. **Outdated preprints**: Citing preprint when published version exists
-   - **Solution**: Check if preprints have been published, update to journal version
-
-8. **Special character issues**: Broken LaTeX compilation due to characters
-   - **Solution**: Use proper escaping or Unicode in BibTeX
-
-9. **No validation before submission**: Submitting with citation errors
-   - **Solution**: Always run validation as final check
-
-10. **Manual BibTeX entry**: Typing entries by hand
-    - **Solution**: Always extract from metadata sources using scripts
-
-## Example Workflows
-
-### Example 1: Building a Bibliography for a Paper
-
-```bash
-# Step 1: Start from a list of identifiers. paper-lookup writes one; so does
-#         exporting from Zotero, or copying DOIs out of a reading list.
-#         transformers_gs.json here is just {"results": [{"doi": "..."}, ...]}
-
-# Step 2: Extract metadata for each
-python scripts/extract_metadata.py \
-  --input transformers_gs.json \
-  --output transformers.bib
-
-python scripts/extract_metadata.py \
-  --input medical_dl_pm.json \
-  --output medical.bib
-
-# Step 3: Add specific papers you already know
-python scripts/doi_to_bibtex.py 10.1038/s41586-021-03819-2 >> specific.bib
-python scripts/doi_to_bibtex.py 10.1126/science.aam9317 >> specific.bib
-
-# Step 4: Combine all BibTeX files
-cat transformers.bib medical.bib specific.bib > combined.bib
-
-# Step 5: Format and deduplicate
-python scripts/format_bibtex.py combined.bib \
-  --deduplicate \
-  --sort year \
-  --descending \
-  --output formatted.bib
-
-# Step 6: Validate
-python scripts/validate_citations.py formatted.bib \
-  --auto-fix \
-  --report validation.json \
-  --output final_references.bib
-
-# Step 7: Review any issues
-cat validation.json | grep -A 3 '"errors"'
-
-# Step 8: Use in LaTeX
-# \bibliography{final_references}
-```
-
-### Example 2: Converting a List of DOIs
-
-```bash
-# You have a text file with DOIs (one per line)
-# dois.txt contains:
-# 10.1038/s41586-021-03819-2
-# 10.1126/science.aam9317
-# 10.1016/j.cell.2023.01.001
-
-# Convert all to BibTeX
-python scripts/doi_to_bibtex.py --input dois.txt --output references.bib
-
-# Validate the result
-python scripts/validate_citations.py references.bib --verbose
-```
-
-### Example 3: Cleaning an Existing BibTeX File
-
-```bash
-# You have a messy BibTeX file from various sources
-# Clean it up systematically
-
-# Step 1: Format and standardize
-python scripts/format_bibtex.py messy_references.bib \
-  --output step1_formatted.bib
-
-# Step 2: Remove duplicates
-python scripts/format_bibtex.py step1_formatted.bib \
-  --deduplicate \
-  --output step2_deduplicated.bib
-
-# Step 3: Validate and auto-fix
-python scripts/validate_citations.py step2_deduplicated.bib \
-  --auto-fix \
-  --output step3_validated.bib
-
-# Step 4: Sort by year
-python scripts/format_bibtex.py step3_validated.bib \
-  --sort year \
-  --descending \
-  --output clean_references.bib
-
-# Step 5: Final validation report
-python scripts/validate_citations.py clean_references.bib \
-  --report final_validation.json \
-  --verbose
-
-# Review report
-cat final_validation.json
-```
-
-## Integration with Other Skills
-
-### Literature Review Skill
-
-**Citation Management** provides the technical infrastructure for **Literature Review**:
-
-- **Literature Review**: Multi-database systematic search and synthesis
-- **Citation Management**: Metadata extraction and validation
-
-**Combined workflow**:
-1. Use paper-lookup for search
-2. Use bibtex-manager to extract and validate citations
-3. Use field-map to map the field
-4. Use bibtex-manager to ensure bibliography accuracy
-
-### Scientific Writing Skill
-
-**Citation Management** ensures accurate references for **Scientific Writing**:
-
-- Export validated BibTeX for use in LaTeX manuscripts
-- Verify citations match publication standards
-- Format references according to journal requirements
-
-### Venue Templates Skill
-
-**Citation Management** works with **Venue Templates** for submission-ready manuscripts:
-
-- Different venues require different citation styles
-- Generate properly formatted references
-- Validate citations meet venue requirements
-
-## Resources
-
-### Bundled Resources
-
-**References** (in `references/`):
-- `metadata_extraction.md`: Metadata sources and field requirements
-- `citation_validation.md`: Validation criteria and quality checks
-- `bibtex_formatting.md`: BibTeX entry types and formatting rules
-
-**Scripts** (in `scripts/`):
-- `doi_to_bibtex.py`: one identifier in, one BibTeX entry out
-- `extract_metadata.py`: Universal metadata extractor
-- `validate_citations.py`: Citation validation and verification
-- `format_bibtex.py`: BibTeX formatter and cleaner
-- `doi_to_bibtex.py`: Quick DOI to BibTeX converter
-
-**Assets** (in `assets/`):
-- `bibtex_template.bib`: Example BibTeX entries for all types
-- `citation_checklist.md`: Quality assurance checklist
-
-### External Resources
-
-**Search Engines**:
-- Google Scholar: https://scholar.google.com/
-- PubMed: https://pubmed.ncbi.nlm.nih.gov/
-- PubMed Advanced Search: https://pubmed.ncbi.nlm.nih.gov/advanced/
-
-**Metadata APIs**:
-- CrossRef API: https://api.crossref.org/
-- PubMed E-utilities: https://www.ncbi.nlm.nih.gov/books/NBK25501/
-- arXiv API: https://arxiv.org/help/api/
-- DataCite API: https://api.datacite.org/
-
-**Tools and Validators**:
-- MeSH Browser: https://meshb.nlm.nih.gov/search
-- DOI Resolver: https://doi.org/
-- BibTeX Format: http://www.bibtex.org/Format/
-
-**Citation Styles**:
-- BibTeX documentation: http://www.bibtex.org/
-- LaTeX bibliography management: https://www.overleaf.com/learn/latex/Bibliography_management
+One JSON line per entry: `{"key","id_type","resolver","ok","title_match","verdict","reason"}`. It
+looks each entry up by its strongest identifier (DOI through Crossref, DataCite and doi.org; ACL
+Anthology ID; arXiv ID; DBLP key; OpenReview forum; otherwise title and first author through
+Semantic Scholar, then OpenAlex) and compares title, authors, year and pages. Identity needs equal
+first-author surnames and a title Jaccard similarity (`title_match`) of at least 0.90.
+
+| Verdict | Do |
+|---|---|
+| `verified` | cite it |
+| `check` | a human decides: year drift, small page drift, a published version exists, withdrawn or desk-rejected, a DOI whose metadata could not be compared |
+| `needs-fix` | correct the entry from the record and re-run: wrong or missing authors, other title words, an identifier that points at another paper or does not exist |
+| `unverifiable` | no record matched, or OpenReview was not reached; do not cite it as support until a record is found |
+| `inconclusive` | a timeout, 429 or 5xx; re-run later. It is never evidence that the entry is wrong or fabricated |
+
+`references/verify-against-record.md` has the routing, the identity rule, the full field matrix,
+the author-integrity check, and the grades for whether a paper supports the sentence citing it.
+
+### 6. Versions, withdrawals and artifacts
+
+Before submission, upgrade preprints to their archival versions, pin the arXiv version of every
+number you quote, drop withdrawn or desk-rejected work as support, and cite models, datasets and
+code at a commit or version DOI. The procedures, with endpoints, are in
+`references/versions-and-artifacts.md`; the templates are in `assets/bibtex_template.bib`.
+
+## Scripts
+
+Python 3, standard library only. Every network call goes through `scripts/_http.py`, which returns
+HTTP statuses and raises only for requests that never got one.
+
+| Script | Arguments |
+|---|---|
+| `extract_metadata.py` | `--doi`, `--arxiv`, `--url` (each repeatable); `-i/--input` newline IDs or JSON records with `doi`/`arxiv_id`/`url`; `-o/--output`; `--format` `bibtex` or `json`. Exits 2 on a partial extraction |
+| `doi_to_bibtex.py` | DOIs as arguments; `-i/--input`; `-o/--output`; `--delay` (default 0.5 s); `--format` `bibtex` or `json`. Exits 2 when some DOIs failed |
+| `format_bibtex.py` | file; `-o/--output` or `--in-place`; `--deduplicate`; `--rekey`; `--sort` by `key`, `year`, `author` or `title`; `--descending`; `--no-fix` |
+| `validate_citations.py` | file; `--check-dois`; `--report FILE.json`; `--manuscript FILE`; `--verbose` |
+| `verify_entries.py` | file; `--timeout SECONDS` (default 10). Exits 0 all verified, 1 any needs-fix, 3 otherwise, 2 no entries |
+
+There is no clipboard flag: pipe the output to your platform's clipboard tool if you need one. The
+offline tests run with `python -m unittest discover -s scripts/tests -p "check_*.py"` from this
+skill's directory.
+
+## Common pitfalls
+
+1. **A DOI that resolves is not a DOI that fits.** Registration says nothing about whose paper it
+   is. Run `verify_entries.py`.
+2. **An entry typed from memory.** Titles, author lists and venues from memory are the classic
+   fabricated reference. Take every field from a record.
+3. **Citing the preprint when a venue version exists**, or citing an unpinned preprint for a
+   number that changed between versions.
+4. **Citing withdrawn work as support.** Read the latest arXiv version and, with credentials, the
+   OpenReview status.
+5. **A model or dataset cited by name only.** Name the revision.
+6. **Duplicates across sources.** Re-key, then de-duplicate.
+7. **An inconclusive line treated as a verdict.** Re-run it; do not delete or "fix" the entry.
+8. **Special characters breaking compilation.** Escape them or use UTF-8 with the right packages,
+   and protect capitals in titles (`{BERT}`).
+9. **No validation before submission.** Validate, verify, then compile the bibliography with the
+   venue's own toolchain.
+
+## References
+
+- `references/verify-against-record.md`: routing, identity, the field matrix, verdicts, the
+  author-integrity check, and claim-support grades.
+- `references/versions-and-artifacts.md`: archival versions, arXiv version pinning, withdrawals,
+  pinned models, datasets and code.
+- `references/citation_validation.md`: validation categories, the fix-and-revalidate loop, and
+  filling missing fields from records.
+- `references/metadata_extraction.md`: identifiers, metadata APIs, required fields by entry type.
+- `references/bibtex_formatting.md`: entry types, field formatting, keys, special characters.
+- `references/api_contracts.md`: each service the scripts call, what counts as an answer, and where
+  credentials go.
+- `assets/bibtex_template.bib`: AI-venue entries copied from their records, and placeholders for
+  artifacts.
+- `assets/citation_checklist.md`: the pre-submission checklist.
 
 ## Dependencies
 
-### Required Python Packages
-
-```bash
-# Core dependencies
-pip install requests  # HTTP requests for APIs
-pip install bibtexparser  # BibTeX parsing and formatting
-pip install biopython  # PubMed E-utilities access
-
-```
-
-### Optional Tools
-
-```bash
-# For advanced validation
-pip install crossref-commons  # Enhanced CrossRef API access
-pip install pylatexenc  # LaTeX special character handling
-```
-
-## Summary
-
-The bibtex-manager skill provides:
-
-1. **Automated metadata extraction** from DOI, PMID, arXiv ID, URLs
-3. **Citation validation** with DOI verification and completeness checking
-4. **BibTeX formatting** with standardization and cleaning tools
-5. **Quality assurance** through validation and reporting
-6. **Integration** with scientific writing workflow
-7. **Reproducibility** through documented search and extraction methods
-
-Use this skill to maintain accurate, complete citations throughout your research and ensure publication-ready bibliographies.
-
-
+None beyond Python 3. `verify_entries.py` reads OpenReview through `openreview-py`
+(`pip install openreview-py`) only when `OPENREVIEW_USERNAME` and `OPENREVIEW_PASSWORD` are set;
+use a separate retrieval account without two-factor authentication, never the account you review
+or submit with. Keys are read from the environment, sent only to their own service, and never
+printed.

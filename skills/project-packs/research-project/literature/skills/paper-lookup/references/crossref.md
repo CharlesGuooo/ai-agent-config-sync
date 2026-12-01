@@ -48,7 +48,7 @@ GET /works?query={text}&rows={n}&mailto=you@example.com
 
 **Example:**
 ```
-https://api.crossref.org/works?query=CRISPR+gene+therapy&filter=from-pub-date:2024-01-01,type:journal-article,has-abstract:true&rows=5&sort=published&order=desc&mailto=you@example.com
+https://api.crossref.org/works?query=vision+language+action+robot&filter=from-pub-date:2024-01-01,type:proceedings-article,has-abstract:true&rows=5&sort=published&order=desc&mailto=you@example.com
 ```
 
 ### 2. Get work by DOI

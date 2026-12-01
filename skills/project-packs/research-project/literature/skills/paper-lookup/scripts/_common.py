@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Shared helpers for the paper-lookup scripts. Standard library only.
 
-Three concerns are factored out here because all four CLIs need them and getting
+Three concerns are factored out here because all three CLIs need them and getting
 any of them subtly wrong is how a literature retrieval turns into a plausible
 lie:
 
 `read_input` / `emit`
-    Bounded stdin-or-path reading and JSON writing, so a 400 MB full-text pull
+    Bounded stdin-or-path reading and JSON writing, so a 400 MB bulk pull
     cannot exhaust memory unnoticed.
 
 `collapse_ws` / `strip_control`
     API payloads are third-party text. Titles and abstracts arrive hard-wrapped,
-    and full text can carry control characters that corrupt a terminal or a
+    and any field can carry control characters that corrupt a terminal or a
     downstream parse.
 
 `Reconciliation`
@@ -29,8 +29,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-#: A single response should never be this large. PMC full text runs ~1 MB; a
-#: 64 MB payload means a bulk dump was piped in by mistake.
+#: A single response should never be this large. A long arXiv feed or an
+#: OpenAlex page runs well under 10 MB; a 64 MB payload means a bulk dump was
+#: piped in by mistake.
 MAX_INPUT_BYTES = 64 * 1024 * 1024
 
 _CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -91,6 +92,8 @@ def emit(payload: Any, destination: str | None = None) -> None:
     """Write `payload` as UTF-8 JSON to a path, or to stdout when None."""
     text = json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=False)
     if destination is None:
+        if hasattr(sys.stdout, "reconfigure"):  # Windows pipes default to the ANSI code page
+            sys.stdout.reconfigure(encoding="utf-8")
         sys.stdout.write(text + "\n")
     else:
         Path(destination).write_text(text + "\n", encoding="utf-8")
@@ -104,9 +107,9 @@ def strip_control(text: str) -> str:
 def collapse_ws(text: str | None) -> str:
     """Collapse all whitespace runs to single spaces and trim.
 
-    arXiv hard-wraps `<title>` and `<summary>` mid-sentence, and JATS indents
-    element text, so raw values compare unequal to the same string from any other
-    source. Every field this skill emits for display goes through here.
+    arXiv hard-wraps `<title>` and `<summary>` mid-sentence, and other sources
+    indent or pad element text, so raw values compare unequal to the same string
+    from any other source. Every field this skill emits for display goes through here.
     """
     if not text:
         return ""
@@ -132,11 +135,10 @@ class Reconciliation:
     shortfall
         The walk believed it had finished, yet retrieved fewer than the total the
         API reported. Records went missing. This is the one that must never pass
-        quietly -- it is what an out-of-step bioRxiv cursor produces.
+        quietly -- it is what a reused or skipped cursor produces.
 
-    `expected` is None for the several endpoints here that report no total at all
-    (bioRxiv DOI lookups, `/details/{N}`). That is a documented state, not a
-    failure.
+    `expected` is None for endpoints that report no total at all. That is a
+    documented state, not a failure.
     """
 
     expected: int | None = None
@@ -219,9 +221,9 @@ def redact_url(url: str) -> str:
 def fail(message: str, code: int = 1) -> None:
     """Write `message` to stderr and exit non-zero.
 
-    Scripts here exit non-zero on silent-failure conditions -- a JATS document
-    with no `<body>`, an arXiv Error entry, a pagination shortfall -- precisely
-    because the APIs return HTTP 200 for them.
+    Scripts here exit non-zero on silent-failure conditions -- an arXiv Error
+    entry, an arXiv throttling body, a pagination shortfall -- precisely because
+    the APIs return HTTP 200 for them.
     """
     sys.stderr.write(f"error: {message}\n")
     raise SystemExit(code)

@@ -1,26 +1,40 @@
 #!/usr/bin/env python3
 """
 Citation Validation Tool
-Validate BibTeX files for accuracy, completeness, and format compliance.
+Validate BibTeX files for completeness, format, duplicates, DOI registration,
+and agreement with the manuscript that cites them.
+
+DOI registration is all `--check-dois` establishes: a registered DOI can still
+belong to a different paper. scripts/verify_entries.py compares each entry's
+title and authors with the record its identifier resolves to.
+
+Vendored from K-Dense-AI/scientific-agent-skills
+skills/citation-management/scripts/validate_citations.py (MIT, (c) 2025 K-Dense
+Inc.) at 4c84072. Changed here: the `requests` session became the stdlib
+`_http` layer, the reference-count targets (`--venue`, `--min-count`) were
+removed, and the parser is built by `build_parser()` so tests can check every
+documented command.
 """
 
 import sys
+from pathlib import Path
 import re
-import requests
 import argparse
 import json
+import time
 from typing import Dict, List, Tuple, Optional
 from collections import defaultdict
+from urllib.parse import quote
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import _http  # noqa: E402
+from _common import parse_bibtex_file as _parse_bibtex_file  # noqa: E402
 
 class CitationValidator:
     """Validate BibTeX entries for errors and inconsistencies."""
-    
+
     def __init__(self):
-        self.session = requests.Session()
-        self.session.headers.update({
-            'User-Agent': 'CitationValidator/1.0 (Citation Management Tool)'
-        })
-        
         # Required fields by entry type
         self.required_fields = {
             'article': ['author', 'title', 'journal', 'year'],
@@ -50,47 +64,7 @@ class CitationValidator:
         Returns:
             List of entry dictionaries
         """
-        try:
-            with open(filepath, 'r', encoding='utf-8') as f:
-                content = f.read()
-        except Exception as e:
-            print(f'Error reading file: {e}', file=sys.stderr)
-            return []
-        
-        entries = []
-        
-        # Match BibTeX entries
-        pattern = r'@(\w+)\s*\{\s*([^,\s]+)\s*,(.*?)\n\}'
-        matches = re.finditer(pattern, content, re.DOTALL | re.IGNORECASE)
-        
-        for match in matches:
-            entry_type = match.group(1).lower()
-            citation_key = match.group(2).strip()
-            fields_text = match.group(3)
-            
-            # Parse fields
-            fields = {}
-            field_pattern = r'(\w+)\s*=\s*\{([^}]*)\}|(\w+)\s*=\s*"([^"]*)"'
-            field_matches = re.finditer(field_pattern, fields_text)
-            
-            for field_match in field_matches:
-                if field_match.group(1):
-                    field_name = field_match.group(1).lower()
-                    field_value = field_match.group(2)
-                else:
-                    field_name = field_match.group(3).lower()
-                    field_value = field_match.group(4)
-                
-                fields[field_name] = field_value.strip()
-            
-            entries.append({
-                'type': entry_type,
-                'key': citation_key,
-                'fields': fields,
-                'raw': match.group(0)
-            })
-        
-        return entries
+        return _parse_bibtex_file(filepath)
     
     def validate_entry(self, entry: Dict) -> Tuple[List[Dict], List[Dict]]:
         """
@@ -198,7 +172,7 @@ class CitationValidator:
         
         return errors, warnings
     
-    def verify_doi(self, doi: str) -> Tuple[bool, Optional[Dict]]:
+    def verify_doi(self, doi: str) -> Tuple[Optional[bool], Optional[Dict]]:
         """
         Verify DOI resolves correctly and get metadata.
         
@@ -206,35 +180,60 @@ class CitationValidator:
             doi: Digital Object Identifier
             
         Returns:
-            Tuple of (is_valid, metadata)
+            (True, metadata) when registered, (False, None) on resolver 404,
+            or (None, None) when the lookup could not be completed.
         """
+        # Ask the registration agency, not the publisher. A HEAD request to
+        # doi.org follows the redirect to the publisher, and several publishers
+        # answer HEAD with 403 or 405 behind a bot check -- which made a
+        # perfectly good DOI look unresolvable.
         try:
-            url = f'https://doi.org/{doi}'
-            response = self.session.head(url, timeout=10, allow_redirects=True)
-            
-            if response.status_code < 400:
-                # DOI resolves, now get metadata from CrossRef
-                crossref_url = f'https://api.crossref.org/works/{doi}'
-                metadata_response = self.session.get(crossref_url, timeout=10)
-                
-                if metadata_response.status_code == 200:
-                    data = metadata_response.json()
-                    message = data.get('message', {})
-                    
-                    # Extract key metadata
-                    metadata = {
-                        'title': message.get('title', [''])[0],
-                        'year': self._extract_year_crossref(message),
-                        'authors': self._format_authors_crossref(message.get('author', [])),
-                    }
-                    return True, metadata
-                else:
-                    return True, None  # DOI resolves but no CrossRef metadata
-            else:
-                return False, None
-                
-        except Exception:
-            return False, None
+            time.sleep(0.21)  # Stay below Crossref's public single-record limit.
+            crossref_url = f'https://api.crossref.org/works/{quote(doi, safe="")}'
+            metadata_response = _http.get(crossref_url, timeout=10)
+
+            if metadata_response.status_code == 200:
+                data = metadata_response.json()
+                message = data.get('message', {})
+                if not isinstance(message, dict) or str(message.get('DOI', '')).lower() != doi.lower():
+                    return None, None
+
+                # Extract key metadata
+                metadata = {
+                    'title': (message.get('title') or [''])[0],
+                    'year': self._extract_year_crossref(message),
+                    'authors': self._format_authors_crossref(message.get('author', [])),
+                }
+                return True, metadata
+
+            if metadata_response.status_code == 404:
+                # Not a Crossref DOI. DataCite registers datasets and many
+                # preprints, so check there before calling it broken.
+                datacite_url = f'https://api.datacite.org/dois/{quote(doi, safe="")}'
+                datacite_response = _http.get(datacite_url, timeout=10)
+                if datacite_response.status_code == 200:
+                    record = datacite_response.json().get('data', {})
+                    if str(record.get('id', '')).lower() == doi.lower():
+                        return True, None
+                    return None, None
+                if datacite_response.status_code != 404:
+                    return None, None
+                # Other agencies mint DOIs too. Check the resolver itself,
+                # without following publishers' bot-blocked landing pages.
+                resolver = _http.get(f'https://doi.org/{quote(doi, safe="/")}',
+                                     allow_redirects=False, timeout=10)
+                if resolver.status_code == 404:
+                    return False, None
+                if resolver.status_code in (301, 302, 303, 307, 308) and resolver.header('Location'):
+                    return True, None
+                return None, None
+
+            # Any other status is a transport problem on our side, not
+            # evidence that the DOI is bad.
+            return None, None
+
+        except (_http.TransportError, ValueError, TypeError, AttributeError):
+            return None, None
     
     def detect_duplicates(self, entries: List[Dict]) -> List[Dict]:
         """
@@ -300,14 +299,54 @@ class CitationValidator:
         
         return duplicates
     
-    def validate_file(self, filepath: str, check_dois: bool = False) -> Dict:
+    def parse_manuscript_citations(self, filepath: str) -> List[str]:
+        """
+        Parse a manuscript file (Markdown or LaTeX) and extract all cited keys.
+        
+        Args:
+            filepath: Path to manuscript file
+            
+        Returns:
+            List of cited citation keys
+        """
+        try:
+            with open(filepath, 'r', encoding='utf-8') as f:
+                content = f.read()
+        except Exception as e:
+            print(f'Error reading manuscript file {filepath}: {e}', file=sys.stderr)
+            return []
+        
+        cited_keys = set()
+        
+        # 1. LaTeX citations: \cite{key1, key2}, \citep{key}, \citet{key}, etc.
+        latex_matches = re.findall(r'\\cite[a-z]*\*?\{([^}]+)\}', content)
+        for match in latex_matches:
+            keys = [k.strip() for k in match.split(',')]
+            for key in keys:
+                if key:
+                    cited_keys.add(key)
+                    
+        # 2. Markdown / Pandoc citations: @key or [@key1; @key2]
+        # Match @ followed by valid citation key chars (alphanumeric, -, _, :, .)
+        # Avoid email addresses, twitter handles, etc. by requiring that @ is not preceded by alphanumeric/dot/dash/underscore
+        md_matches = re.findall(r'(?<![a-zA-Z0-9_.-])@([a-zA-Z0-9_\-:]+)', content)
+        for key in md_matches:
+            # Exclude common false positives
+            if key and not key.isdigit():
+                cited_keys.add(key)
+                
+        return list(cited_keys)
+
+    def validate_file(self, filepath: str, check_dois: bool = False,
+                      manuscript_filepath: Optional[str] = None) -> Dict:
         """
         Validate entire BibTeX file.
-        
+
         Args:
             filepath: Path to BibTeX file
             check_dois: Whether to verify DOIs (slow)
-            
+            manuscript_filepath: Optional path to manuscript to cross-check citations
+
         Returns:
             Validation report dictionary
         """
@@ -316,10 +355,17 @@ class CitationValidator:
         
         if not entries:
             return {
+                'filepath': filepath,
                 'total_entries': 0,
-                'errors': [],
+                'valid_entries': 0,
+                'errors': [{
+                    'type': 'empty_bibtex_file',
+                    'severity': 'high',
+                    'message': f'BibTeX file {filepath} has no valid entries.'
+                }],
                 'warnings': [],
-                'duplicates': []
+                'duplicates': [],
+                'manuscript_results': {'checked': False}
             }
         
         print(f'Found {len(entries)} entries', file=sys.stderr)
@@ -354,7 +400,15 @@ class CitationValidator:
                     print(f'Verifying DOI {i+1}: {doi}', file=sys.stderr)
                     is_valid, metadata = self.verify_doi(doi)
                     
-                    if not is_valid:
+                    if is_valid is None:
+                        all_warnings.append({
+                            'type': 'doi_unverified',
+                            'entry': entry['key'],
+                            'doi': doi,
+                            'severity': 'medium',
+                            'message': f'Entry {entry["key"]}: DOI lookup inconclusive; retry or verify manually: {doi}'
+                        })
+                    elif is_valid is False:
                         doi_errors.append({
                             'type': 'invalid_doi',
                             'entry': entry['key'],
@@ -365,13 +419,65 @@ class CitationValidator:
         
         all_errors.extend(doi_errors)
         
+        # Manuscript checking logic
+        manuscript_results = {
+            'checked': False,
+            'manuscript_filepath': None,
+            'cited_keys': [],
+            'missing_keys': [],
+            'unused_keys': []
+        }
+        
+        if manuscript_filepath:
+            manuscript_results['checked'] = True
+            manuscript_results['manuscript_filepath'] = manuscript_filepath
+            
+            # Parse cited keys
+            cited_keys = self.parse_manuscript_citations(manuscript_filepath)
+            manuscript_results['cited_keys'] = cited_keys
+            
+            bib_keys = {entry['key'] for entry in entries}
+            
+            # Missing references: cited in manuscript but not defined in BibTeX
+            missing_keys = [key for key in cited_keys if key not in bib_keys]
+            manuscript_results['missing_keys'] = missing_keys
+            for key in missing_keys:
+                all_errors.append({
+                    'type': 'unresolved_citation',
+                    'entry': key,
+                    'severity': 'high',
+                    'message': f'Unresolved citation: Key "@{key}" is cited in manuscript "{manuscript_filepath}" but not defined in the BibTeX file.'
+                })
+                
+            # Unused references: defined in BibTeX but not cited in manuscript
+            unused_keys = [key for key in bib_keys if key not in cited_keys]
+            manuscript_results['unused_keys'] = unused_keys
+            for key in unused_keys:
+                all_warnings.append({
+                    'type': 'unused_citation',
+                    'entry': key,
+                    'severity': 'medium',
+                    'message': f'Unused citation: Reference "{key}" is defined in the BibTeX file but not cited in the manuscript.'
+                })
+                
+
+        # Count entries carrying at least one high-severity error, rather than
+        # subtracting the error count -- several errors can land on one entry,
+        # which previously drove this figure negative.
+        entries_with_errors = {
+            error['entry'] for error in all_errors
+            if error.get('severity') == 'high' and error.get('entry')
+        }
+        bib_keys_present = {entry['key'] for entry in entries}
+
         return {
             'filepath': filepath,
             'total_entries': len(entries),
-            'valid_entries': len(entries) - len([e for e in all_errors if e['severity'] == 'high']),
+            'valid_entries': len(entries) - len(entries_with_errors & bib_keys_present),
             'errors': all_errors,
             'warnings': all_warnings,
-            'duplicates': duplicates
+            'duplicates': duplicates,
+            'manuscript_results': manuscript_results
         }
     
     def _extract_year_crossref(self, message: Dict) -> str:
@@ -402,96 +508,87 @@ class CitationValidator:
         return ', '.join(formatted)
 
 
-def main():
-    """Command-line interface."""
+def build_parser() -> argparse.ArgumentParser:
+    """The command-line interface, separate from main() so tests can check documented commands."""
     parser = argparse.ArgumentParser(
         description='Validate BibTeX files for errors and inconsistencies',
-        epilog='Example: python validate_citations.py references.bib'
+        epilog='Example: python validate_citations.py references.bib --check-dois --report report.json'
     )
-    
-    parser.add_argument(
-        'file',
-        help='BibTeX file to validate'
-    )
-    
-    parser.add_argument(
-        '--check-dois',
-        action='store_true',
-        help='Verify DOIs resolve correctly (slow)'
-    )
-    
-    parser.add_argument(
-        '--auto-fix',
-        action='store_true',
-        help='Attempt to auto-fix common issues (not implemented yet)'
-    )
-    
-    parser.add_argument(
-        '--report',
-        help='Output file for JSON validation report'
-    )
-    
-    parser.add_argument(
-        '--verbose',
-        action='store_true',
-        help='Show detailed output'
-    )
-    
-    args = parser.parse_args()
-    
-    # Validate file
+    parser.add_argument('file', help='BibTeX file to validate')
+    parser.add_argument('--check-dois', action='store_true',
+                        help='Check that each DOI is registered: Crossref, then DataCite, then doi.org (slow)')
+    parser.add_argument('--report', help='Output file for the JSON validation report')
+    parser.add_argument('--verbose', action='store_true', help='Show detailed output')
+    parser.add_argument('--manuscript',
+                        help='Manuscript file (LaTeX or Markdown) to check for unresolved or unused citations')
+    return parser
+
+
+def main():
+    """Command-line interface."""
+    if hasattr(sys.stdout, "reconfigure"):  # Windows pipes default to the ANSI code page
+        sys.stdout.reconfigure(encoding="utf-8")
+    args = build_parser().parse_args()
+
     validator = CitationValidator()
-    report = validator.validate_file(args.file, check_dois=args.check_dois)
-    
-    # Print summary
-    print('\n' + '='*60)
+    report = validator.validate_file(
+        args.file,
+        check_dois=args.check_dois,
+        manuscript_filepath=args.manuscript
+    )
+
+    print('\n' + '=' * 60)
     print('CITATION VALIDATION REPORT')
-    print('='*60)
+    print('=' * 60)
     print(f'\nFile: {args.file}')
-    print(f'Total entries: {report["total_entries"]}')
+    print(f'Total entries in BibTeX: {report["total_entries"]}')
+
+    m_res = report.get('manuscript_results', {})
+    if m_res.get('checked'):
+        print(f'Manuscript checked: {m_res["manuscript_filepath"]}')
+        print(f'  Actual unique citations in manuscript: {len(m_res["cited_keys"])}')
+        print(f'  Missing/unresolved: {len(m_res["missing_keys"])}')
+        print(f'  Unused in bib file: {len(m_res["unused_keys"])}')
+
     print(f'Valid entries: {report["valid_entries"]}')
     print(f'Errors: {len(report["errors"])}')
     print(f'Warnings: {len(report["warnings"])}')
     print(f'Duplicates: {len(report["duplicates"])}')
-    
-    # Print errors
+
     if report['errors']:
-        print('\n' + '-'*60)
+        print('\n' + '-' * 60)
         print('ERRORS (must fix):')
-        print('-'*60)
+        print('-' * 60)
         for error in report['errors']:
             print(f'\n{error["message"]}')
             if args.verbose:
                 print(f'  Type: {error["type"]}')
                 print(f'  Severity: {error["severity"]}')
-    
-    # Print warnings
-    if report['warnings'] and args.verbose:
-        print('\n' + '-'*60)
+
+    if report['warnings'] and (args.verbose or args.check_dois or m_res.get('checked')):
+        print('\n' + '-' * 60)
         print('WARNINGS (should fix):')
-        print('-'*60)
+        print('-' * 60)
         for warning in report['warnings']:
             print(f'\n{warning["message"]}')
-    
-    # Print duplicates
+
     if report['duplicates']:
-        print('\n' + '-'*60)
+        print('\n' + '-' * 60)
         print('DUPLICATES:')
-        print('-'*60)
+        print('-' * 60)
         for dup in report['duplicates']:
             print(f'\n{dup["message"]}')
-    
-    # Save report
+
     if args.report:
         with open(args.report, 'w', encoding='utf-8') as f:
             json.dump(report, f, indent=2)
         print(f'\nDetailed report saved to: {args.report}')
-    
-    # Exit with error code if there are errors
-    if report['errors']:
+
+    # Exit with error code if there are high-severity errors
+    has_high_errors = any(e.get('severity') == 'high' for e in report['errors'])
+    if has_high_errors:
         sys.exit(1)
 
 
 if __name__ == '__main__':
     main()
-

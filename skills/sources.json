@@ -1913,13 +1913,77 @@
     "date": "2026-10-01",
     "license": "MIT"
   },
-  "project-packs/research-project/literature/skills/paper-lookup": {
-    "repo": "K-Dense-AI/claude-scientific-skills",
-    "path": "skills/paper-lookup",
-    "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
-    "date": "2026-10-01",
-    "license": "MIT"
-  },
+  "project-packs/research-project/literature/skills/bibtex-manager": [
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "path": "skills/citation-management",
+      "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
+      "date": "2026-10-01",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "path": "tests/citation-management",
+      "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
+      "date": "2026-10-01",
+      "license": "MIT"
+    },
+    {
+      "repo": "Yuan1z0825/nature-skills",
+      "path": "skills/nature-ref-verifier",
+      "commit": "42507354cfe36ac52031cdf69c5b1aa19bc7eaa0",
+      "date": "2026-08-03",
+      "license": "Apache-2.0",
+      "forked": true
+    },
+    {
+      "repo": "Yuan1z0825/nature-skills",
+      "path": "skills/nature-academic-search/references/dedup-engine.md",
+      "commit": "da82d30017c2299333128717100f5d9910daacf9",
+      "date": "2026-05-13",
+      "license": "Apache-2.0",
+      "forked": true
+    },
+    {
+      "repo": "Yuan1z0825/nature-skills",
+      "path": "skills/nature-citation",
+      "commit": "2bd443a7e58ccd024bbe31841d5a4f78d060b1eb",
+      "date": "2026-11-07",
+      "license": "Apache-2.0",
+      "forked": true
+    },
+    {
+      "repo": "HughYau/AcademicForge",
+      "path": "skills/claude-science/literature-review",
+      "commit": "54a2f333973147a1fd703caea6f12252e1f227d6",
+      "date": "2026-07-05",
+      "license": "Apache-2.0",
+      "forked": true
+    }
+  ],
+  "project-packs/research-project/literature/skills/paper-lookup": [
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "path": "skills/paper-lookup",
+      "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
+      "date": "2026-10-01",
+      "license": "MIT"
+    },
+    {
+      "repo": "K-Dense-AI/scientific-agent-skills",
+      "path": "tests/paper-lookup",
+      "commit": "a92663a0214b3b9fa1ba6b958284ffd919c00a0c",
+      "date": "2026-10-01",
+      "license": "MIT"
+    },
+    {
+      "repo": "huggingface/skills",
+      "path": "skills/huggingface-papers",
+      "commit": "386571e3e65ef0c129af2747ff36d1fa6fc5b8a4",
+      "date": "2026-03-23",
+      "license": "Apache-2.0"
+    }
+  ],
   "project-packs/research-project/manuscript/skills/academic-humanizer": {
     "repo": "AIScientists-Dev/academic-humanizer",
     "path": ".",

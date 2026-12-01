@@ -2,6 +2,11 @@
 
 Comprehensive guide to validating citation accuracy, completeness, and formatting in BibTeX files.
 
+Adapted from K-Dense-AI/scientific-agent-skills skills/citation-management/references/citation_validation.md
+(MIT, (c) 2025 K-Dense Inc.) at 4c84072. Changed here: the paid web-search route and the
+biomedical identifiers were removed, and the field-by-field check now has its own script
+(`scripts/verify_entries.py`, `references/verify-against-record.md`).
+
 ## Overview
 
 Citation validation ensures:
@@ -30,7 +35,7 @@ Validation should be performed:
 ```
 Valid:   10.1038/s41586-021-03819-2
 Valid:   10.1126/science.aam9317
-Invalid: 10.1038/invalid
+Syntactically plausible but requires lookup: 10.1038/invalid
 Invalid: doi:10.1038/... (should omit "doi:" prefix in BibTeX)
 ```
 
@@ -60,17 +65,23 @@ python scripts/validate_citations.py references.bib --check-dois
 
 **Process**:
 1. Extract all DOIs from BibTeX file
-2. Query doi.org resolver for each
-3. Query CrossRef API for metadata
-4. Compare metadata with BibTeX entry
-5. Report discrepancies
+2. Query Crossref `/works/{doi}`; on 404, query DataCite `/dois/{doi}`
+3. If both lack a record, GET `doi.org/{doi}` without following the redirect
+4. A registration record or resolver redirect confirms registration; resolver 404 is an error
+5. Report timeouts, 429/5xx, and malformed responses as `doi_unverified` warnings
+
+`validate_citations.py` does not compare bibliographic fields or test the publisher
+landing page: a registered DOI can still identify the wrong work. Compare title, authors
+and year with `scripts/verify_entries.py`, which checks each entry against the record its
+identifier resolves to (`references/verify-against-record.md`). Retraction and withdrawal
+status need their own check (`references/versions-and-artifacts.md`).
 
 #### Common Issues
 
 **Broken DOIs**:
 - Typos in DOI
 - Publisher changed DOI (rare)
-- Article retracted
+- A retracted article normally retains its DOI; check its publication status separately
 - Solution: Find correct DOI from publisher site
 
 **Mismatched metadata**:
@@ -80,7 +91,8 @@ python scripts/validate_citations.py references.bib --check-dois
 **Missing DOIs**:
 - Older articles may not have DOIs
 - Acceptable for pre-2000 publications
-- Add URL or PMID instead
+- Add the stable locator instead: the arXiv ID with its version, the ACL Anthology ID, the
+  OpenReview forum or the proceedings URL
 
 ### 2. Required Fields
 
@@ -136,19 +148,19 @@ school  % REQUIRED
 year    % REQUIRED
 ```
 
-**@misc** (preprints, datasets, etc.):
+**@misc** (preprints, datasets, models, code):
 ```bibtex
 author  % REQUIRED
 title   % REQUIRED
 year    % REQUIRED
-howpublished  % Recommended (bioRxiv, Zenodo, etc.)
+howpublished  % Recommended (arXiv, Zenodo, Hugging Face, etc.)
 doi OR url    % At least one required
 ```
 
 #### Validation Script
 
 ```bash
-python scripts/validate_citations.py references.bib --check-required-fields
+python scripts/validate_citations.py references.bib
 ```
 
 **Output**:
@@ -215,7 +227,7 @@ author = {{World Health Organization}}
 
 **Automated validation**:
 ```bash
-python scripts/validate_citations.py references.bib --check-authors
+python scripts/validate_citations.py references.bib
 ```
 
 **Checks for**:
@@ -233,15 +245,15 @@ python scripts/validate_citations.py references.bib --check-authors
 **Valid years**:
 ```bibtex
 year = {2024}    % Current/recent
-year = {1953}    % Watson & Crick DNA structure (historical)
-year = {1665}    % Hooke's Micrographia (very old)
+year = {1958}    % Rosenblatt's perceptron (historical)
+year = {1950}    % Turing, Computing Machinery and Intelligence
 ```
 
 **Invalid years**:
 ```bibtex
 year = {24}      % Two digits (ambiguous)
 year = {202}     % Typo
-year = {2025}    % Future (unless accepted/in press)
+year = {3025}    % Implausible future year
 year = {0}       % Obviously wrong
 ```
 
@@ -367,7 +379,7 @@ url = {bit.ly/...}  % URL shortener (not permanent)
 
 **Automated detection**:
 ```bash
-python scripts/validate_citations.py references.bib --check-duplicates
+python scripts/validate_citations.py references.bib
 ```
 
 **Output**:
@@ -454,15 +466,13 @@ title = {Title with {Protected} Text}
 #### Validation
 
 ```bash
-python scripts/validate_citations.py references.bib --check-syntax
+python scripts/validate_citations.py references.bib
 ```
 
-**Checks**:
-- Valid BibTeX structure
-- Balanced braces
-- Proper commas
-- Valid entry types
-- Unique citation keys
+The bundled parser checks entries it can parse and duplicate keys; it is not
+a complete BibTeX syntax validator. Malformed entries may be skipped, and
+`@string` macros are not expanded. Compare input/output counts and compile the
+bibliography with the actual BibTeX/Biber toolchain before submission.
 
 ## Validation Workflow
 
@@ -474,8 +484,8 @@ Run comprehensive validation:
 python scripts/validate_citations.py references.bib
 ```
 
-**Checks all**:
-- DOI resolution
+**Checks**:
+- DOI registration only when `--check-dois` is requested
 - Required fields
 - Author formatting
 - Data consistency
@@ -539,27 +549,29 @@ Examine validation report:
 1. Standardize formatting
 2. Add URLs for accessibility
 
-### Step 4: Auto-Fix
+### Step 4: Apply the safe corrections
 
-Use auto-fix for safe corrections:
+`validate_citations.py` only reports; `format_bibtex.py` is what rewrites.
+Send the result to a new file so the original survives a bad run:
 
 ```bash
-python scripts/validate_citations.py references.bib \
-  --auto-fix \
+python scripts/format_bibtex.py references.bib \
   --output fixed_references.bib
 ```
 
-**Auto-fix can**:
-- Fix page range format (- to --)
+**It can**:
+- Fix page range format (- to --), and expand abbreviated ranges (1123-30)
 - Remove "pp." from pages
 - Standardize author separators
-- Fix common syntax errors
+- Strip URL prefixes from DOIs
 - Normalize field order
+- Rewrite citation keys to one scheme (`--rekey`)
+- Drop duplicates by DOI or key (`--deduplicate`)
 
-**Auto-fix cannot**:
+**It cannot**:
 - Add missing information
 - Find correct DOIs
-- Determine which duplicate to keep
+- Determine which duplicate to keep — it keeps the first
 - Fix semantic errors
 
 ### Step 5: Manual Review
@@ -581,14 +593,9 @@ Validate after fixes:
 python scripts/validate_citations.py fixed_references.bib --verbose
 ```
 
-Should show:
-```
-✓ All DOIs valid
-✓ All required fields present
-✓ No duplicates found
-✓ Syntax valid
-✓ 150/150 entries valid
-```
+Inspect `errors`, `warnings`, and `duplicates` in the JSON report. Zero high-severity
+errors does not mean every DOI was verified: review any `doi_unverified` warnings
+and compile the bibliography separately.
 
 ## Validation Checklist
 
@@ -601,7 +608,7 @@ Use this checklist before final submission:
 
 ### Completeness
 - [ ] All entries have required fields
-- [ ] Modern papers (2000+) have DOIs
+- [ ] DOIs are included when assigned; absence is verified, not inferred from year
 - [ ] Authors properly formatted
 - [ ] Journals/conferences properly named
 
@@ -614,7 +621,8 @@ Use this checklist before final submission:
 ### Duplicates
 - [ ] No entries with same DOI
 - [ ] No near-duplicate titles
-- [ ] Preprints updated to published versions
+- [ ] Preprints updated to their archival versions, or pinned to the arXiv version quoted
+- [ ] No withdrawn or desk-rejected work cited as support
 
 ### Formatting
 - [ ] Valid BibTeX syntax
@@ -626,7 +634,7 @@ Use this checklist before final submission:
 - [ ] Bibliography compiles without errors
 - [ ] All citations in text appear in bibliography
 - [ ] All bibliography entries cited in text
-- [ ] Citation style matches journal requirements
+- [ ] Citation style matches the venue's requirements
 
 ## Best Practices
 
@@ -641,7 +649,7 @@ python scripts/validate_citations.py refs.bib
 python scripts/validate_citations.py refs.bib
 
 # Before submission
-python scripts/validate_citations.py refs.bib --strict
+python scripts/validate_citations.py refs.bib --check-dois
 ```
 
 ### 2. Use Automated Tools
@@ -652,15 +660,14 @@ Don't validate manually - use scripts:
 - Catches errors humans miss
 - Generates reports
 
-### 3. Keep Backup
+### 3. Write to a new file and diff before replacing
+
+`format_bibtex.py` writes only where you tell it to: with neither `--output`
+nor `--in-place` it prints to stdout and leaves the input alone.
 
 ```bash
-# Before auto-fix
-cp references.bib references_backup.bib
-
-# Run auto-fix
-python scripts/validate_citations.py references.bib \
-  --auto-fix \
+# Reformat into a separate file
+python scripts/format_bibtex.py references.bib \
   --output references_fixed.bib
 
 # Review changes
@@ -692,19 +699,19 @@ For entries that can't be fixed:
   year = {1950},
   volume = {12},
   pages = {34--56},
-  note = {DOI not available for publications before 2000}
+  note = {No DOI found in the checked publisher record}
 }
 ```
 
-### 6. Validate Against Journal Requirements
+### 6. Validate Against Venue Requirements
 
-Different journals have different requirements:
+Different venues have different requirements:
 - Citation style (numbered, author-year)
 - Abbreviations (journal names)
 - Maximum reference count
 - Format (BibTeX, EndNote, manual)
 
-Check journal author guidelines!
+Read the current year's call for papers and author kit.
 
 ## Common Validation Issues
 
@@ -740,19 +747,43 @@ title = {Study of H\textsubscript{2}O}  % H₂O
 % Or use UTF-8 with proper LaTeX packages
 ```
 
-### Issue 3: Incomplete Extraction
+### Issue 3: Incomplete Extraction (REQUIRES WEB SEARCH)
 
-**Problem**: Extracted metadata missing fields.
+**Problem**: Extracted metadata missing fields (volume, pages, DOI, issue number).
 
 **Cause**:
-- Source doesn't provide all metadata
+- Source API doesn't provide all metadata
 - Extraction error
-- Incomplete record
+- Incomplete database record
+- Online-first publication without final pagination
 
-**Solution**:
-1. Check original article
-2. Manually add missing fields
-3. Use alternative source (PubMed vs CrossRef)
+**Solution: fill gaps from records, never from memory**:
+
+1. **Identify the missing fields** by scanning the BibTeX entry for empty or absent `volume`,
+   `pages`, `number`, `doi` fields.
+
+2. **Ask the record that owns the paper**, cheapest first:
+   - the venue's own BibTeX (ACL Anthology, NeurIPS, PMLR, CVF, JMLR; paper-lookup's
+     `references/proceedings.md`);
+   - Crossref or DataCite for a DOI (`scripts/extract_metadata.py --doi ...`);
+   - DBLP (SPARQL) for the venue name, pages and author order;
+   - the publisher's landing page, read once;
+   - the built-in web search, only to find which of the above holds the record.
+
+3. **Update the BibTeX entry** with the found metadata and log each source:
+   ```
+   [HH:MM:SS] METADATA ENRICHED: [CitationKey] - added pages from aclanthology.org/N19-1423.bib
+   ```
+
+4. **If a field does not exist** (NeurIPS leaves `pages` empty; an online-first article has no
+   volume yet), leave it absent and record why. Never invent pages, volume or a DOI:
+   ```bibtex
+   note = {Complete pagination not yet assigned; online-first publication}
+   ```
+
+Verify applicable fields against the publisher record. Online-first volume/pages, DOI-less
+venues, and article-number journals are valid cases; log the reason for absence and use the
+style-appropriate locator without fabricating metadata.
 
 ### Issue 4: Cannot Find Duplicate
 
@@ -772,11 +803,11 @@ title = {Study of H\textsubscript{2}O}  % H₂O
 
 Validation ensures citation quality:
 
-✓ **Accuracy**: DOIs resolve, metadata correct  
-✓ **Completeness**: All required fields present  
-✓ **Consistency**: Proper formatting throughout  
-✓ **No duplicates**: Each paper cited once  
-✓ **Valid syntax**: BibTeX compiles without errors  
+✓ **Accuracy**: DOIs resolve, metadata correct
+✓ **Completeness**: All required fields present
+✓ **Consistency**: Proper formatting throughout
+✓ **No duplicates**: Each paper cited once
+✓ **Valid syntax**: BibTeX compiles without errors
 
 **Always validate** before final submission!
 

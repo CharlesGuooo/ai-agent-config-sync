@@ -1,5 +1,8 @@
 # BibTeX Formatting Guide
 
+Adapted from K-Dense-AI/scientific-agent-skills skills/citation-management/references/bibtex_formatting.md
+(MIT, (c) 2025 K-Dense Inc.) at 4c84072; the preprint examples now use arXiv.
+
 Comprehensive guide to BibTeX entry types, required fields, formatting conventions, and best practices.
 
 ## Overview
@@ -289,7 +292,7 @@ This guide covers all common entry types and formatting rules.
   author       = {Last, First},
   title        = {Preprint Title},
   year         = {2024},
-  howpublished = {bioRxiv},
+  howpublished = {arXiv},
   doi          = {10.1101/2024.01.01.123456},
   note         = {Preprint}
 }
@@ -578,7 +581,7 @@ journal = {Proc. Natl. Acad. Sci. U.S.A.}  % If required by style
 
 ### DOI Formatting
 
-**URL format** (preferred):
+**Bare identifier** in the `doi` field:
 
 ```bibtex
 doi = {10.1038/s41586-021-03819-2}
@@ -679,8 +682,8 @@ Use same format throughout:
 
 Always include:
 - All required fields for entry type
-- DOI for modern papers (2000+)
-- Volume and pages for articles
+- DOI when assigned, regardless of publication year
+- Volume and pages or article number when assigned
 - Publisher for books
 
 ### 3. Protect Capitalization
@@ -694,8 +697,8 @@ Use braces for:
 ### 4. Complete Author Lists
 
 Include all authors when possible:
-- All authors if <10
-- Use "and others" for 10+
+- Preserve the full verified author list
+- Let the bibliography style truncate the display when required
 - Don't abbreviate to "et al." manually
 
 ### 5. Use Standard Entry Types
@@ -871,7 +874,7 @@ doi = {10.1038/nature12345}
   author       = {Zhang, Yi and Chen, Li and Wang, Hui},
   title        = {Novel Therapeutic Targets in {Alzheimer}'s Disease},
   year         = {2024},
-  howpublished = {bioRxiv},
+  howpublished = {arXiv},
   doi          = {10.1101/2024.01.001},
   note         = {Preprint}
 }
@@ -891,13 +894,13 @@ doi = {10.1038/nature12345}
 
 BibTeX formatting essentials:
 
-✓ **Choose correct entry type** (@article, @book, etc.)  
-✓ **Include all required fields**  
-✓ **Use `and` for multiple authors**  
-✓ **Protect capitalization** with braces  
-✓ **Use `--` for page ranges**  
-✓ **Include DOI** for modern papers  
-✓ **Validate syntax** before compilation  
+✓ **Choose correct entry type** (@article, @book, etc.)
+✓ **Include all required fields**
+✓ **Use `and` for multiple authors**
+✓ **Protect capitalization** with braces
+✓ **Use `--` for page ranges**
+✓ **Include DOI** for modern papers
+✓ **Validate syntax** before compilation
 
 Use formatting tools to ensure consistency:
 ```bash

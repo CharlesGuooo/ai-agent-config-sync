@@ -5,10 +5,11 @@ need an openly licensed citation edge, a count you can cite, or an Open Citation
 Identifier (OCI). It is not a paper search and it does not return titles on the Index
 endpoints.
 
-For a literature search use PubMed, OpenAlex, or Semantic Scholar. For a citation
-*graph with titles and abstracts*, start with Semantic Scholar or OpenAlex and treat
-OpenCitations as the open-data check. Europe PMC `/citations` is the biomedical
-alternative when you already have a `{source}/{id}` pair.
+For a literature search use Semantic Scholar or OpenAlex. For a citation *graph with
+titles and abstracts*, start with Semantic Scholar or OpenAlex and treat OpenCitations
+as the open-data check. Its edges are keyed on DOIs, so most NeurIPS, ICML, ICLR and
+arXiv-only papers, which have no DOI or only an arXiv DataCite DOI, are thinly covered
+here; a `"0"` for one of them says little.
 
 All figures below verified 2026-09-10.
 
@@ -24,8 +25,8 @@ is HTTP 404.
 
 ## Authentication
 
-Optional. Public calls work without a token. For heavier use, request an access
-token from OpenCitations and send `Authorization: <token>`. Do not add a new
+Optional. Public calls work without a token. For heavier use, OpenCitations issues
+a free token on request, sent as `Authorization: <token>`. Do not add a new
 `.env` key for this; proceed without one.
 
 ## Rate Limits
@@ -36,7 +37,7 @@ body, with no page parameter.
 
 ## Identifier prefix (required)
 
-Index v2 accepts `doi:`, `pmid:`, `omid:`, `issn:`, and `isbn:`; for papers prefer the first three. A bare DOI is HTTP 400:
+Index v2 accepts several prefixed schemes (`doi:`, `omid:`, `issn:`, `isbn:` and others); for papers use `doi:` or `omid:`. A bare DOI is HTTP 400:
 
 ```
 GET /index/v2/citation-count/10.1038/nature12373
@@ -60,7 +61,6 @@ Always a one-element JSON array. `count` is a **string**, not an integer.
 | Query | HTTP | Body |
 |---|---|---|
 | `doi:10.1038/nature12373` | 200 | `[{"count": "1806"}]` |
-| `pmid:23803767` | 200 | `[{"count": "94"}]` |
 | `doi:10.9999/not-a-real-doi` | 200 | `[{"count": "0"}]` |
 
 A missing work is HTTP 200 with `"0"`, not 404. Do not treat 200 as "this DOI
@@ -86,13 +86,14 @@ Each item:
 | Field | Meaning |
 |---|---|
 | `oci` | Open Citation Identifier (`citingOmidsuffix-citedOmidsuffix`) |
-| `citing` / `cited` | Space-separated PIDs, each prefixed (`doi:`, `pmid:`, `omid:`, `openalex:`) |
+| `citing` / `cited` | Space-separated PIDs, each prefixed (`doi:`, `omid:`, `openalex:`, and others) |
 | `creation` | ISO date of the citing work |
 | `timespan` | XSD duration (`P6Y0M1D`) between cited and citing publication |
 | `journal_sc` / `author_sc` | `"yes"` / `"no"` self-citation flags |
 
 Verified on `doi:10.1038/nature12373` `/references`: 30 rows. First `citing` is
-`omid:br/06120344846 doi:10.1038/nature12373 openalex:W2159974629 pmid:23903748`.
+`omid:br/06120344846 doi:10.1038/nature12373 openalex:W2159974629` followed by
+further prefixed IDs.
 Parse the `doi:` token out; do not take the whole string as one DOI.
 
 Verified on `doi:10.1186/1756-8722-6-59` `/citations`: 217 rows in one response.
@@ -113,13 +114,13 @@ GET /index/v2/citation/{oci}
 GET /meta/v1/metadata/{id}
 ```
 
-Same `doi:` / `pmid:` / `omid:` prefix. Returns `id` (space-separated PIDs),
+Same `doi:` / `omid:` prefix. Returns `id` (space-separated PIDs),
 `title`, `author` (semicolon-separated, may include ORCID + OMID). Use this
 when you have an edge from Index and need a human-readable label.
 
 ## Typical Workflow
 
-1. You have a DOI or PMID.
+1. You have a DOI.
 2. `citation-count` first. If `"0"`, say OpenCitations has no incoming citations
    — not that the paper is uncited everywhere.
 3. For a short list, `/references` or `/citations`. Extract the `doi:` token
@@ -133,7 +134,7 @@ when you have an edge from Index and need a human-readable label.
 |---|---|---|
 | Bare DOI, no `doi:` prefix | HTTP 400 | Prefix the scheme |
 | Unknown DOI | HTTP 200, `count: "0"` | Report a gap; try Semantic Scholar |
-| Parsed `citing` as one DOI | You store `omid:br/… doi:10.… pmid:…` | Split on spaces; keep the `doi:` value |
+| Parsed `citing` as one DOI | You store `omid:br/… doi:10.… openalex:…` | Split on spaces; keep the `doi:` value |
 | `/citations` on a highly cited work | Multi-megabyte JSON, no pagination | Count first; bound the pull |
 | `meta/v2/...` | HTTP 404 HTML | Use `meta/v1` |
 

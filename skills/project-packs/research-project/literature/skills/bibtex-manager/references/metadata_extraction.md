@@ -1,12 +1,15 @@
 # Metadata Extraction Guide
 
-Comprehensive guide to extracting accurate citation metadata from DOIs, PMIDs, arXiv IDs, and URLs using various APIs and services.
+Comprehensive guide to extracting accurate citation metadata from DOIs, arXiv IDs, venue identifiers and URLs.
+
+Adapted from K-Dense-AI/scientific-agent-skills skills/citation-management/references/metadata_extraction.md
+(MIT, (c) 2025 K-Dense Inc.) at 4c84072, cut to AI venues here.
 
 ## Overview
 
 Accurate metadata is essential for proper citations. This guide covers:
-- Identifying paper identifiers (DOI, PMID, arXiv ID)
-- Querying metadata APIs (CrossRef, PubMed, arXiv, DataCite)
+- Identifying paper identifiers (DOI, arXiv ID, ACL Anthology ID, DBLP key, OpenReview forum)
+- Querying metadata APIs (Crossref, DataCite, arXiv)
 - Required BibTeX fields by entry type
 - Handling edge cases and special situations
 - Validating extracted metadata
@@ -19,10 +22,10 @@ Accurate metadata is essential for proper citations. This guide covers:
 
 **Examples**:
 ```
-10.1038/s41586-021-03819-2    # Nature article
-10.1126/science.aam9317       # Science article
-10.1016/j.cell.2023.01.001    # Cell article
-10.1371/journal.pone.0123456  # PLOS ONE article
+10.18653/v1/N19-1423               # ACL Anthology (NAACL 2019), registered with Crossref
+10.1609/aaai.v34i07.6693           # AAAI 2020
+10.1109/ICASSP39728.2021.9413901   # IEEE ICASSP 2021
+10.48550/arXiv.1706.03762          # arXiv's own DOI, registered with DataCite
 ```
 
 **Properties**:
@@ -34,46 +37,8 @@ Accurate metadata is essential for proper citations. This guide covers:
 **Where to find**:
 - First page of article
 - Article webpage
-- CrossRef, Google Scholar, PubMed
+- Crossref, Semantic Scholar, DBLP
 - Usually prominent on publisher site
-
-### PMID (PubMed ID)
-
-**Format**: 8-digit number (typically)
-
-**Examples**:
-```
-34265844
-28445112
-35476778
-```
-
-**Properties**:
-- Specific to PubMed database
-- Biomedical literature only
-- Assigned by NCBI
-- Permanent identifier
-
-**Where to find**:
-- PubMed search results
-- Article page on PubMed
-- Often in article PDF footer
-- PMC (PubMed Central) pages
-
-### PMCID (PubMed Central ID)
-
-**Format**: PMC followed by numbers
-
-**Examples**:
-```
-PMC8287551
-PMC7456789
-```
-
-**Properties**:
-- Free full-text articles in PMC
-- Subset of PubMed articles
-- Open access or author manuscripts
 
 ### arXiv ID
 
@@ -107,9 +72,12 @@ arXiv:hep-th/9901001  # Old format
 
 **arXiv category**:
 ```
-cs.LG    # Computer Science - Machine Learning
-q-bio.QM # Quantitative Biology - Quantitative Methods
-math.ST  # Mathematics - Statistics
+cs.LG    # Machine Learning
+cs.CL    # Computation and Language
+cs.CV    # Computer Vision and Pattern Recognition
+cs.RO    # Robotics
+eess.AS  # Audio and Speech Processing
+stat.ML  # Statistics - Machine Learning
 ```
 
 ## Metadata APIs
@@ -120,10 +88,11 @@ math.ST  # Mathematics - Statistics
 
 **Base URL**: `https://api.crossref.org/works/`
 
-**No API key required**, but polite pool recommended:
-- Add email to User-Agent
-- Gets better service
-- No rate limits
+**No API key required**. Identify your application with `User-Agent`; add your
+own contact email as `mailto` for the polite pool. Single-record requests are
+limited to 5/s public or 10/s polite; list queries to 1/s or 3/s respectively.
+Read response rate/concurrency headers and back off on 429. See the current
+[Crossref limits](https://community.crossref.org/t/refining-rest-api-limits-for-improved-stability-and-reliability/16137).
 
 #### Basic DOI Lookup
 
@@ -156,15 +125,15 @@ GET https://api.crossref.org/works/10.1038/s41586-021-03819-2
 
 #### Fields Available
 
-**Always present**:
+**Identity/type fields**:
 - `DOI`: Digital Object Identifier
-- `title`: Article title (array)
+- `title`: Article title (array; may be absent or empty)
 - `type`: Content type (journal-article, book-chapter, etc.)
 
 **Usually present**:
 - `author`: Array of author objects
 - `container-title`: Journal/book title
-- `published-print` or `published-online`: Publication date
+- `published-print`, `published-online`, `published`, or `issued`: Publication date (do not substitute registration/deposit dates)
 - `volume`, `issue`, `page`: Publication details
 - `publisher`: Publisher name
 
@@ -188,98 +157,11 @@ CrossRef `type` field values:
 - `report`: Technical reports
 - `dissertation`: Theses/dissertations
 
-### PubMed E-utilities API
-
-**Specialized for biomedical literature** - Curated metadata with MeSH terms.
-
-**Base URL**: `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/`
-
-**API key recommended** (free):
-- Higher rate limits
-- Better performance
-
-#### PMID to Metadata
-
-**Step 1: EFetch for full record**
-
-```
-GET https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?
-  db=pubmed&
-  id=34265844&
-  retmode=xml&
-  api_key=YOUR_KEY
-```
-
-**Response**: XML with comprehensive metadata
-
-**Step 2: Parse XML**
-
-Key fields:
-```xml
-<PubmedArticle>
-  <MedlineCitation>
-    <PMID>34265844</PMID>
-    <Article>
-      <ArticleTitle>Title here</ArticleTitle>
-      <AuthorList>
-        <Author><LastName>Smith</LastName><ForeName>John</ForeName></Author>
-      </AuthorList>
-      <Journal>
-        <Title>Nature</Title>
-        <JournalIssue>
-          <Volume>595</Volume>
-          <Issue>7865</Issue>
-          <PubDate><Year>2021</Year></PubDate>
-        </JournalIssue>
-      </Journal>
-      <Pagination><MedlinePgn>123-128</MedlinePgn></Pagination>
-      <Abstract><AbstractText>Abstract text here</AbstractText></Abstract>
-    </Article>
-  </MedlineCitation>
-  <PubmedData>
-    <ArticleIdList>
-      <ArticleId IdType="doi">10.1038/s41586-021-03819-2</ArticleId>
-      <ArticleId IdType="pmc">PMC8287551</ArticleId>
-    </ArticleIdList>
-  </PubmedData>
-</PubmedArticle>
-```
-
-#### Unique PubMed Fields
-
-**MeSH Terms**: Controlled vocabulary
-```xml
-<MeshHeadingList>
-  <MeshHeading>
-    <DescriptorName UI="D003920">Diabetes Mellitus</DescriptorName>
-  </MeshHeading>
-</MeshHeadingList>
-```
-
-**Publication Types**:
-```xml
-<PublicationTypeList>
-  <PublicationType UI="D016428">Journal Article</PublicationType>
-  <PublicationType UI="D016449">Randomized Controlled Trial</PublicationType>
-</PublicationTypeList>
-```
-
-**Grant Information**:
-```xml
-<GrantList>
-  <Grant>
-    <GrantID>R01-123456</GrantID>
-    <Agency>NIAID NIH HHS</Agency>
-    <Country>United States</Country>
-  </Grant>
-</GrantList>
-```
-
 ### arXiv API
 
-**Preprints in physics, math, CS, q-bio** - Free, open access.
+**Preprints in CS, statistics, EE and more** - Free, open access.
 
-**Base URL**: `http://export.arxiv.org/api/query`
+**Base URL**: `https://export.arxiv.org/api/query`
 
 **No API key required**
 
@@ -287,23 +169,21 @@ Key fields:
 
 **Request**:
 ```
-GET http://export.arxiv.org/api/query?id_list=2103.14030
+GET https://export.arxiv.org/api/query?id_list=1706.03762
 ```
 
 **Response**: Atom XML
 
 ```xml
+<!-- Illustrative response shape; namespaces are declared on the feed. -->
 <entry>
-  <id>http://arxiv.org/abs/2103.14030v2</id>
-  <title>Highly accurate protein structure prediction with AlphaFold</title>
-  <author><name>John Jumper</name></author>
-  <author><name>Richard Evans</name></author>
-  <published>2021-03-26T17:47:17Z</published>
-  <updated>2021-07-01T16:51:46Z</updated>
-  <summary>Abstract text here...</summary>
-  <arxiv:doi>10.1038/s41586-021-03819-2</arxiv:doi>
-  <category term="q-bio.BM" scheme="http://arxiv.org/schemas/atom"/>
-  <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+  <id>http://arxiv.org/abs/1706.03762v7</id>
+  <title>Attention Is All You Need</title>
+  <author><name>Ashish Vaswani</name></author>
+  <!-- Additional authors omitted in this schematic, never omit them in a citation. -->
+  <published>2017-06-12T17:57:34Z</published>
+  <summary>Abstract text...</summary>
+  <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
 </entry>
 ```
 
@@ -315,7 +195,7 @@ GET http://export.arxiv.org/api/query?id_list=2103.14030
 - `published`: First version date
 - `updated`: Latest version date
 - `summary`: Abstract
-- `arxiv:doi`: DOI if published
+- `arxiv:doi`: Optional DOI; verify its registration metadata before calling it a published version
 - `arxiv:journal_ref`: Journal reference if published
 - `category`: arXiv categories
 
@@ -325,7 +205,13 @@ arXiv tracks versions:
 - `v1`: Initial submission
 - `v2`, `v3`, etc.: Revisions
 
-**Always check** if preprint has been published in journal (use DOI if available).
+**Always check** for an archival version (conference or journal) using `arxiv:journal_ref`,
+Semantic Scholar and DBLP; see `references/versions-and-artifacts.md`.
+A DOI alone does not prove peer review. The script preserves an explicit `vN`
+identifier; an unversioned request retrieves the current version. Make at most
+one request every three seconds over one connection across all your workers.
+The script enforces this interval within one extractor instance and rejects
+Atom error entries even when the transport returns HTTP 200.
 
 ### DataCite API
 
@@ -340,7 +226,15 @@ arXiv tracks versions:
 GET https://api.datacite.org/dois/10.5281/zenodo.1234567
 ```
 
-**Response**: JSON with metadata for dataset/software
+**Response**: JSON:API object at `data.attributes`, including `titles`, `creators`,
+`publicationYear`, and `types`; this is not Crossref's `message` schema. A public
+GET needs no credentials and retrieves findable records. A missing DataCite or
+Crossref record does not prove a DOI is invalid: other agencies register DOIs.
+
+`extract_metadata.py --doi` currently reads Crossref records only. For DataCite
+DOIs use `doi_to_bibtex.py` (DOI content negotiation); `validate_citations.py`
+also checks DataCite after a Crossref 404. See the
+[DataCite singleton guide](https://support.datacite.org/docs/api-get-doi).
 
 ## Required BibTeX Fields
 
@@ -491,32 +385,35 @@ GET https://api.datacite.org/dois/10.5281/zenodo.1234567
 - `year`: Year
 
 **For preprints, add**:
-- `howpublished`: Repository (e.g., "bioRxiv")
-- `doi`: Preprint DOI
-- `note`: Preprint ID
+- `eprint`, `archiveprefix`, `primaryclass`: the arXiv ID with its version, `arXiv`, the category
+- `howpublished` or `note`: what the reader should see, e.g. `arXiv:1810.04805v2`
+- `doi`: only a DOI that is actually registered (arXiv's own is `10.48550/arXiv.{id}`)
 
 **Example (preprint)**:
 ```bibtex
-@misc{Zhang2024,
-  author       = {Zhang, Yi and Chen, Li and Wang, Hui},
-  title        = {Novel Therapeutic Targets in Alzheimer's Disease},
-  year         = {2024},
-  howpublished = {bioRxiv},
-  doi          = {10.1101/2024.01.001},
-  note         = {Preprint}
+@misc{Devlin2018bert,
+  author        = {Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},
+  title         = {{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding},
+  year          = {2018},
+  eprint        = {1810.04805v2},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CL},
+  howpublished  = {arXiv:1810.04805v2}
 }
+% Fields from the arXiv record, 2026-12-01. This paper also has an archival version
+% (NAACL 2019, doi 10.18653/v1/N19-1423); cite that one unless you quote the preprint.
 ```
 
 **Example (software)**:
 ```bibtex
-@misc{AlphaFold2021,
-  author       = {DeepMind},
-  title        = {{AlphaFold} Protein Structure Database},
-  year         = {2021},
-  howpublished = {Software},
-  url          = {https://alphafold.ebi.ac.uk/},
-  doi          = {10.5281/zenodo.5123456}
+@misc{bert-base-uncased,
+  author       = {{Google}},
+  title        = {bert-base-uncased},
+  year         = {2018},
+  howpublished = {Hugging Face model repository, revision 86b5e0934494bd15c9632b12f734a8a67f723594},
+  url          = {https://huggingface.co/google-bert/bert-base-uncased/tree/86b5e0934494bd15c9632b12f734a8a67f723594}
 }
+% Model, dataset and code citations are pinned to a revision; see references/versions-and-artifacts.md.
 ```
 
 ## Extraction Workflows
@@ -544,29 +441,6 @@ python scripts/extract_metadata.py \
 5. Format as BibTeX
 6. Validate completeness
 
-### From PMID
-
-**For biomedical literature**:
-
-```bash
-# Single PMID
-python scripts/extract_metadata.py --pmid 34265844
-
-# Multiple PMIDs
-python scripts/extract_metadata.py \
-  --pmid 34265844 \
-  --pmid 28445112 \
-  --output refs.bib
-```
-
-**Process**:
-1. Query PubMed EFetch with PMID
-2. Parse XML response
-3. Extract metadata including MeSH terms
-4. Check for DOI in response
-5. If DOI exists, optionally query CrossRef for additional metadata
-6. Format as BibTeX
-
 ### From arXiv ID
 
 **For preprints**:
@@ -578,12 +452,15 @@ python scripts/extract_metadata.py --arxiv 2103.14030
 **Process**:
 1. Query arXiv API with ID
 2. Parse Atom XML response
-3. Check for published version (DOI in response)
-4. If published: Use DOI and CrossRef
+3. Inspect journal reference and DOI for a possible published version
+4. If verified as published: take the venue's own record (DOI, ACL Anthology, or the
+   proceedings site) instead
 5. If not published: Use preprint metadata
 6. Format as @misc with preprint note
 
-**Important**: Always check if preprint has been published!
+**Important**: Always check if the preprint has an archival version. `arxiv:journal_ref`
+is author-supplied and usually missing for AI papers; see `references/versions-and-artifacts.md`
+for the Semantic Scholar and DBLP route.
 
 ### From URL
 
@@ -591,12 +468,12 @@ python scripts/extract_metadata.py --arxiv 2103.14030
 
 ```bash
 python scripts/extract_metadata.py \
-  --url "https://www.nature.com/articles/s41586-021-03819-2"
+  --url "https://aclanthology.org/N19-1423/"
 ```
 
 **Process**:
 1. Parse URL to extract identifier
-2. Identify type (DOI, PMID, arXiv)
+2. Identify type (DOI, arXiv, or a page to read)
 3. Extract identifier from URL
 4. Query appropriate API
 5. Format as BibTeX
@@ -604,13 +481,11 @@ python scripts/extract_metadata.py \
 **URL patterns**:
 ```
 # DOI URLs
-https://doi.org/10.1038/nature12345
-https://dx.doi.org/10.1126/science.abc123
-https://www.nature.com/articles/s41586-021-03819-2
+https://doi.org/10.18653/v1/N19-1423
+https://dx.doi.org/10.1609/aaai.v34i07.6693
 
-# PubMed URLs
-https://pubmed.ncbi.nlm.nih.gov/34265844/
-https://www.ncbi.nlm.nih.gov/pubmed/34265844
+# Pages whose citation_doi meta tag names the DOI
+https://aclanthology.org/N19-1423/
 
 # arXiv URLs
 https://arxiv.org/abs/2103.14030
@@ -624,10 +499,9 @@ https://arxiv.org/pdf/2103.14030.pdf
 ```bash
 # Create file with one identifier per line
 # identifiers.txt:
-#   10.1038/nature12345
-#   34265844
+#   10.18653/v1/N19-1423
 #   2103.14030
-#   https://doi.org/10.1126/science.abc123
+#   https://doi.org/10.1609/aaai.v34i07.6693
 
 python scripts/extract_metadata.py \
   --input identifiers.txt \
@@ -644,37 +518,26 @@ python scripts/extract_metadata.py \
 
 ### Preprints Later Published
 
-**Issue**: Preprint cited, but journal version now available.
+**Issue**: A preprint is cited, but an archival version (a conference paper, usually) exists.
 
 **Solution**:
-1. Check arXiv metadata for DOI field
-2. If DOI present, use published version
-3. Update citation to journal article
-4. Note preprint version in comments if needed
+1. Look the arXiv ID up in Semantic Scholar (`venue`, `externalIds`) and DBLP; arXiv's own
+   `journal_ref` is author-supplied and usually missing.
+2. Confirm the venue record is the same paper (first author and title, as in
+   `references/verify-against-record.md`).
+3. Replace the entry with the venue's official BibTeX.
+4. Keep the arXiv ID (with its version) only if you quote something that exists only in the
+   preprint.
 
-**Example**:
-```bibtex
-% Originally: arXiv:2103.14030
-% Published as:
-@article{Jumper2021,
-  author  = {Jumper, John and Evans, Richard and others},
-  title   = {Highly Accurate Protein Structure Prediction with {AlphaFold}},
-  journal = {Nature},
-  year    = {2021},
-  volume  = {596},
-  pages   = {583--589},
-  doi     = {10.1038/s41586-021-03819-2}
-}
-```
+The full procedure, with the endpoints, is in `references/versions-and-artifacts.md`.
 
 ### Multiple Authors (et al.)
 
 **Issue**: Many authors (10+).
 
 **BibTeX practice**:
-- Include all authors if <10
-- Use "and others" for 10+
-- Or list all (journals vary)
+- Preserve the complete author list from the verified source.
+- Let the bibliography style truncate display names; use `and others` only when the source or style requires it.
 
 **Example**:
 ```bibtex
@@ -709,55 +572,40 @@ author = {Smith, John A.}
 
 ### No DOI Available
 
-**Issue**: Older papers or books without DOIs.
+**Issue**: Most AI venues assign no DOI: NeurIPS, ICML and the rest of PMLR, ICLR, JMLR, TMLR.
+Older papers and books may have none either.
 
 **Solutions**:
-1. Use PMID if available (biomedical)
-2. Use ISBN for books
-3. Use URL to stable source
-4. Include full publication details
-
-**Example**:
-```bibtex
-@article{OldPaper1995,
-  author  = {Author, Name},
-  title   = {Title Here},
-  journal = {Journal Name},
-  year    = {1995},
-  volume  = {123},
-  pages   = {45--67},
-  url     = {https://stable-url-here},
-  note    = {PMID: 12345678}
-}
-```
+1. Take the venue's official BibTeX (paper-lookup's `references/proceedings.md` lists where each
+   venue keeps it)
+2. Keep the stable locator: the proceedings URL, the ACL Anthology ID, the OpenReview forum, or the
+   arXiv ID with its version
+3. Use ISBN for books
+4. Check the entry with `scripts/verify_entries.py`, which looks DOI-less entries up by arXiv ID,
+   ACL ID, DBLP key, OpenReview forum, or title and first author
 
 ### Conference Papers vs Journal Articles
 
-**Issue**: Same work published in both.
+**In AI the conference paper is usually the archival version.** NeurIPS, ICML, ICLR, CVPR, ACL
+and their peers are the primary record; a journal paper that extends a conference paper (a TPAMI
+or JMLR extension, say) is a different publication with more content.
 
 **Best practice**:
-- Cite journal version if both available
-- Journal version is archival
-- Conference version for timeliness
+- Cite the version you read and quote from
+- Never merge a conference paper and its journal extension into one entry
+- If both matter, cite both, as two entries
 
-**If citing conference**:
+**If citing the conference version**:
 ```bibtex
-@inproceedings{Smith2024conf,
-  author    = {Smith, John},
-  title     = {Title},
-  booktitle = {Proceedings of NeurIPS 2024},
-  year      = {2024}
+@inproceedings{Vaswani2017attention,
+  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and
+               Jones, Llion and Gomez, Aidan N and Kaiser, \L ukasz and Polosukhin, Illia},
+  title     = {Attention is All you Need},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {30},
+  year      = {2017}
 }
-```
-
-**If citing journal**:
-```bibtex
-@article{Smith2024journal,
-  author  = {Smith, John},
-  title   = {Title},
-  journal = {Journal of Machine Learning Research},
-  year    = {2024}
-}
+% A subset of the fields of the NeurIPS proceedings BibTeX, read 2026-12-01 (it leaves pages empty).
 ```
 
 ### Book Chapters vs Edited Collections
@@ -836,7 +684,7 @@ Johnson2024cancer
 
 ### 5. Include DOI for Modern Papers
 
-All papers published after ~2000 should have DOI:
+Include a DOI when one has been assigned; publication year does not guarantee one:
 ```bibtex
 doi = {10.1038/nature12345}
 ```
@@ -854,8 +702,8 @@ note = {Dataset accompanying [citation]}
 
 Metadata extraction workflow:
 
-1. **Identify**: Determine identifier type (DOI, PMID, arXiv, URL)
-2. **Query**: Use appropriate API (CrossRef, PubMed, arXiv)
+1. **Identify**: Determine identifier type (DOI, arXiv, URL)
+2. **Query**: Use appropriate API (Crossref, DataCite, arXiv)
 3. **Extract**: Parse response for required fields
 4. **Format**: Create properly formatted BibTeX entry
 5. **Validate**: Check completeness and accuracy

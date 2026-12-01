@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/dkURDXecUTQHSm50OADprD8TMhQ</id>
+  <title>arXiv Query: search_query=&amp;id_list=2007.04965&amp;start=0&amp;max_results=1</title>
+  <updated>2026-12-01T06:15:39Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=&amp;start=0&amp;max_results=1&amp;id_list=2007.04965" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>1</opensearch:itemsPerPage>
+  <opensearch:totalResults>1</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2007.04965v2</id>
+    <title>A Study on Encodings for Neural Architecture Search</title>
+    <updated>2021-02-17T23:04:02Z</updated>
+    <link href="https://arxiv.org/abs/2007.04965v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2007.04965v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Neural architecture search (NAS) has been extensively studied in the past few years. A popular approach is to represent each neural architecture in the search space as a directed acyclic graph (DAG), and then search over all DAGs by encoding the adjacency matrix and list of operations as a set of hyperparameters. Recent work has demonstrated that even small changes to the way each architecture is encoded can have a significant effect on the performance of NAS algorithms.
+  In this work, we present the first formal study on the effect of architecture encodings for NAS, including a theoretical grounding and an empirical study. First we formally define architecture encodings and give a theoretical characterization on the scalability of the encodings we study Then we identify the main encoding-dependent subroutines which NAS algorithms employ, running experiments to show which encodings work best with each subroutine for many popular algorithms. The experiments act as an ablation study for prior work, disentangling the algorithmic and encoding-based contributions, as well as a guideline for future work. Our results demonstrate that NAS encodings are an important design decision which can have a significant impact on overall performance. Our code is available at https://github.com/naszilla/nas-encodings.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.NE" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="stat.ML" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2020-07-09T17:52:11Z</published>
+    <arxiv:primary_category term="cs.LG"/>
+    <arxiv:journal_ref>Advances in Neural Information Processing Systems 2020</arxiv:journal_ref>
+    <author>
+      <name>Colin White</name>
+    </author>
+    <author>
+      <name>Willie Neiswanger</name>
+    </author>
+    <author>
+      <name>Sam Nolen</name>
+    </author>
+    <author>
+      <name>Yash Savani</name>
+    </author>
+  </entry>
+</feed>

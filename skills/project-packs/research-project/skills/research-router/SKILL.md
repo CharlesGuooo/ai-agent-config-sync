@@ -24,7 +24,7 @@ sub-pack, `cd` into it, and that pack's skills load — the others stay out of c
 
 | You are… | Go | Reach for |
 |---|---|---|
-| Retrieving specific papers, or mining ones you already have | `literature/` | `paper-lookup` (11 scholarly APIs, free), `paper-library` (your own PDFs), `survey-outline` (comparison table) |
+| Retrieving specific papers, or mining ones you already have | `literature/` | `paper-lookup` (arXiv, Semantic Scholar, OpenAlex, OpenReview, DBLP, Crossref and the proceedings sites; free), `paper-library` (your own PDFs), `survey-outline` (comparison table) |
 | Turning a reference into BibTeX, or checking a `.bib` | `literature/` | `bibtex-manager` |
 | Starting a direction, or deciding what to do | `gates/` | `field-map` (what the field contests) → `idea-forge` (candidates) → `idea-triage` (kill the rest) → `falsification-design` (the number that ends the claim) → `experimental-design` |
 | Writing or restructuring the manuscript | `manuscript/` | `paper-writing` (what the prose says), `latex-paper-en` (inside the `.tex`), `academic-humanizer` (de-AI a draft), `terminology-ledger` (notation consistency) |
@@ -41,7 +41,7 @@ papers in flight are usually in different ones.
 | Phase | `cd` | First moves |
 |---|---|---|
 | A direction, no candidates yet | `gates/` | `field-map` → `idea-forge` → `idea-triage`. Field maps live in the field directory and are reused by the next paper in the same area |
-| Direction chosen, nothing run | `gates/` then `literature/` | `falsification-design` → `experimental-design` → `ablation-planning`, then `paper-lookup` to check nobody has published it |
+| Direction chosen, nothing run | `gates/` then `literature/` | `falsification-design` → `experimental-design` → `ablation-planning`, then `paper-lookup` to document the search boundary and name the nearest prior work |
 | Results in hand, nothing written | `gates/` then `manuscript/` | `claim-calibration` first — it sets what the numbers license you to say — then `paper-writing`, `paper-figures`, `latex-paper-en` |
 | Draft exists, ~2 weeks out | `manuscript/` | `paper-figures` → `terminology-ledger` → `academic-humanizer` |
 | Days out | `review/` | `paper-stress-test` → fix → `auto-review-loop` |
@@ -77,7 +77,7 @@ key.** Exactly one skill is billed, it lives in `talks/`, and it says so. Every 
 | Tier | Meaning |
 |---|---|
 | `offline` | No network, no credentials. Most of the pack. |
-| `network` | Public APIs, no credentials required. `paper-lookup` (11 scholarly APIs), `bibtex-manager` (CrossRef, NCBI), the `survey-*` chain (WebSearch). |
+| `network` | Public APIs, no credentials required; free keys raise rate limits, and OpenReview reads need a free account. `paper-lookup` (scholarly APIs for AI papers), `bibtex-manager` (Crossref, DataCite, arXiv, DBLP; checks each entry against its record), the `survey-*` chain (WebSearch). |
 | `local-tools` | Needs a binary. `latex-paper-en` and `venue-templates` need a LaTeX engine — Tectonic is self-contained and is what this machine has. `pptx-posters` needs libreoffice. `auto-review-loop` needs a second agent CLI to be the reviewer. |
 | `paid` | Requires a billed key. **`talks/scientific-slides` only**, for its AI slide-image path — and only that path. Its structure, timing, Beamer and PPTX paths are free. It carries a `## Cost` section; read it before running the billed path, because `OPENROUTER_API_KEY` is set here, so it will not error, it will charge. |
 

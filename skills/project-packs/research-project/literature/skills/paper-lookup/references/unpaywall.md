@@ -37,7 +37,7 @@ https://api.unpaywall.org/v2/10.1038/nature12373?email=you@example.com
 GET /v2/search?query={text}&email=you@example.com
 ```
 
-**Retired on 2026-09-18; returns HTTP 410 Gone.** Use OpenAlex `/works?search=...` for discovery, or find papers in PubMed/Semantic Scholar and use the supported Unpaywall DOI lookup. Do not retry the retired search route.
+**Retired on 2026-09-18; returns HTTP 410 Gone.** Use OpenAlex `/works?search=...` for discovery, or find papers in Semantic Scholar and use the supported Unpaywall DOI lookup. Do not retry the retired search route.
 
 ## Response Format
 
@@ -101,7 +101,7 @@ GET /v2/search?query={text}&email=you@example.com
 
 ## Typical Workflow
 
-1. You have a DOI from PubMed, Crossref, or another source
+1. You have a DOI from Crossref, Semantic Scholar, or another source
 2. Call Unpaywall with the DOI
 3. Check `is_oa` and `best_oa_location`; use `url_for_pdf` if non-null, otherwise the landing-page URL. OA does not guarantee a direct PDF.
 4. Check `oa_status` to understand what kind of OA it is

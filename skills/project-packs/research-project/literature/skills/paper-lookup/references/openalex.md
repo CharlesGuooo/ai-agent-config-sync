@@ -34,7 +34,6 @@ Accepts multiple ID formats:
 ```
 /works/W2741809807                              (OpenAlex ID)
 /works/doi:10.7717/peerj.4375                  (DOI)
-/works/pmid:29456894                            (PMID)
 /works/https://doi.org/10.7717/peerj.4375      (full DOI URL)
 ```
 
@@ -61,7 +60,7 @@ GET /works?search={query}&per_page={n}&page={n}
 
 **Example:**
 ```
-https://api.openalex.org/works?search=CRISPR+gene+therapy&filter=from_publication_date:2023-01-01&sort=cited_by_count:desc&per_page=10
+https://api.openalex.org/works?search=diffusion+policy+robot+manipulation&filter=from_publication_date:2023-01-01&sort=cited_by_count:desc&per_page=10
 ```
 
 ### 3. Filter works
@@ -144,7 +143,7 @@ Response includes `meta.next_cursor`. Pass it as `cursor={value}` in the next re
   },
   "abstract_inverted_index": {"Despite": [0], "growing": [1], "interest": [2], ...},
   "referenced_works": ["https://openalex.org/W123...", ...],
-  "ids": {"openalex": "...", "doi": "...", "pmid": "..."}
+  "ids": {"openalex": "...", "doi": "...", "mag": "..."}
 }
 ```
 

@@ -1,28 +1,26 @@
 #!/usr/bin/env python3
 """Bounded, rate-limited, count-reconciling pagination for this skill's APIs.
 
-The five database adapters here paginate differently -- absolute record offsets
-or opaque cursors -- and each reports totals its
-own way. Re-deriving the walk per query is how records get silently dropped. The
-worst case is bioRxiv: `cursor` is an absolute offset, `/details/` returns 30 per
-page but `/pubs/` returns 100, and an out-of-step cursor returns **HTTP 200**, so
-stepping by 100 skips records 30-99 of every hundred and looks successful.
+The two adapters here, OpenAlex and Crossref, both paginate by opaque cursor and
+each reports its total its own way. Re-deriving the walk per query is how records
+get silently dropped: a cursor that is reused, a short final page that still
+carries a cursor, or a total read from the wrong field all look successful.
 
 Every walk here:
 
-- steps by the page size the response actually reported, never an assumed one
-- stops on this API's terminator (Europe PMC may omit the next cursor or echo it
-  on an empty page; bioRxiv also stops at its reported total)
+- follows the cursor the response returned, never one it constructs
+- stops on this API's terminator (an empty page, a missing cursor, or a short
+  final page that still echoes one)
 - reconciles retrieved against the expected total and **exits 4 on a shortfall**
 - refuses to exceed --max-records / --max-calls, and says so rather than
   truncating quietly
 
-    python3 paginate.py --api biorxiv --query 2024-01-01/2024-01-03
-    python3 paginate.py --api europepmc --query 'SRC:"PPR" AND "organoid"' --max-records 200
+    python3 paginate.py --api openalex --query 'search=diffusion policy' --max-records 200
+    python3 paginate.py --api crossref --query 'query.bibliographic=attention+is+all+you+need'
     python3 paginate.py --api openalex --query 'filter=publication_year:2024' --dry-run
 
-Needs network access. No credentials required for bioRxiv, medRxiv, Europe PMC,
-Crossref, or OpenAlex; OPENALEX_API_KEY raises the OpenAlex daily budget.
+Needs network access. No credentials required for Crossref or OpenAlex;
+OPENALEX_API_KEY raises the OpenAlex daily budget.
 """
 
 from __future__ import annotations
@@ -88,128 +86,11 @@ def fetch(url: str, *, headers: dict[str, str] | None = None) -> Any:
         raise RuntimeError(f"response from {redact_url(url)} was not JSON") from error
 
 
-# --- bioRxiv / medRxiv ------------------------------------------------------
-#
-# `cursor` is an absolute record offset. The page size is 30 on /details/ and 100
-# on /pubs/, and an out-of-step cursor is accepted with HTTP 200 -- so the step
-# comes from the response's own `count`, never from a constant.
-
-
-def _rxiv_url(server: str) -> Callable[[str, Any, int], str]:
-    def build(query: str, state: Any, _limit: int) -> str:
-        endpoint = "pubs" if query.startswith("pubs:") else "details"
-        interval = query[5:] if query.startswith("pubs:") else query
-        if interval.startswith("10."):
-            return f"https://api.biorxiv.org/{endpoint}/{server}/{urllib.parse.quote(interval, safe='/')}/na/json"
-        if interval.isdigit():
-            return f"https://api.biorxiv.org/{endpoint}/{server}/{interval}"
-        suffix = "/json" if endpoint == "details" else ""
-        return f"https://api.biorxiv.org/{endpoint}/{server}/{interval}/{int(state)}{suffix}"
-
-    return build
-
-
-def _rxiv_parse(payload: Any, state: Any) -> Page:
-    if not isinstance(payload, dict):
-        raise RuntimeError(f"expected a JSON object, got {type(payload).__name__}")
-
-    if not isinstance(payload.get("collection"), list) or not isinstance(payload.get("messages"), list):
-        raise RuntimeError("bioRxiv/medRxiv response lacks messages/collection arrays")
-    messages = payload.get("messages") or [{}]
-    message = messages[0] if isinstance(messages[0], dict) else {}
-    status = message.get("status")
-    records = payload.get("collection") or []
-    notes: list[str] = []
-
-    if status and status != "ok":
-        if status != "no articles found":
-            raise RuntimeError("bioRxiv/medRxiv returned a non-success status")
-        # "no articles found" arrives with HTTP 200 and an empty collection, which
-        # is indistinguishable from a genuine no-match unless status is read.
-        notes.append(f"server status: {status!r} (HTTP 200 with an empty collection)")
-        return Page(records=[], total=None, next_state=None, notes=notes)
-
-    total = message.get("total")
-    total = int(total) if total is not None and str(total).isdigit() else None
-
-    new_papers = message.get("count_new_papers")
-    if new_papers is not None:
-        notes.append(
-            f"count_new_papers={new_papers} counts distinct first-posting preprints while "
-            f"total={total} counts every version record; deduplicate by DOI to compare against "
-            "count_new_papers"
-        )
-
-    reported = message.get("count")
-    step = int(reported) if isinstance(reported, int) and reported > 0 else len(records)
-    if not records:
-        return Page(records=[], total=total, next_state=None, notes=notes)
-    if total is None:
-        notes.append("endpoint reports no total or continuation; retained one response only")
-        return Page(records=records, total=None, next_state=None, notes=notes)
-
-    if step != len(records):
-        notes.append(f"response reported count={step} but returned {len(records)} records")
-        step = len(records)
-
-    next_state = int(state) + step
-    if total is not None and next_state >= total:
-        next_state = None
-    return Page(records=records, total=total, next_state=next_state, notes=notes)
-
-
-# --- Europe PMC ------------------------------------------------------------
-#
-# cursorMark. Exhaustion may omit the next cursor or return an empty result list
-# with the cursor echoed back. Accept both forms.
-
-
-def _europepmc_url(query: str, state: Any, limit: int) -> str:
-    params = {
-        "query": query,
-        "format": "json",
-        "pageSize": str(min(limit, 1000)),
-        "cursorMark": str(state),
-        "resultType": "lite",
-    }
-    return "https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + urllib.parse.urlencode(params)
-
-
-def _europepmc_parse(payload: Any, state: Any) -> Page:
-    if not isinstance(payload, dict):
-        raise RuntimeError(f"expected a JSON object, got {type(payload).__name__}")
-    # Europe PMC reports errors with HTTP 200 and an errCode in the body.
-    if "errCode" in payload:
-        raise RuntimeError(
-            f"Europe PMC errCode {payload['errCode']}: {payload.get('errMsg', 'no message')}"
-        )
-    if not isinstance(payload.get("resultList"), dict) or not isinstance(payload.get("hitCount"), int):
-        raise RuntimeError("Europe PMC response lacks resultList/hitCount")
-
-    total = payload.get("hitCount")
-    records = (payload.get("resultList") or {}).get("result") or []
-    next_cursor = payload.get("nextCursorMark")
-    notes: list[str] = []
-
-    echoed = (payload.get("request") or {}).get("queryString")
-    if echoed:
-        notes.append(f"query as parsed by Europe PMC: {echoed!r}")
-
-    if not records or next_cursor in (None, state):
-        next_cursor = None
-    return Page(
-        records=records,
-        total=int(total) if isinstance(total, int) else None,
-        next_state=next_cursor,
-        notes=notes,
-    )
-
-
 # --- OpenAlex --------------------------------------------------------------
 
 
 def _openalex_url(query: str, state: Any, limit: int) -> str:
-    # `query` is a raw parameter string, e.g. `search=crispr` or
+    # `query` is a raw parameter string, e.g. `search=diffusion policy` or
     # `filter=publication_year:2024`, so both forms work without a second flag.
     base = "https://api.openalex.org/works?"
     params = dict(urllib.parse.parse_qsl(query, keep_blank_values=True))
@@ -280,40 +161,13 @@ def _crossref_parse(payload: Any, _state: Any) -> Page:
 
 
 APIS: dict[str, Api] = {
-    "biorxiv": Api(
-        name="biorxiv",
-        delay=1.0,
-        build_url=_rxiv_url("biorxiv"),
-        parse=_rxiv_parse,
-        initial_state=0,
-        note=(
-            "query is an interval (2024-01-01/2024-01-03), Nd, N, or a DOI. "
-            "Prefix with 'pubs:' to walk /pubs/ instead of /details/."
-        ),
-    ),
-    "medrxiv": Api(
-        name="medrxiv",
-        delay=1.0,
-        build_url=_rxiv_url("medrxiv"),
-        parse=_rxiv_parse,
-        initial_state=0,
-        note="same as biorxiv; always via api.biorxiv.org, never api.medrxiv.org",
-    ),
-    "europepmc": Api(
-        name="europepmc",
-        delay=0.5,
-        build_url=_europepmc_url,
-        parse=_europepmc_parse,
-        initial_state="*",
-        note="query is Europe PMC query syntax, e.g. 'SRC:\"PPR\" AND \"organoid\"'",
-    ),
     "openalex": Api(
         name="openalex",
         delay=0.2,
         build_url=_openalex_url,
         parse=_openalex_parse,
         initial_state="*",
-        note="query is a raw parameter string, e.g. 'search=crispr' or 'filter=publication_year:2024'",
+        note="query is a raw parameter string, e.g. 'search=diffusion policy' or 'filter=publication_year:2024'",
     ),
     "crossref": Api(
         name="crossref",
@@ -405,7 +259,7 @@ def build_parser() -> argparse.ArgumentParser:
             "Paginate one of this skill's APIs with the correct step, the correct stop "
             "condition, and count reconciliation. Exits 4 on a reconciliation shortfall."
         ),
-        epilog="python3 %(prog)s --api biorxiv --query 2024-01-01/2024-01-03",
+        epilog="python3 %(prog)s --api openalex --query 'search=vision language action' --max-records 200",
     )
     # Not `required=True`: --list-apis is the flag you reach for when you do not yet
     # know what to pass for either of these.

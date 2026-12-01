@@ -1,264 +1,183 @@
-% BibTeX Template File
-% Examples of properly formatted entries for all common types
+% BibTeX templates for AI papers and artifacts.
+%
+% Entries marked RECORD copy the fields of a real record, fetched from the named
+% source on 2026-12-01. Entries marked PLACEHOLDER show a shape only and contain
+% invented values. Neither is a substitute for fetching your own entry: take every
+% entry from its record, then run scripts/verify_entries.py on the file.
+%
+% Structure adapted from K-Dense-AI/scientific-agent-skills
+% skills/citation-management/assets/bibtex_template.bib (MIT, (c) 2025 K-Dense Inc.)
+% at 4c84072; the examples were replaced with AI venues and artifacts here.
 
-% =============================================================================
-% JOURNAL ARTICLES
-% =============================================================================
+% ===========================================================================
+% Conference papers (the archival version for most AI work)
+% ===========================================================================
 
-@article{Jumper2021,
-  author  = {Jumper, John and Evans, Richard and Pritzel, Alexander and Green, Tim and Figurnov, Michael and Ronneberger, Olaf and Tunyasuvunakool, Kathryn and Bates, Russ and {\v{Z}}{\'\i}dek, Augustin and Potapenko, Anna and others},
-  title   = {Highly Accurate Protein Structure Prediction with {AlphaFold}},
-  journal = {Nature},
-  year    = {2021},
-  volume  = {596},
-  number  = {7873},
-  pages   = {583--589},
-  doi     = {10.1038/s41586-021-03819-2}
+% RECORD: ACL Anthology, https://aclanthology.org/N19-1423.bib
+@inproceedings{devlin-etal-2019-bert,
+  title     = {{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding},
+  author    = {Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},
+  editor    = {Burstein, Jill and Doran, Christy and Solorio, Thamar},
+  booktitle = {Proceedings of the 2019 Conference of the {N}orth {A}merican Chapter of the {A}ssociation for {C}omputational {L}inguistics: Human Language Technologies, Volume 1 (Long and Short Papers)},
+  month     = jun,
+  year      = {2019},
+  address   = {Minneapolis, Minnesota},
+  publisher = {Association for Computational Linguistics},
+  url       = {https://aclanthology.org/N19-1423/},
+  doi       = {10.18653/v1/N19-1423},
+  pages     = {4171--4186}
 }
 
-@article{Watson1953,
-  author  = {Watson, James D. and Crick, Francis H. C.},
-  title   = {Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid},
-  journal = {Nature},
-  year    = {1953},
-  volume  = {171},
-  number  = {4356},
-  pages   = {737--738},
-  doi     = {10.1038/171737a0}
+% RECORD: NeurIPS proceedings, the paper's -Bibtex.bib file. NeurIPS assigns no DOI
+% and exports `pages = {}` empty; it is dropped here rather than guessed.
+@inproceedings{NIPS2017_3f5ee243,
+  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N and Kaiser, \L ukasz and Polosukhin, Illia},
+  booktitle = {Advances in Neural Information Processing Systems},
+  editor    = {I. Guyon and U. Von Luxburg and S. Bengio and H. Wallach and R. Fergus and S. Vishwanathan and R. Garnett},
+  publisher = {Curran Associates, Inc.},
+  title     = {Attention is All you Need},
+  url       = {https://proceedings.neurips.cc/paper_files/paper/2017/file/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf},
+  volume    = {30},
+  year      = {2017}
 }
 
-@article{Doudna2014,
-  author  = {Doudna, Jennifer A. and Charpentier, Emmanuelle},
-  title   = {The New Frontier of Genome Engineering with {CRISPR-Cas9}},
-  journal = {Science},
-  year    = {2014},
-  volume  = {346},
-  number  = {6213},
-  pages   = {1258096},
-  doi     = {10.1126/science.1258096}
-}
-
-% =============================================================================
-% BOOKS
-% =============================================================================
-
-@book{Kumar2021,
-  author    = {Kumar, Vinay and Abbas, Abul K. and Aster, Jon C.},
-  title     = {Robbins and Cotran Pathologic Basis of Disease},
-  publisher = {Elsevier},
+% RECORD: PMLR, the BibTeX block on https://proceedings.mlr.press/v139/radford21a.html
+% (abstract and pdf fields dropped here for length)
+@inproceedings{pmlr-v139-radford21a,
+  title     = {Learning Transferable Visual Models From Natural Language Supervision},
+  author    = {Radford, Alec and Kim, Jong Wook and Hallacy, Chris and Ramesh, Aditya and Goh, Gabriel and Agarwal, Sandhini and Sastry, Girish and Askell, Amanda and Mishkin, Pamela and Clark, Jack and Krueger, Gretchen and Sutskever, Ilya},
+  booktitle = {Proceedings of the 38th International Conference on Machine Learning},
+  pages     = {8748--8763},
   year      = {2021},
-  edition   = {10},
-  address   = {Philadelphia, PA},
-  isbn      = {978-0-323-53113-9}
+  editor    = {Meila, Marina and Zhang, Tong},
+  volume    = {139},
+  series    = {Proceedings of Machine Learning Research},
+  month     = {18--24 Jul},
+  publisher = {PMLR},
+  url       = {https://proceedings.mlr.press/v139/radford21a.html}
 }
 
-@book{Alberts2014,
-  author    = {Alberts, Bruce and Johnson, Alexander and Lewis, Julian and Morgan, David and Raff, Martin and Roberts, Keith and Walter, Peter},
-  title     = {Molecular Biology of the Cell},
-  publisher = {Garland Science},
-  year      = {2014},
-  edition   = {6},
-  address   = {New York, NY},
-  isbn      = {978-0-815-34432-2}
-}
-
-% Book with editor instead of author
-@book{Sambrook2001,
-  editor    = {Sambrook, Joseph and Russell, David W.},
-  title     = {Molecular Cloning: A Laboratory Manual},
-  publisher = {Cold Spring Harbor Laboratory Press},
-  year      = {2001},
-  edition   = {3},
-  address   = {Cold Spring Harbor, NY},
-  isbn      = {978-0-879-69576-7}
-}
-
-% =============================================================================
-% CONFERENCE PAPERS (PROCEEDINGS)
-% =============================================================================
-
-@inproceedings{Vaswani2017,
-  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and Jones, Llion and Gomez, Aidan N. and Kaiser, {\L}ukasz and Polosukhin, Illia},
-  title     = {Attention is All You Need},
-  booktitle = {Advances in Neural Information Processing Systems 30 (NeurIPS 2017)},
-  year      = {2017},
-  pages     = {5998--6008},
-  address   = {Long Beach, CA},
-  url       = {https://proceedings.neurips.cc/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html}
-}
-
-@inproceedings{He2016,
+% RECORD: CVF Open Access, the bibtex block on the paper's HTML page
+@inproceedings{He_2016_CVPR,
   author    = {He, Kaiming and Zhang, Xiangyu and Ren, Shaoqing and Sun, Jian},
   title     = {Deep Residual Learning for Image Recognition},
   booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  month     = {June},
+  year      = {2016}
+}
+
+% PLACEHOLDER: an OpenReview venue (ICLR, TMLR, COLM). Take the real entry from the
+% submission's _bibtex field, which needs an authenticated read.
+@inproceedings{placeholder2025openreview,
+  title     = {Placeholder Title of an {ICLR} Paper},
+  author    = {Lastname, Firstname and Othername, Given},
+  booktitle = {The Thirteenth International Conference on Learning Representations},
+  year      = {2025},
+  url       = {https://openreview.net/forum?id=XXXXXXXXXX}
+}
+
+% ===========================================================================
+% Journal articles
+% ===========================================================================
+
+% RECORD: JMLR, https://jmlr.org/papers/v21/20-074.bib (key kept as JMLR exports it)
+@article{JMLR:v21:20-074,
+  author  = {Colin Raffel and Noam Shazeer and Adam Roberts and Katherine Lee and Sharan Narang and Michael Matena and Yanqi Zhou and Wei Li and Peter J. Liu},
+  title   = {Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer},
+  journal = {Journal of Machine Learning Research},
+  year    = {2020},
+  volume  = {21},
+  number  = {140}
+}
+
+% ===========================================================================
+% Preprints: pin the version you quote
+% ===========================================================================
+
+% RECORD: arXiv API for 1810.04805 (latest version v2). This paper has an archival
+% version (the first entry above); cite the preprint only for what is only in it.
+@misc{Devlin2018bert,
+  author        = {Devlin, Jacob and Chang, Ming-Wei and Lee, Kenton and Toutanova, Kristina},
+  title         = {{BERT}: Pre-training of Deep Bidirectional Transformers for Language Understanding},
+  year          = {2018},
+  eprint        = {1810.04805v2},
+  archiveprefix = {arXiv},
+  primaryclass  = {cs.CL},
+  howpublished  = {arXiv:1810.04805v2}
+}
+
+% ===========================================================================
+% Models, datasets and code: cite a revision, not a moving name
+% ===========================================================================
+
+% RECORD: Hugging Face Hub, /api/models/google-bert/bert-base-uncased returned this
+% sha, the owner `google-bert` and lastModified 2024-02-19 (the revision's date, used as
+% the year). Cite the model's paper separately, from its own record.
+@misc{bert-base-uncased-86b5e09,
+  author       = {{google-bert}},
+  title        = {google-bert/bert-base-uncased},
+  year         = {2024},
+  howpublished = {Hugging Face model repository, revision 86b5e0934494bd15c9632b12f734a8a67f723594},
+  url          = {https://huggingface.co/google-bert/bert-base-uncased/tree/86b5e0934494bd15c9632b12f734a8a67f723594}
+}
+
+% RECORD: Hugging Face Hub, /api/datasets/rajpurkar/squad returned this sha, the owner
+% `rajpurkar` and lastModified 2024-03-04. The dataset's paper is a separate entry,
+% taken from its own record.
+@misc{squad-7b6d24c,
+  author       = {{rajpurkar}},
+  title        = {rajpurkar/squad},
+  year         = {2024},
+  howpublished = {Hugging Face dataset repository, revision 7b6d24c440a36b6815f21b70d25016731768db1f},
+  url          = {https://huggingface.co/datasets/rajpurkar/squad/tree/7b6d24c440a36b6815f21b70d25016731768db1f}
+}
+
+% PLACEHOLDER: code at a commit. Prefer the repository's CITATION.cff when it has one.
+@software{placeholder2025code,
+  author  = {Lastname, Firstname},
+  title   = {placeholder-repository},
+  year    = {2025},
+  version = {0123456789abcdef0123456789abcdef01234567},
+  url     = {https://github.com/owner/placeholder-repository/tree/0123456789abcdef0123456789abcdef01234567}
+}
+
+% PLACEHOLDER: a Zenodo deposit. Cite the version DOI you used, not the concept DOI,
+% which always resolves to the newest version.
+@misc{placeholder2025zenodo,
+  author       = {Lastname, Firstname},
+  title        = {Placeholder Benchmark Release},
+  year         = {2025},
+  howpublished = {Zenodo},
+  version      = {1.2.0},
+  doi          = {10.5281/zenodo.0000000}
+}
+
+% ===========================================================================
+% Books, theses, technical reports
+% ===========================================================================
+
+% PLACEHOLDER: book
+@book{placeholder2016book,
+  author    = {Lastname, Firstname and Othername, Given},
+  title     = {Placeholder Book Title},
+  publisher = {MIT Press},
   year      = {2016},
-  pages     = {770--778},
-  address   = {Las Vegas, NV},
-  doi       = {10.1109/CVPR.2016.90}
+  isbn      = {978-0-000-00000-0}
 }
 
-% =============================================================================
-% BOOK CHAPTERS
-% =============================================================================
-
-@incollection{Brown2020,
-  author    = {Brown, Peter O. and Botstein, David},
-  title     = {Exploring the New World of the Genome with {DNA} Microarrays},
-  booktitle = {DNA Microarrays: A Molecular Cloning Manual},
-  editor    = {Eisen, Michael B. and Brown, Patrick O.},
-  publisher = {Cold Spring Harbor Laboratory Press},
-  year      = {2020},
-  pages     = {1--45},
-  address   = {Cold Spring Harbor, NY}
+% PLACEHOLDER: PhD thesis
+@phdthesis{placeholder2023thesis,
+  author = {Lastname, Firstname},
+  title  = {Placeholder Dissertation Title},
+  school = {Placeholder University},
+  year   = {2023}
 }
 
-% =============================================================================
-% PHD THESES / DISSERTATIONS
-% =============================================================================
-
-@phdthesis{Johnson2023,
-  author  = {Johnson, Mary L.},
-  title   = {Novel Approaches to Cancer Immunotherapy Using {CRISPR} Technology},
-  school  = {Stanford University},
-  year    = {2023},
-  type    = {{PhD} dissertation},
-  address = {Stanford, CA}
+% PLACEHOLDER: technical report
+@techreport{placeholder2024report,
+  author      = {{Placeholder Lab}},
+  title       = {Placeholder Technical Report},
+  institution = {Placeholder Lab},
+  year        = {2024},
+  number      = {TR-2024-01}
 }
-
-% =============================================================================
-% MASTER'S THESES
-% =============================================================================
-
-@mastersthesis{Smith2022,
-  author  = {Smith, Robert J.},
-  title   = {Machine Learning Methods for Protein Structure Prediction},
-  school  = {Massachusetts Institute of Technology},
-  year    = {2022},
-  type    = {{Master's} thesis},
-  address = {Cambridge, MA}
-}
-
-% =============================================================================
-% TECHNICAL REPORTS
-% =============================================================================
-
-@techreport{WHO2020,
-  author      = {{World Health Organization}},
-  title       = {Clinical Management of {COVID-19}: Interim Guidance},
-  institution = {World Health Organization},
-  year        = {2020},
-  type        = {Technical Report},
-  number      = {WHO/2019-nCoV/clinical/2020.5},
-  address     = {Geneva, Switzerland}
-}
-
-% =============================================================================
-% PREPRINTS
-% =============================================================================
-
-% bioRxiv preprint
-@misc{Zhang2024preprint,
-  author       = {Zhang, Yi and Chen, Li and Wang, Hui and Liu, Xin},
-  title        = {Novel Therapeutic Targets in {Alzheimer}'s Disease},
-  year         = {2024},
-  howpublished = {bioRxiv},
-  doi          = {10.1101/2024.01.15.575432},
-  note         = {Preprint}
-}
-
-% arXiv preprint
-@misc{Brown2024arxiv,
-  author       = {Brown, Alice and Green, Bob},
-  title        = {Advances in Quantum Computing},
-  year         = {2024},
-  howpublished = {arXiv},
-  note         = {arXiv:2401.12345}
-}
-
-% =============================================================================
-% DATASETS
-% =============================================================================
-
-@misc{AlphaFoldDB2021,
-  author       = {{DeepMind} and {EMBL-EBI}},
-  title        = {{AlphaFold} Protein Structure Database},
-  year         = {2021},
-  howpublished = {Database},
-  url          = {https://alphafold.ebi.ac.uk/},
-  doi          = {10.1093/nar/gkab1061},
-  note         = {Version 4}
-}
-
-% =============================================================================
-% SOFTWARE / CODE
-% =============================================================================
-
-@misc{McKinney2010pandas,
-  author       = {McKinney, Wes},
-  title        = {pandas: A Foundational {Python} Library for Data Analysis and Statistics},
-  year         = {2010},
-  howpublished = {Software},
-  url          = {https://pandas.pydata.org/},
-  note         = {Python Data Analysis Library}
-}
-
-% =============================================================================
-% WEBSITES / ONLINE RESOURCES
-% =============================================================================
-
-@misc{NCBI2024,
-  author       = {{National Center for Biotechnology Information}},
-  title        = {{PubMed}: Database of Biomedical Literature},
-  year         = {2024},
-  howpublished = {Website},
-  url          = {https://pubmed.ncbi.nlm.nih.gov/},
-  note         = {Accessed: 2024-01-15}
-}
-
-% =============================================================================
-% SPECIAL CASES
-% =============================================================================
-
-% Article with organization as author
-@article{NatureEditorial2023,
-  author  = {{Nature Editorial Board}},
-  title   = {The Future of {AI} in Scientific Research},
-  journal = {Nature},
-  year    = {2023},
-  volume  = {615},
-  pages   = {1--2},
-  doi     = {10.1038/d41586-023-00001-1}
-}
-
-% Article with no volume number (some journals)
-@article{OpenAccess2024,
-  author  = {Williams, Sarah and Thomas, Michael},
-  title   = {Open Access Publishing in the 21st Century},
-  journal = {Journal of Scholarly Communication},
-  year    = {2024},
-  pages   = {e123456},
-  doi     = {10.1234/jsc.2024.123456}
-}
-
-% Conference paper with DOI
-@inproceedings{Garcia2023,
-  author    = {Garc{\'i}a-Mart{\'i}nez, Jos{\'e} and M{\"u}ller, Hans},
-  title     = {International Collaboration in Science},
-  booktitle = {Proceedings of the International Conference on Academic Publishing},
-  year      = {2023},
-  pages     = {45--52},
-  doi       = {10.1109/ICAP.2023.123456}
-}
-
-% Article with PMID but no DOI (older papers)
-@article{OldPaper1995,
-  author  = {Anderson, Philip W.},
-  title   = {Through the Glass Lightly},
-  journal = {Science},
-  year    = {1995},
-  volume  = {267},
-  number  = {5204},
-  pages   = {1615--1616},
-  note    = {PMID: 17808148}
-}
-

@@ -172,14 +172,35 @@ arXiv now also uses.
 So do not treat a constructed arXiv DOI as an identifier that works everywhere, and do not report a
 404 from it as "paper not found". Cross-reference by the **arXiv ID** instead -- Semantic Scholar's
 `ARXIV:{id}` prefix (see `references/semantic-scholar.md`) -- or by title search, and fall back to a
-constructed DOI only after that fails.
+constructed DOI only after that fails. DataCite does hold it: `https://api.datacite.org/dois/10.48550%2Farxiv.1706.03762`
+returned the record on 2026-12-01 (see `references/datacite.md`).
+
+### Versions, withdrawals and the published version
+
+AI papers change between versions: numbers, tables and sometimes the title. A quoted number belongs
+to one version.
+
+- **Ask for a version explicitly.** `id_list=1706.03762v1` returns that version's entry, with its own
+  `<updated>` date and abstract (v1 reports 41.0 BLEU where v7 reports 41.8; checked 2026-12-01).
+  Without a suffix you get the latest version.
+- **A version that does not exist is an empty feed**, not an error: `id_list=1706.03762v99` returned
+  `totalResults` 0 with HTTP 200 on 2026-12-01.
+- **Withdrawn papers keep their ID.** The latest version's `<summary>` becomes a notice such as "This
+  paper has been withdrawn by the author due to ..." and `<arxiv:comment>` usually says "withdrawn"
+  (seen on `0907.0453v2`, `cs/0606100v4` and `1910.09022v6`, 2026-12-01). Earlier versions still
+  return their original abstract, so check the latest version before citing any version.
+- **`<arxiv:journal_ref>` and `<arxiv:doi>` are author-supplied and often missing.** Their absence
+  does not mean there is no published version. To find the archival conference or journal version,
+  use Semantic Scholar `ARXIV:{id}` with `fields=venue,publicationVenue,externalIds` and confirm the
+  venue record through DBLP (`references/dblp.md`).
 
 ## Parsing Tips
 
 Use `scripts/arxiv_atom.py` rather than re-deriving the parse:
 
 ```bash
-curl -s "https://export.arxiv.org/api/query?id_list=1706.03762" | python3 scripts/arxiv_atom.py -
+curl -s "https://export.arxiv.org/api/query?id_list=1706.03762" -o feed.xml
+python3 scripts/arxiv_atom.py feed.xml
 ```
 
 It emits one JSON record per entry (`arxiv_id`, `version`, `title`, `abstract`, `authors`,
@@ -216,7 +237,7 @@ did not ask for. The feed's own `<title>` echoes the query *as executed*:
 ```
 
 So a typo in a prefix (`author:` instead of `au:`, `abstract:` instead of `abs:`) degrades a targeted
-search into a full-text one with no warning. Use only the prefixes in the table above, and check the
+search into a full-text one silently. Use only the prefixes in the table above, and check the
 feed `<title>` against the query you sent before trusting the results.
 
 **A malformed parameter returns an error dressed as a result.** `start=notanumber` returns HTTP

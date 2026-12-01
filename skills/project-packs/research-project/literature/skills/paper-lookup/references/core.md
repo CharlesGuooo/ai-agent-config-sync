@@ -52,7 +52,7 @@ Content-Type: application/json
 
 **Example:**
 ```
-https://api.core.ac.uk/v3/search/works/?q=CRISPR+gene+therapy&limit=10
+https://api.core.ac.uk/v3/search/works/?q=vision+language+action+models&limit=10
 ```
 
 ### 2. Query language

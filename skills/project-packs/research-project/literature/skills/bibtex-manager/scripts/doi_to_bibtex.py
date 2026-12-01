@@ -1,146 +1,156 @@
 #!/usr/bin/env python3
 """
 DOI to BibTeX Converter
-Quick utility to convert DOIs to BibTeX format using CrossRef API.
+Convert DOIs to BibTeX through DOI content negotiation (Crossref/DataCite/mEDRA).
+
+Vendored from K-Dense-AI/scientific-agent-skills
+skills/citation-management/scripts/doi_to_bibtex.py (MIT, (c) 2025 K-Dense
+Inc.) at 4c84072. Changed here: the `requests` session became the stdlib
+`_http` layer, and the parser is built by `build_parser()`.
 """
 
 import sys
-import requests
+from pathlib import Path
 import argparse
 import time
 import json
+import re
 from typing import Optional, List
+from urllib.parse import quote, unquote
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import _http  # noqa: E402
+from _common import citation_key, parse_bibtex, render_entry  # noqa: E402
 
 class DOIConverter:
-    """Convert DOIs to BibTeX entries using CrossRef API."""
-    
-    def __init__(self):
-        self.session = requests.Session()
-        self.session.headers.update({
-            'User-Agent': 'DOIConverter/1.0 (Citation Management Tool; mailto:support@example.com)'
-        })
-    
+    """Convert DOIs to BibTeX through their registration agency."""
+
     def doi_to_bibtex(self, doi: str) -> Optional[str]:
         """
         Convert a single DOI to BibTeX format.
-        
+
         Args:
             doi: Digital Object Identifier
-            
+
         Returns:
             BibTeX string or None if conversion fails
         """
         # Clean DOI (remove URL prefix if present)
         doi = doi.strip()
-        if doi.startswith('https://doi.org/'):
-            doi = doi.replace('https://doi.org/', '')
-        elif doi.startswith('http://doi.org/'):
-            doi = doi.replace('http://doi.org/', '')
-        elif doi.startswith('doi:'):
-            doi = doi.replace('doi:', '')
-        
+        if re.match(r'^https?://(?:dx\.)?doi\.org/', doi, re.IGNORECASE):
+            doi = unquote(re.sub(r'^https?://(?:dx\.)?doi\.org/', '', doi, flags=re.IGNORECASE))
+        doi = re.sub(r'^doi:\s*', '', doi, flags=re.IGNORECASE)
+
         # Request BibTeX from CrossRef content negotiation
-        url = f'https://doi.org/{doi}'
-        headers = {
-            'Accept': 'application/x-bibtex',
-            'User-Agent': 'DOIConverter/1.0 (Citation Management Tool)'
-        }
-        
+        url = f'https://doi.org/{quote(doi, safe="/")}'
+        headers = {'Accept': 'application/x-bibtex'}
+
         try:
-            response = self.session.get(url, headers=headers, timeout=15)
-            
+            response = _http.get(url, headers=headers, timeout=15)
+
             if response.status_code == 200:
                 bibtex = response.text.strip()
-                # CrossRef sometimes returns entries with @data type, convert to @misc
-                if bibtex.startswith('@data{'):
-                    bibtex = bibtex.replace('@data{', '@misc{', 1)
-                return bibtex
+                entries = parse_bibtex(bibtex)
+                if len(entries) != 1:
+                    print(f'Error: DOI service returned no single BibTeX entry for {doi}', file=sys.stderr)
+                    return None
+                entry = entries[0]
+                fields = entry['fields']
+                key = citation_key(fields.get('author', ''), fields.get('year', ''), fields.get('title', ''))
+                entry_type = 'misc' if entry['type'] in ('data', 'dataset') else entry['type']
+                return render_entry(entry_type, key, fields)
             elif response.status_code == 404:
                 print(f'Error: DOI not found: {doi}', file=sys.stderr)
                 return None
             else:
                 print(f'Error: Failed to retrieve BibTeX for {doi} (status {response.status_code})', file=sys.stderr)
                 return None
-                
-        except requests.exceptions.Timeout:
-            print(f'Error: Request timeout for DOI: {doi}', file=sys.stderr)
+
+        except _http.TransportError as e:
+            print(f'Error: Request failed for {doi} ({e}); retry later', file=sys.stderr)
             return None
-        except requests.exceptions.RequestException as e:
-            print(f'Error: Request failed for {doi}: {e}', file=sys.stderr)
-            return None
-    
+
     def convert_multiple(self, dois: List[str], delay: float = 0.5) -> List[str]:
         """
         Convert multiple DOIs to BibTeX.
-        
+
         Args:
             dois: List of DOIs
             delay: Delay between requests (seconds) for rate limiting
-            
+
         Returns:
             List of BibTeX entries (excludes failed conversions)
         """
         bibtex_entries = []
-        
+
         for i, doi in enumerate(dois):
             print(f'Converting DOI {i+1}/{len(dois)}: {doi}', file=sys.stderr)
             bibtex = self.doi_to_bibtex(doi)
-            
+
             if bibtex:
                 bibtex_entries.append(bibtex)
-            
+
             # Rate limiting
             if i < len(dois) - 1:  # Don't delay after last request
                 time.sleep(delay)
-        
+
         return bibtex_entries
 
 
-def main():
-    """Command-line interface."""
+def build_parser() -> argparse.ArgumentParser:
+    """The command-line interface, separate from main() so tests can check documented commands."""
     parser = argparse.ArgumentParser(
-        description='Convert DOIs to BibTeX format using CrossRef API',
+        description='Convert DOIs to BibTeX using DOI content negotiation',
         epilog='Example: python doi_to_bibtex.py 10.1038/s41586-021-03819-2'
     )
-    
+
     parser.add_argument(
         'dois',
         nargs='*',
         help='DOI(s) to convert (can provide multiple)'
     )
-    
+
     parser.add_argument(
         '-i', '--input',
         help='Input file with DOIs (one per line)'
     )
-    
+
     parser.add_argument(
         '-o', '--output',
         help='Output file for BibTeX (default: stdout)'
     )
-    
+
     parser.add_argument(
         '--delay',
         type=float,
         default=0.5,
         help='Delay between requests in seconds (default: 0.5)'
     )
-    
+
     parser.add_argument(
         '--format',
         choices=['bibtex', 'json'],
         default='bibtex',
         help='Output format (default: bibtex)'
     )
-    
+
+    return parser
+
+
+def main():
+    """Command-line interface."""
+    if hasattr(sys.stdout, "reconfigure"):  # Windows pipes default to the ANSI code page
+        sys.stdout.reconfigure(encoding="utf-8")
+    parser = build_parser()
     args = parser.parse_args()
-    
+
     # Collect DOIs from command line and/or file
     dois = []
-    
+
     if args.dois:
         dois.extend(args.dois)
-    
+
     if args.input:
         try:
             with open(args.input, 'r', encoding='utf-8') as f:
@@ -152,14 +162,14 @@ def main():
         except Exception as e:
             print(f'Error reading input file: {e}', file=sys.stderr)
             sys.exit(1)
-    
+
     if not dois:
         parser.print_help()
         sys.exit(1)
-    
+
     # Convert DOIs
     converter = DOIConverter()
-    
+
     if len(dois) == 1:
         bibtex = converter.doi_to_bibtex(dois[0])
         if bibtex:
@@ -168,11 +178,11 @@ def main():
             sys.exit(1)
     else:
         bibtex_entries = converter.convert_multiple(dois, delay=args.delay)
-    
+
     if not bibtex_entries:
         print('Error: No successful conversions', file=sys.stderr)
         sys.exit(1)
-    
+
     # Format output
     if args.format == 'bibtex':
         output = '\n\n'.join(bibtex_entries) + '\n'
@@ -181,7 +191,7 @@ def main():
             'count': len(bibtex_entries),
             'entries': bibtex_entries
         }, indent=2)
-    
+
     # Write output
     if args.output:
         try:
@@ -193,11 +203,13 @@ def main():
             sys.exit(1)
     else:
         print(output)
-    
+
     # Summary
     if len(dois) > 1:
         success_rate = len(bibtex_entries) / len(dois) * 100
         print(f'\nConverted {len(bibtex_entries)}/{len(dois)} DOIs ({success_rate:.1f}%)', file=sys.stderr)
+        if len(bibtex_entries) < len(dois):
+            sys.exit(2)
 
 
 if __name__ == '__main__':

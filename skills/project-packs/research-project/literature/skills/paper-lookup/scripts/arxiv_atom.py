@@ -14,7 +14,7 @@ parsing quietly wrong (all documented in references/arxiv.md):
 This script handles all four, exits **3** on the Error entry, and exits **5** when arXiv is
 throttling -- which it signals with the bare plain-text body `Rate exceeded.`, not a feed.
 
-    curl -s "https://export.arxiv.org/api/query?id_list=1706.03762" | python3 arxiv_atom.py -
+    python3 arxiv_atom.py feed.xml          # a saved response from export.arxiv.org
     python3 arxiv_atom.py feed.xml --ids-only
 """
 
@@ -119,7 +119,7 @@ def build_parser() -> argparse.ArgumentParser:
             "arXiv error response, which arrives as HTTP 200 with totalResults 1 and a "
             "single entry titled 'Error'."
         ),
-        epilog='curl -s "https://export.arxiv.org/api/query?id_list=1706.03762" | %(prog)s -',
+        epilog='%(prog)s feed.xml  (a response saved from export.arxiv.org; - reads stdin)',
     )
     parser.add_argument("source", help="path to an arXiv Atom XML file, or - for stdin")
     parser.add_argument("-o", "--output", help="write JSON here instead of stdout")

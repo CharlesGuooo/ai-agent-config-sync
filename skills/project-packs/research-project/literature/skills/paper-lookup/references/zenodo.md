@@ -3,8 +3,8 @@
 CERN's general research repository: papers, preprints, software, datasets,
 presentations, and posters, each with a DataCite DOI (`10.5281/zenodo.…`).
 Use it when the user wants a deposited record or file, not a journal article
-index. For journal OA PDFs use Unpaywall. For biology datasets that live at
-EBI, try BioStudies first.
+index. For journal OA PDFs use Unpaywall. For model weights and datasets that
+live on the Hugging Face Hub, see `huggingface-papers.md`.
 
 All figures below verified 2026-09-10.
 
@@ -20,8 +20,8 @@ Docs: https://developers.zenodo.org/
 
 **Published records are public.** `GET /api/records` works with no token.
 
-Deposit / publish (`/api/deposit/depositions`) requires a personal access
-token and is out of scope for this skill. Without a token that path returns
+Deposit / publish (`/api/deposit/depositions`) requires a personal Zenodo
+credential and is out of scope for this skill. Without a token that path returns
 HTTP **403** `Permission denied.` (not always 401). Do not start a deposit
 flow from a literature lookup.
 

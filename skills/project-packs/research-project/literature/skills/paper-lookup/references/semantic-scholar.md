@@ -33,9 +33,8 @@ The `{paper_id}` parameter accepts:
 - `CorpusId:215416146`
 - `DOI:10.1038/s41586-021-03819-2`
 - `ARXIV:2005.14165`
-- `PMID:19872477`
-- `PMCID:2323736`
 - `ACL:W12-3903`
+- `URL:https://arxiv.org/abs/2106.15928` (a paper URL on a site S2 recognises)
 
 ## Key Endpoints
 
@@ -63,7 +62,7 @@ GET /graph/v1/paper/search?query={text}&fields={fields}&offset={n}&limit={n}
 
 **Example:**
 ```
-https://api.semanticscholar.org/graph/v1/paper/search?query=CRISPR+gene+therapy&fields=title,year,abstract,citationCount,authors,openAccessPdf&limit=10&year=2023-2024
+https://api.semanticscholar.org/graph/v1/paper/search?query=speculative+decoding&fields=title,year,abstract,citationCount,authors,openAccessPdf&limit=10&year=2023-2024
 ```
 
 ### 2. Paper bulk search (boolean queries, large result sets)
@@ -128,6 +127,21 @@ GET /graph/v1/paper/search/match?query={exact title}&fields={fields}
 ```
 
 Returns the best match in `data[]`, including `matchScore`; it is not a bare paper object. HTTP 404 if no match. Check title, author, and year before treating a fuzzy title match as identity.
+
+`externalIds` is how a preprint is joined to its archival version. Captured 2026-12-01 for the BERT
+title (keyless; the first two keyless attempts that day returned 429):
+
+```json
+{"externalIds": {"MAG": "2951055169", "DBLP": "journals/corr/abs-1810-04805", "ArXiv": "1810.04805",
+                 "ACL": "N19-1423", "DOI": "10.18653/v1/N19-1423", "CorpusId": 52967399},
+ "venue": "North American Chapter of the Association for Computational Linguistics", "year": 2019,
+ "authors": [{"authorId": "2261961752", "name": "J. Devlin"}, ...]}
+```
+
+The keys do not all point at the same version: `ACL` and `DOI` name the NAACL paper while `DBLP`
+names the arXiv (CoRR) record. Prefer `ACL`, `DOI` or a DBLP key under `conf/` or `journals/` other
+than `journals/corr`, and confirm the venue record through DBLP (`references/dblp.md`). S2 author
+names can be abbreviated ("J. Devlin"), so compare surnames, not full names.
 
 ### 7. Author search
 

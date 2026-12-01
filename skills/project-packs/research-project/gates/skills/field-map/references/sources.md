@@ -25,7 +25,9 @@ already derived; you only have to record it.
   venues from before 2024. **Anonymous requests for notes are refused with HTTP 403** (checked
   2026-12-01), so reading submissions and reviews needs a login.
 - **With a login** (`pip install openreview-py`; `OPENREVIEW_USERNAME` and `OPENREVIEW_PASSWORD`
-  set in the environment):
+  set in the environment). OpenReview allows one account per person, so this is the human's own,
+  used only if they choose; paper-lookup's `references/openreview.md` has the rules. Without it,
+  log OpenReview as not reached; a human can still export a forum from the browser:
 
   ```python
   import openreview

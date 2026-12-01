@@ -26,11 +26,16 @@ The skill reads two user-level environment variables, the names `openreview-py` 
 
 Rules that are not optional:
 
-- **Use a separate account made for retrieval**, never the account the human reviews or submits
-  with. A reviewer's account can read confidential submissions; an agent logged in as that account
-  can read them too, and must not.
-- **No two-factor authentication on that account.** A username-and-password login that meets a
-  second factor waits for interactive input, which an unattended run cannot give.
+- **There is no separate retrieval account.** OpenReview's Terms of Use (updated 2026-11-05) allow
+  one registered account per person and forbid letting a third party use it. The only credentials
+  are the human's own; whether an agent may use them is the human's decision, and the default is no.
+- **An agent logged in as the human reads what the human may read.** A reviewer's, area chair's or
+  author's account opens confidential submissions and reviews. If the human does provide the
+  credentials, read only the venues and invitations the task names, never one where the human
+  reviews, chairs or has a submission under review.
+- **Two-factor login stops an unattended run** unless it uses the authenticator-app method, which
+  openreview-py 2.9.0 and later accepts through `mfa_code_provider`; email codes and passkeys need a
+  person.
 - **Keep the credentials in the environment only.** Never write them to a file, a command line, a
   log or a report, and never echo them. Check for presence with a test that prints nothing but
   "set" or "unset".

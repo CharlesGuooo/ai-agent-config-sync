@@ -31,7 +31,7 @@ service, and never printed, logged or written to a file. Scripts do not read `.e
 |---|---|---|
 | `S2_API_KEY` | `api.semanticscholar.org`, as the `x-api-key` header | a reliable rate |
 | `OPENALEX_API_KEY` | `api.openalex.org`, as the `api_key` parameter | an account budget |
-| `OPENREVIEW_USERNAME`, `OPENREVIEW_PASSWORD` | `api2.openreview.net`, through openreview-py | any note read; use a separate retrieval account without two-factor authentication |
+| `OPENREVIEW_USERNAME`, `OPENREVIEW_PASSWORD` | `api2.openreview.net`, through openreview-py | any note read; OpenReview allows one account per person, so these are the human's own, set only if they choose (paper-lookup `references/openreview.md`) |
 
 ## Verification evidence and limits
 

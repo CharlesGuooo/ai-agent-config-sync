@@ -211,7 +211,7 @@ skill's directory.
 ## Dependencies
 
 None beyond Python 3. `verify_entries.py` reads OpenReview through `openreview-py`
-(`pip install openreview-py`) only when `OPENREVIEW_USERNAME` and `OPENREVIEW_PASSWORD` are set;
-use a separate retrieval account without two-factor authentication, never the account you review
-or submit with. Keys are read from the environment, sent only to their own service, and never
-printed.
+(`pip install openreview-py`) only when `OPENREVIEW_USERNAME` and `OPENREVIEW_PASSWORD` are set.
+OpenReview allows one account per person, so those are the human's own, set only if they choose
+(paper-lookup `references/openreview.md`); otherwise the entry is "OpenReview not reached". Keys are
+read from the environment, sent only to their own service, and never printed.

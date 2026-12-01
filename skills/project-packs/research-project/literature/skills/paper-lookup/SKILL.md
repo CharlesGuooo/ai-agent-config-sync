@@ -162,7 +162,7 @@ Most of these APIs are open. Free keys make three of them reliable, and OpenRevi
 | Semantic Scholar | `S2_API_KEY` | No; keyless shares a pool that often returns 429 | https://www.semanticscholar.org/product/api#api-key-form |
 | OpenAlex | `OPENALEX_API_KEY` | No; keyless shares one small daily budget per IP | https://openalex.org/settings/api |
 | CORE | `CORE_API_KEY` | Yes for full text | https://core.ac.uk/services/api |
-| OpenReview | `OPENREVIEW_USERNAME`, `OPENREVIEW_PASSWORD` | Yes for any note read | a separate retrieval account; see `references/openreview.md` |
+| OpenReview | `OPENREVIEW_USERNAME`, `OPENREVIEW_PASSWORD` | Yes for any note read | none to register: one account per person, so only the human's own, if they choose; see `references/openreview.md` |
 
 **Open, no key:** arXiv (1 request per 3 s), Crossref (add `mailto` for the polite pool), DataCite,
 DBLP SPARQL, ACL Anthology, Hugging Face Papers reads, the proceedings sites, OpenCitations

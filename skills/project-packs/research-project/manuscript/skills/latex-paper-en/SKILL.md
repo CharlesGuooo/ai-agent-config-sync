@@ -30,6 +30,10 @@ metadata:
     ]
   version: "6.0.0"
   last_updated: "2026-09-13"
+  source: >-
+    bahayonghang/academic-writing-skills (latex-paper-en), under the PolyForm Noncommercial License
+    1.0.0: noncommercial use only, such as research, teaching and personal study. Terms in
+    skills/licenses/bahayonghang/academic-writing-skills.txt.
 argument-hint: "[main.tex] [--section SECTION] [--module MODULE]"
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 compatibility: "local-tools — needs a LaTeX engine; Tectonic is self-contained and auto-installs its own packages, latexmk needs TeX Live or MiKTeX. Scripts run under uv or plain python."

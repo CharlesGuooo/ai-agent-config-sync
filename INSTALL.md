@@ -200,6 +200,27 @@ harness markers, which `update` leaves alone. Cursor has no global install: run
 `graphify install --platform cursor` inside a project to add it there. To upgrade, run
 `uv tool upgrade graphifyy` and the same `graphify install` lines. Set up with 0.9.92 on 2026-10-20.
 
+## Installed beside the harness: skills this repo may not republish
+
+Two skills are not in this public repo, because their terms do not allow republishing them:
+Anthropic's `pdf` (© Anthropic, all rights reserved) and Remotion's `remotion-best-practices`
+(its repository grants no licence). They were here until 2026-12-01 and are in the git history. To
+use one on a machine, keep it in a folder outside the clone and link it into each agent's skill
+folder. `update` removes only links that point into the repo, so these stay:
+
+```powershell
+# Windows: one folder for both, then one junction per agent
+New-Item -ItemType Junction -Path "$HOME\.claude\skills\pdf" -Target "$HOME\local-skills\pdf"
+# likewise ~\.codex\skills, ~\.config\opencode\skills, ~\.cursor\skills, ~\.pi\agent\skills;
+# remotion-best-practices goes in ~\dev-project\<.claude|.codex|.cursor|.opencode|.pi>\skills
+```
+
+`pdf` comes from [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/pdf)
+under your agreement with Anthropic; Claude Code also offers it as the `anthropic-skills:pdf`
+plugin skill. `remotion-best-practices` comes from
+[remotion-dev/skills](https://github.com/remotion-dev/skills). This machine keeps both in
+`C:\Users\PC\local-skills\`.
+
 ## Do not install
 
 - **`claude-mem` — do NOT install it.** Retired 2026-07 (unused in practice). Never add it back

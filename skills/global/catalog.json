@@ -32,7 +32,6 @@
     "openspec-apply-change":         { "category": "openspec",    "tagline": "Implement an OpenSpec change task by task" },
     "openspec-archive-change":       { "category": "openspec",    "tagline": "Archive a completed OpenSpec change" },
 
-    "pdf":                           { "category": "document",    "tagline": "PDF read/merge/split/OCR/forms" },
     "officecli":                     { "category": "document",    "tagline": "Create/edit/render .docx/.xlsx/.pptx via the officecli binary (formulas, pivots, HTML/PNG)" },
     "markitdown":                    { "category": "document",    "tagline": "Convert PDF/Office/images/AV to Markdown" }
 

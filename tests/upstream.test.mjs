@@ -23,6 +23,7 @@ test('no sources file means no sources', () => {
 
 test('a source must name an existing skill folder, an owner/name repo, a path and a commit', () => {
   const repo = fixtureRepo();
+  put(repo, 'skills/licenses/acme/skills.txt', 'MIT License\n');
   put(repo, 'skills/sources.json', JSON.stringify({
     'project-packs/dev-project/skills/gamma': entry(),
     'project-packs/dev-project/skills/gone': entry(),
@@ -66,8 +67,37 @@ test('a path upstream no longer has (no commits) is reported as gone', async () 
 
 test('a skill drawn from several upstreams lists one entry per upstream, each checked', () => {
   const repo = fixtureRepo();
+  put(repo, 'skills/licenses/acme/skills.txt', 'MIT License\n');
   put(repo, 'skills/sources.json', JSON.stringify({ 'global/alpha': [entry(), entry({ repo: 'not a repo' })] }));
   assert.deepEqual(sourcesProblems(repo, loadSources(repo)), ['skills/sources.json: global/alpha: repo must be owner/name']);
+});
+
+// A public repo that ships someone's skill ships their licence with it (2026-12-01): MIT and Apache-2.0
+// both require the text to travel with the copy.
+test('every upstream names its licence, and its licence text ships with the skill', () => {
+  const repo = fixtureRepo();
+  put(repo, 'skills/project-packs/dev-project/frontend/skills/delta/LICENSE.txt', 'Apache License\n');
+  put(repo, 'skills/licenses/acme/kit.txt', 'MIT License\n');
+  put(repo, 'skills/sources.json', JSON.stringify({
+    'global/alpha': entry({ license: null }),
+    'global/beta': entry(),
+    'project-packs/dev-project/frontend/skills/delta': entry({ license: 'Apache-2.0' }),
+    'project-packs/dev-project/skills/gamma': entry({ repo: 'acme/kit', forked: true }),
+  }));
+  assert.deepEqual(sourcesProblems(repo, loadSources(repo)), [
+    'skills/sources.json: global/alpha: license is missing',
+    'skills/sources.json: global/beta: no licence text for acme/skills — add skills/licenses/acme/skills.txt, or the upstream LICENSE to the skill folder',
+  ]);
+});
+
+test('a LICENSE in the folder covers a skill with one upstream, never one with several', () => {
+  const repo = fixtureRepo();
+  put(repo, 'skills/global/alpha/LICENSE', 'MIT License\n');
+  put(repo, 'skills/sources.json', JSON.stringify({ 'global/alpha': [entry(), entry({ repo: 'other/kit' })] }));
+  assert.deepEqual(sourcesProblems(repo, loadSources(repo)), [
+    'skills/sources.json: global/alpha: no licence text for acme/skills — add skills/licenses/acme/skills.txt, or the upstream LICENSE to the skill folder',
+    'skills/sources.json: global/alpha: no licence text for other/kit — add skills/licenses/other/kit.txt, or the upstream LICENSE to the skill folder',
+  ]);
 });
 
 test('upstream status covers every upstream of a skill that lists several', async () => {

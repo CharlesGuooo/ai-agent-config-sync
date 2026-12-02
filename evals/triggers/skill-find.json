@@ -13,7 +13,7 @@
 {"query":"Audit my SKILL.md for the db-migrations skill; the description is too long and it never triggers.","should_trigger":false},
 {"query":"Brainstorm with me what features a skill marketplace for our team should have.","should_trigger":false},
 {"query":"帮我想清楚一下，我们团队的 skill 目录该怎么分类，先别动手。","should_trigger":false},
-{"query":"Read skills/global/pdf/SKILL.md and tell me what the merge step says.","should_trigger":false},
+{"query":"Read skills/global/markitdown/SKILL.md and tell me what the install step says.","should_trigger":false},
 {"query":"Add a rate limiter to the Express server in server/app.js.","should_trigger":false},
 {"query":"帮我把这段 Python 代码改成异步的，现在用的是 requests。","should_trigger":false},
 {"query":"Draft a polite reply to a customer who wants a refund after 45 days.","should_trigger":false}

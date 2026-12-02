@@ -73,7 +73,7 @@ DESIGN-IT-TWICE、`improve-codebase-architecture`、`dispatching-parallel-agents
 
 ---
 
-## 🌐 Global Skills(20 个,5 agent 共享,每次会话都在)
+## 🌐 Global Skills(19 个,5 agent 共享,每次会话都在)
 
 每个 agent 的 skill 目录里各有一份指向仓库的链接。按分类(权威清单见 `skills/global/catalog.json`):
 
@@ -84,7 +84,7 @@ DESIGN-IT-TWICE、`improve-codebase-architecture`、`dispatching-parallel-agents
 | Code Review | 1 | `requesting-code-review`(**双轴并行**) |
 | **Design & Architecture** | 1 | `improve-codebase-architecture` |
 | OpenSpec | 4 | explore / propose / apply-change / archive-change |
-| Document | 3 | pdf / **officecli**(Word/Excel/PPT 引擎,取代旧 docx/xlsx/pptx)/ markitdown |
+| Document | 2 | **officecli**(Word/Excel/PPT 引擎,取代旧 docx/xlsx/pptx)/ markitdown;`pdf` 是 Anthropic 的,条款不许转载,2026-12-01 起不在仓库里,本机自装(INSTALL.md) |
 
 其中 6 个只在你点名时才用(模型的技能列表里没有它们):`action-first` / `improve-codebase-architecture` / `openspec-apply-change` / `openspec-archive-change` / `skill-scanner` / `skillspector`。
 

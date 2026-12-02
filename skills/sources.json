@@ -71,13 +71,6 @@
     "date": "2026-10-17",
     "license": "MIT"
   },
-  "global/pdf": {
-    "repo": "anthropics/skills",
-    "path": "skills/pdf",
-    "commit": "1ed29a03dc852d30fa6ef2ca53a67dc2c2c2c563",
-    "date": "2026-02-06",
-    "license": null
-  },
   "global/requesting-code-review": [
     {
       "repo": "obra/superpowers",
@@ -367,7 +360,7 @@
     "path": "skills/claude-api",
     "commit": "dbd4588f9e1033efb41dad4bef2f7947c8993d44",
     "date": "2026-10-09",
-    "license": "Complete terms in LICENSE.txt"
+    "license": "Apache-2.0"
   },
   "project-packs/dev-project/agent-dev/skills/deep-agents-core": {
     "repo": "langchain-ai/langchain-skills",
@@ -444,7 +437,7 @@
     "path": "skills/mcp-builder",
     "commit": "b9e19e6f44773509fbdd7001d77ff41a49a486c1",
     "date": "2026-04-20",
-    "license": "Complete terms in LICENSE.txt"
+    "license": "Apache-2.0"
   },
   "project-packs/dev-project/agent-dev/skills/prompt-optimizer": {
     "repo": "getsentry/skills",
@@ -633,7 +626,7 @@
     "path": "skills/frontend-design",
     "commit": "41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f",
     "date": "2026-09-03",
-    "license": "Complete terms in LICENSE.txt"
+    "license": "Apache-2.0"
   },
   "project-packs/dev-project/frontend/skills/frontend-dev-guidelines": {
     "repo": "diet103/claude-code-infrastructure-showcase",
@@ -717,7 +710,7 @@
     "path": "skills/web-artifacts-builder",
     "commit": "b9e19e6f44773509fbdd7001d77ff41a49a486c1",
     "date": "2026-04-20",
-    "license": "Complete terms in LICENSE.txt"
+    "license": "Apache-2.0"
   },
   "project-packs/dev-project/ml/skills/cosmos-policy": {
     "repo": "Orchestra-Research/AI-Research-SKILLs",
@@ -1120,13 +1113,6 @@
     "date": "2026-07-23",
     "license": "MIT"
   },
-  "project-packs/dev-project/skills/remotion-best-practices": {
-    "repo": "remotion-dev/skills",
-    "path": "skills/remotion-best-practices",
-    "commit": "039e8a2fc78b67efc228d5645367838b85818a1c",
-    "date": "2026-10-19",
-    "license": null
-  },
   "project-packs/dev-project/skills/senior-security": {
     "repo": "alirezarezvani/claude-skills",
     "path": "engineering-team/skills/senior-security",
@@ -1174,7 +1160,7 @@
     "path": "skills/.curated/playwright-interactive",
     "commit": "ecc1fb8bc0b82f1d3c7a92a82167ae8e8e613a67",
     "date": "2026-03-11",
-    "license": null
+    "license": "Apache-2.0"
   },
   "project-packs/dev-project/testing-qa/skills/senior-qa": {
     "repo": "alirezarezvani/claude-skills",
@@ -1188,7 +1174,7 @@
     "path": "skills/webapp-testing",
     "commit": "b9e19e6f44773509fbdd7001d77ff41a49a486c1",
     "date": "2026-04-20",
-    "license": "Complete terms in LICENSE.txt"
+    "license": "Apache-2.0"
   },
   "project-packs/finance-project/portfolio/skills/backtest-expert": {
     "repo": "tradermonty/claude-trading-skills",
@@ -1398,7 +1384,7 @@
     "path": "skills/canvas-design",
     "commit": "b9e19e6f44773509fbdd7001d77ff41a49a486c1",
     "date": "2026-04-20",
-    "license": "Complete terms in LICENSE.txt"
+    "license": "Apache-2.0"
   },
   "project-packs/marketing-project/skills/co-marketing": {
     "repo": "coreyhaines31/marketingskills",
@@ -1671,7 +1657,7 @@
     "path": "skills/theme-factory",
     "commit": "b9e19e6f44773509fbdd7001d77ff41a49a486c1",
     "date": "2026-04-20",
-    "license": "Complete terms in LICENSE.txt"
+    "license": "Apache-2.0"
   },
   "project-packs/marketing-project/skills/video": {
     "repo": "coreyhaines31/marketingskills",
@@ -2008,7 +1994,7 @@
     "path": "academic-writing-skills/latex-paper-en",
     "commit": "8863c79d72f502a6c8ca83db6e2105f669f882d2",
     "date": "2026-09-27",
-    "license": null
+    "license": "PolyForm-Noncommercial-1.0.0"
   },
   "project-packs/research-project/manuscript/skills/paper-figures": [
     {

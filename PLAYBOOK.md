@@ -76,7 +76,7 @@ due to disable-model-invocation
 
 一写代码 → `test-driven-development` · 一报错 → `systematic-debugging` ·
 一说"完成了" → `verification-before-completion` · 一提 PDF/Word/Excel/PPT →
-`pdf` / `officecli` / `markitdown` · 多步实现 → `writing-plans`(`executing-plans` 在 dev-project)。
+`officecli` / `markitdown`(PDF 用本机自装的 `pdf`,见 INSTALL.md)· 多步实现 → `writing-plans`(`executing-plans` 在 dev-project)。
 
 OpenSpec 那 4 个走 `/opsx:` 命令,不靠描述触发。
 
@@ -174,7 +174,7 @@ OpenSpec 那 4 个走 `/opsx:` 命令,不靠描述触发。
 
 **非代码工作(研究 / 写作 / 金融 / 营销)**
 `skill-find` 把对应 pack 的技能装进项目。全局层里仍然好用的:`brainstorming`(盘问任何决策,
-不限代码)· `handoff` · `officecli` / `pdf` / `markitdown`(`teach` 在 productivity-project)。
+不限代码)· `handoff` · `officecli` / `markitdown`(`teach` 在 productivity-project)。
 
 **挖 GitHub 上的好东西** —— `github-gold`,用法有三点反直觉,知道了才用得对:
 

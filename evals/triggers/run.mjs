@@ -129,7 +129,7 @@ async function pool(tasks, jobs) {
 }
 
 async function run(label, { skills, runs, jobs }) {
-  const all = ['brainstorming', 'officecli', 'requesting-code-review', 'pdf', 'skill-creator', 'handoff', 'skill-find'];
+  const all = ['brainstorming', 'officecli', 'requesting-code-review', 'skill-creator', 'handoff', 'skill-find'];
   const names = skills ?? all;
   const file = join(RESULTS, `${label}.json`);
   const out = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { label, runs, results: {}, dates: {} };

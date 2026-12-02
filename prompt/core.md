@@ -38,7 +38,7 @@ Domain skills (frontend, finance, research, writing, …) live in the packs unde
 
 When a skill names a skill you do not have, or points at a file inside one (`../<skill>/…`) that is not there, read it from the repo: `{{REPO}}/skills/**/<skill>/` holds it. Do not ask first, and do not install it.
 
-Document tasks (PDF / Word / Excel / PowerPoint) use the global `pdf`, `officecli` and `markitdown` skills directly.
+Document tasks (PDF / Word / Excel / PowerPoint) use the global `officecli` and `markitdown` skills directly, plus a `pdf` skill where this machine has one installed: Anthropic's terms keep it out of this repo.
 
 When the user asks how to use this harness, read `{{REPO}}/PLAYBOOK.md`.
 Skills reach you as links into that repo: to change a skill, edit it there, not in a copy. These instructions are generated from `{{REPO}}/prompt/core.md`: to change them, edit that file and run `node harness.mjs update`, since an edit made to this copy conflicts on the next update.

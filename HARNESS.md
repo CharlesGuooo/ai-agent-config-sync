@@ -99,7 +99,7 @@ The index below is what `skill-find` searches: grep it, then read the sections t
 > Auto-generated from `skills/project-packs/` by `scripts/gen-harness.mjs`.
 > Do not edit between the PACKS markers by hand — run the generator.
 
-**Global skills (20, in every session — no need to add them to a project):** Process 7 · Routing & Meta 4 · Code Review 1 · Design & Architecture 1 · OpenSpec 4 · Document 3.
+**Global skills (19, in every session — no need to add them to a project):** Process 7 · Routing & Meta 4 · Code Review 1 · Design & Architecture 1 · OpenSpec 4 · Document 2.
 
 - **Process** — Process discipline
   - `brainstorming` — Clarify intent/requirements/design before building or changing behavior
@@ -129,13 +129,12 @@ The index below is what `skill-find` searches: grep it, then read the sections t
   - `openspec-archive-change` — Archive a completed OpenSpec change
 
 - **Document** — Office / document I/O
-  - `pdf` — PDF read/merge/split/OCR/forms
   - `officecli` — Create/edit/render .docx/.xlsx/.pptx via the officecli binary (formulas, pivots, HTML/PNG)
   - `markitdown` — Convert PDF/Office/images/AV to Markdown
 
 ### Local skill packs — index
 
-#### dev-project (120)
+#### dev-project (119)
 - `anatomy` — Build crafted, highly detailed, interactive isometric SVG figures that explain a technical idea as a real physical object (a test rig, a ...
 - `aoci-code` — Points to AOCI-CODE (aoci-spec/aoci-code): a Git-versioned index of a whole codebase, one line per file written by the agent (what it doe...
 - `archify` — Create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline, and waterfall diagrams as expl...
@@ -157,7 +156,6 @@ The index below is what `skill-find` searches: grep it, then read the sections t
 - `prototype` — Build a throwaway prototype to answer a design question.
 - `receiving-code-review` — Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionabl...
 - `release-manager` — Plan and coordinate a software release — versioning, release checklist, tagging, rollout.
-- `remotion-best-practices` — Router for all Remotion skills
 - `senior-security` — Use when the user asks for STRIDE threat modeling, DREAD risk scoring, data-flow-diagram threat analysis, or a quick secret scan — or whe...
 - `site-architecture` — When the user wants to plan, map, or restructure their website's page hierarchy, navigation, URL structure, or internal linking.
 - `subagent-driven-development` — Use when executing implementation plans with independent tasks in the current session

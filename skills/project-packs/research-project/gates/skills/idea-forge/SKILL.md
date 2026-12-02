@@ -11,7 +11,7 @@ description: >-
   human. Distinct from hypothesis-generation, which starts from an experimental observation you
   already have rather than from the literature.
 allowed-tools: Read, Write, Edit, Grep, Glob, AskUserQuestion
-compatibility: "offline — reads the field map on disk; no network, no credentials"
+compatibility: "reads the field map on disk; no credentials. The optional failure probe runs a model, inference only, on the human's probe allowance in the research environment"
 metadata:
   category: research
   tags: [ideation, candidates, anomalies, divergence]
@@ -20,13 +20,15 @@ metadata:
     Orchestra-Research/AI-Research-SKILLs (MIT, (c) 2025 Claude AI Research Skills Contributors):
     tension triage and the simplicity test from 21-research-ideation/brainstorming-research-ideas
     (frameworks 3 and 7); hidden-constraint triage, the jargon strip and the timing window from
-    21-research-ideation/creative-thinking-for-research (frameworks 4, 3 and 7). Their converge
-    and ranking phases were not taken.
+    21-research-ideation/creative-thinking-for-research (frameworks 4, 3 and 7); the failure
+    probe's boundary types and self-check from brainstorming-research-ideas framework 6. Their
+    converge and ranking phases were not taken.
 ---
 
 # Idea forge
 
-Input: `ANOMALIES.md` and `FIELD-MAP.md` from `field-map`.
+Input: `ANOMALIES.md` and `FIELD-MAP.md` from `field-map`, and `ideas/PROBE-<date>.md` when a
+failure probe ran.
 Output: 3-8 candidates in `idea-triage`'s step-1 format, nothing else.
 
 State handling: [../idea-triage/references/state-contract.md](../idea-triage/references/state-contract.md).
@@ -39,12 +41,26 @@ is `idea-triage`, and there is a human in it.
 
 ## Procedure
 
+### 0. Run the failure probe, if the human allowed one
+
+When `STATE.md` has a `PROBE` line (a live `probe` decision), run the current best model on the
+task, inference only, and write where it fails to `ideas/PROBE-<date>.md`:
+[references/failure-probe.md](references/failure-probe.md). With no `PROBE` line, skip this step and
+write "no failure probe ran" in the pool's header.
+
+**Done when:** `PROBE-<date>.md` exists with receipted runs behind every count, or the header says
+no probe ran.
+
 ### 1. Read the anomalies. Do not read the priors yet.
 
-Load `ANOMALIES.md`. Do **not** open the Priors section of `FIELD-MAP.md` until step 5 — it exists
-to be compared against, and reading it now makes the comparison worthless.
+Load `ANOMALIES.md`, and `PROBE-<date>.md` if step 0 wrote one: each `P` row is worked from here on
+like an anomaly, usually as pattern 3 (the benchmark's implicit assumption is where the model
+breaks) or 4 (the field's number hides the failure). Do **not** open the Priors section of
+`FIELD-MAP.md` until step 5 — it exists to be compared against, and reading it now makes the
+comparison worthless.
 
-**Done when:** every anomaly is listed with its pattern number and source papers.
+**Done when:** every anomaly is listed with its pattern number and source papers, and every probe
+row with its pattern number and run.
 
 ### 2. Work each anomaly with the lens its pattern deserves
 
@@ -85,7 +101,8 @@ that scale alone would close is marked `scale-exposed`.
 
 ### 4. Apply the two refusals
 
-**Refusal 1 — no untraceable candidates.** Every candidate cites the anomaly ID it came from. A
+**Refusal 1 — no untraceable candidates.** Every candidate cites the anomaly ID it came from, or
+the probe row and its run (`P2 (R01)`). A
 candidate you cannot trace is a candidate you invented from the prior distribution, and that is
 exactly the failure mode this skill exists to avoid. **Drop it. Do not backfill a justification.**
 
@@ -149,7 +166,7 @@ across papers, a candidate pool belongs to one decision.
 
 ```markdown
 # Candidates — continual learning for VLMs — 2026-08-20
-From ANOMALIES.md (11 anomalies) · field map: fields/cl-vlm/
+From ANOMALIES.md (11 anomalies) · no failure probe ran · field map: fields/cl-vlm/
 
 | ID | Claim | From | Enabler | Nearest prior work · axis | vs priors |
 |----|-------|------|---------|---------------------------|-----------|
@@ -179,5 +196,5 @@ pre-ranked pool defeats it before it starts.
 |---|---|
 | **Wants from state** | `ideas[]` for prior kills — a candidate matching a killed idea should be flagged, not silently re-proposed |
 | **Fallback** | Glob `ideas/TRIAGE-*.md` for prior kill lists. Absent those, skip the check and say so |
-| **Degrades without an environment** | Cross-project kill memory only |
+| **Degrades without an environment** | Cross-project kill memory, and the failure probe, which needs the human's probe allowance and run receipts |
 | **Does not degrade** | Everything else. The anomaly register on disk is the real input |

@@ -67,8 +67,8 @@ An instruction file v1 wrote (the ones with `<!-- SKILLS:BEGIN -->` markers, suc
 ## After installing
 
 - **Codex** runs a new or changed hook only after you trust it. After the first install, and after
-  anything that changes the hook command (moving the clone), open Codex and approve the `guard`
-  and `format` hooks; the installer prints a note when that is due.
+  anything that changes the hook command (moving the clone), open Codex and approve the hooks the
+  installer wrote; the installer prints a note when that is due.
 - **Cursor** reads global rules only from its settings, not from a file. Paste
   `.local/cursor-rules.md` (in this clone) into **Cursor Settings → Rules → User Rules**, and again
   whenever the installer says it changed. `node harness.mjs doctor --deep` tells you when it is

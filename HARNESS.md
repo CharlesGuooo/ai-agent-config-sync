@@ -46,11 +46,12 @@ owns its two paths; don't hardcode `.<agent>/skills`.
 - **CLAUDE.md / AGENTS.md** — layered context, auto-loaded every session (root → cwd,
   concatenated, not overridden). Global lives at `~/.claude/CLAUDE.md` (+ per-agent
   `AGENTS.md`/rules). Keep project CLAUDE.md focused on broadly-applicable knowledge.
-- **Hooks** — `guard.mjs` (PreToolUse: blocks secret-file access + destructive shell)
-  and `format.mjs` (PostToolUse: formats edited files only if the project opts in) run
+- **Hooks** — `guard.mjs` (PreToolUse: blocks access to files that hold passwords or
+  tokens, and nothing else — destructive commands are the agent's call) and `format.mjs`
+  (PostToolUse: formats edited files only if the project opts in) run
   on **Claude Code + Codex**, straight from this repo's `scripts/hooks/`. A `SessionStart → any-buddy` hook may also be present.
-  (Cursor, OpenCode and Pi get no hooks; their instructions tell them to confirm destructive
-  commands and to leave credential files alone instead.)
+  (Cursor, OpenCode and Pi get no hooks; their instructions tell them to leave credential
+  files alone and to confirm destructive commands instead.)
 - **Skills** — progressive disclosure. Global skills auto-load by description match;
   **local packs** below load when the session starts in their directory. Don't dump reusable
   expertise into CLAUDE.md — that's what skills are for.

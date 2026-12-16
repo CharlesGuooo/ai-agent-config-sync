@@ -134,9 +134,10 @@ macOS 上另有 `xcodebuildmcp` · `ios-simulator`。
 
 ## 🪝 Hooks
 
-`scripts/hooks/guard.mjs`(在 Bash / PowerShell / Read / Edit / Write 之前运行,拦密钥文件 + `rm -rf /` /
-`curl|sh` / force-push 等危险命令)和 `format.mjs`(项目有 formatter 配置才格式化),直接从仓库运行,
-装在 Claude Code 和 Codex。Codex 要在它自己里面信任一次这两个 hook 才会运行(装好后、clone 挪了位置后)。
+`scripts/hooks/guard.mjs`(在 Bash / PowerShell / Read / Edit / Write 之前运行,只拦"会读或外发密钥文件"的调用:
+`.env*` / `auth.json` / `id_rsa*` / `*.pem|p12|pfx` / `secrets/`、`credentials/` 目录;危险命令不再拦,那交给 agent 自己判断)
+和 `format.mjs`(项目有 formatter 配置才格式化),直接从仓库运行,装在 Claude Code 和 Codex。
+Codex 要在它自己里面信任一次这些 hook 才会运行(装好后、clone 挪了位置后)。
 Cursor / OpenCode / Pi 没有 hook,它们的指令里写了:危险命令先确认,不读凭证文件。
 
 ---

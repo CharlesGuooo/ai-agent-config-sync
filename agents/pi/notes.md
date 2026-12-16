@@ -11,11 +11,10 @@ only** be reached that way: the named-only skills listed under Global Skills abo
 
 ## What this harness does not give Pi
 
-- **No `guard.mjs` safety hook.** On Claude Code and Codex, a PreToolUse hook blocks reads of
-  secret files and destructive shell commands (`rm -rf /`, `curl | sh`, force-push). **On Pi that
-  net does not exist.** Confirm before any destructive or irreversible command, and never read
-  credential files (`.env`, `auth.json`, `*.pem`, `id_rsa`, cloud credential stores) unless the
-  user asked you to work on that exact file.
+- **No `guard.mjs` safety hook.** On Claude Code and Codex, a PreToolUse hook blocks access to
+  files that hold passwords or tokens (`.env`, `auth.json`, `*.pem`, `id_rsa`, cloud credential
+  stores). **On Pi that net does not exist.** Confirm before any destructive or irreversible
+  command, and never read credential files unless the user asked you to work on that exact file.
 - **No `format.mjs`.** Formatting is not applied automatically after edits.
 - **No sub-agents.** Whenever a skill says to dispatch a sub-agent, do that step yourself, sequentially in this one context, and say in your output that you did so — do not silently skip it or pretend a parallel run happened. The skills that lean on this most:
 

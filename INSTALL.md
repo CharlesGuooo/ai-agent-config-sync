@@ -88,7 +88,6 @@ variable only once you turn it on.
 | --- | --- | --- |
 | `GITHUB_PERSONAL_ACCESS_TOKEN` | `github` | yes |
 | `BRAVE_API_KEY` | `brave-search` | yes |
-| `Z_AI_API_KEY` | `web-reader`, `zai-mcp-server` | `web-reader` yes (off in Codex); `zai-mcp-server` no |
 | `SUPABASE_ACCESS_TOKEN` | `supabase` | no |
 | `SUPABASE_PROJECT_REF` | `supabase` (part of its URL) | no |
 | `EXPO_TOKEN` | `expo-mcp` | no |
@@ -179,6 +178,39 @@ node harness.mjs uninstall --agents codex
 Removes that agent's skill links and what the installer wrote for it; your own content stays. A
 file or entry you changed since it was installed is left as it is, and the report says so. For
 Cursor, also take the pasted rules out of Cursor Settings → Rules.
+
+## Installed beside the harness: LSP for Codex (off by default)
+
+Codex has no LSP mechanism of its own (Claude has LSP plugins, OpenCode a native `lsp` setting,
+Cursor its editor). The catalog therefore carries one server, `lsp`, **off by default and for Codex
+only**: [lsp-mcp-server](https://github.com/ProfessioneIT/lsp-mcp-server) (MIT), a bridge that starts
+a language server per file and exposes 29 tools (definition, references, hover, diagnostics,
+rename, call hierarchy, …). The other agents skip it.
+
+It needs the language servers themselves on the `PATH` Codex runs with. Out of the box the bridge
+uses `typescript-language-server` (or a workspace's own TypeScript 7), `pylsp`, `rust-analyzer`,
+`gopls`, `clangd`; to use another server, or a language it does not know (Swift, for one), write
+`~/.lsp-mcp.json`:
+
+```json
+{ "servers": [
+  { "id": "python", "extensions": [".py", ".pyi"], "languageIds": ["python"],
+    "command": "pyright-langserver", "args": ["--stdio"],
+    "rootPatterns": ["pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", "Pipfile"] },
+  { "id": "swift", "extensions": [".swift"], "languageIds": ["swift"],
+    "command": "sourcekit-lsp", "args": [], "rootPatterns": ["Package.swift", "*.xcodeproj", "*.xcworkspace"] }
+] }
+```
+
+A language server without its toolchain gives nothing: `gopls` needs `go`, `rust-analyzer` needs
+`cargo`. Turn it on for one run with `codex -c mcp_servers.lsp.enabled=true`, or for good:
+
+```bash
+# in ~/.codex/config.toml, under [mcp_servers.lsp]:  enabled = true
+node harness.mjs resolve keep codex:mcp:lsp   # the harness then leaves this machine's setting alone
+```
+
+It adds those 29 tool definitions to every session, which is why it is off by default.
 
 ## Installed beside the harness: graphify
 

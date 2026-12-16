@@ -18,15 +18,15 @@ const CODEX = [
   'args = ["-y", "@modelcontextprotocol/server-memory@2026.1.26"]',
   'startup_timeout_sec = 30.0',
   '',
-  '[mcp_servers.zai-mcp-server]',
+  '[mcp_servers.demo]',
   'command = "npx"',
-  'args = ["-y", "@z_ai/mcp-server@0.1.4"]',
-  'env_vars = ["Z_AI_API_KEY"]',
+  'args = ["-y", "@example/mcp-server@1.0.0"]',
+  'env_vars = ["DEMO_API_KEY"]',
   'enabled = false',
   'startup_timeout_sec = 30.0',
   '',
-  '[mcp_servers.zai-mcp-server.env]',
-  'Z_AI_MODE = "ZAI"',
+  '[mcp_servers.demo.env]',
+  'DEMO_MODE = "demo"',
   '',
   "[projects.'C:\\Users\\PC']",
   'trust_level = "trusted"',
@@ -54,18 +54,18 @@ test('parseKey handles bare, double- and single-quoted parts', () => {
 });
 
 test('readMcpTable merges sub-tables and compares by value', () => {
-  assert.deepEqual(readMcpTable(CODEX, 'zai-mcp-server'), {
-    command: 'npx', args: ['-y', '@z_ai/mcp-server@0.1.4'], env_vars: ['Z_AI_API_KEY'], enabled: false, startup_timeout_sec: 30, env: { Z_AI_MODE: 'ZAI' },
+  assert.deepEqual(readMcpTable(CODEX, 'demo'), {
+    command: 'npx', args: ['-y', '@example/mcp-server@1.0.0'], env_vars: ['DEMO_API_KEY'], enabled: false, startup_timeout_sec: 30, env: { DEMO_MODE: 'demo' },
   });
   assert.equal(readMcpTable(CODEX, 'nope'), undefined);
   assert.equal(hashValue(readMcpTable(CODEX, 'memory')), hashValue(MEMORY));
 });
 
 test('writeMcpTables replaces and removes only the named tables', () => {
-  const out = writeMcpTables(CODEX, { memory: { ...MEMORY, args: ['-y', 'new'] }, 'zai-mcp-server': undefined });
+  const out = writeMcpTables(CODEX, { memory: { ...MEMORY, args: ['-y', 'new'] }, 'demo': undefined });
   assert.deepEqual(readMcpTable(out, 'memory').args, ['-y', 'new']);
-  assert.equal(readMcpTable(out, 'zai-mcp-server'), undefined);
-  assert.ok(!out.includes('[mcp_servers.zai-mcp-server.env]'));
+  assert.equal(readMcpTable(out, 'demo'), undefined);
+  assert.ok(!out.includes('[mcp_servers.demo.env]'));
   assert.ok(out.includes("[projects.'C:\\Users\\PC']"));
   assert.ok(out.includes('notify = [ "C:\\\\x\\\\codex.exe", "turn-ended" ]'));
 });
@@ -115,12 +115,12 @@ const MEMORY_TABLE = '[mcp_servers.memory]\ncommand = "npx"\nargs = ["-y", "@mod
 
 test('a CRLF file stays CRLF: one table updated, one added, one removed, every other byte as it was', () => {
   assert.equal(joinSegments(segments(crlf(CODEX))), crlf(CODEX));
-  assert.deepEqual(readMcpTable(crlf(CODEX), 'zai-mcp-server'), readMcpTable(CODEX, 'zai-mcp-server'));
+  assert.deepEqual(readMcpTable(crlf(CODEX), 'demo'), readMcpTable(CODEX, 'demo'));
   const file = configFile(crlf(CODEX));
   const run = newRun({ resolutions: { all: 'repo' } });
   applyCodexMcp({
     file,
-    servers: [server('memory', { ...MEMORY, args: ['-y', 'new'] }), server('extra', { command: 'x', env: { MODE: 'a' } }), server('zai-mcp-server', undefined)],
+    servers: [server('memory', { ...MEMORY, args: ['-y', 'new'] }), server('extra', { command: 'x', env: { MODE: 'a' } }), server('demo', undefined)],
   }, run);
   assert.equal(run.report.changes.length, 3);
   const out = readFileSync(file, 'utf8');
@@ -266,7 +266,7 @@ test('a dry run reports the change and writes nothing: not the file, not a missi
 });
 
 test('a second run has nothing to report, also after Codex wrote the file its own way', () => {
-  const value = { command: 'npx', args: ['-y', 'z@1'], env_vars: ['K'], enabled: false, startup_timeout_sec: 30, env: { MODE: 'ZAI' } };
+  const value = { command: 'npx', args: ['-y', 'z@1'], env_vars: ['K'], enabled: false, startup_timeout_sec: 30, env: { MODE: 'demo' } };
   const file = configFile('model = "m"\n');
   const first = newRun();
   applyCodexMcp({ file, servers: [server('memory', value)] }, first);
@@ -278,9 +278,9 @@ test('a second run has nothing to report, also after Codex wrote the file its ow
   assert.ok(readFileSync(file).equals(bytes));
   const rewrites = [
     // Sorted keys, a float, a wrapped array and the env moved into a sub-table.
-    lines('model = "m"', '', '[mcp_servers.memory]', 'args = [', '  "-y",', '  "z@1",', ']', 'command = "npx"', 'enabled = false', 'env_vars = ["K"]', 'startup_timeout_sec = 30.0', '', '[mcp_servers.memory.env]', 'MODE = "ZAI"', ''),
+    lines('model = "m"', '', '[mcp_servers.memory]', 'args = [', '  "-y",', '  "z@1",', ']', 'command = "npx"', 'enabled = false', 'env_vars = ["K"]', 'startup_timeout_sec = 30.0', '', '[mcp_servers.memory.env]', 'MODE = "demo"', ''),
     // Another spelling of the same table: comments, literal strings, an inline env.
-    lines('model = "m"', '', '[mcp_servers.memory]', 'command = "npx" # mine', "args = ['-y', 'z@1']", 'env = { MODE = "ZAI" }', 'env_vars = ["K"]', 'enabled = false', 'startup_timeout_sec = 3e1', ''),
+    lines('model = "m"', '', '[mcp_servers.memory]', 'command = "npx" # mine', "args = ['-y', 'z@1']", 'env = { MODE = "demo" }', 'env_vars = ["K"]', 'enabled = false', 'startup_timeout_sec = 3e1', ''),
   ];
   for (const text of rewrites) {
     writeFileSync(file, text);

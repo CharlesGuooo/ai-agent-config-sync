@@ -225,8 +225,8 @@ hook 命令是 `node "<repo>/scripts/hooks/guard.mjs"`（format 同理），路�
     "github":       { "http": "https://api.githubcopilot.com/mcp", "bearerEnv": "GITHUB_PERSONAL_ACCESS_TOKEN", "on": true },
     "filesystem":   { "npx": ["@modelcontextprotocol/server-filesystem@2026.1.14", "{HOME}"], "on": true },
     "brave-search": { "npx": ["@brave/brave-search-mcp-server@2.0.80"], "env": { "BRAVE_API_KEY": "${BRAVE_API_KEY}" }, "on": true },
-    "web-reader":   { "http": "...", "bearerEnv": "Z_AI_API_KEY", "on": true,
-                      "agents": { "codex": { "on": false }, "opencode": { "extra": { "oauth": false } } } },
+    "lsp":          { "npx": ["lsp-mcp-server@1.1.28"], "on": false,
+                      "agents": { "claude": { "skip": true }, "codex": { "extra": { "tool_timeout_sec": 120 } } } },
     "xcodebuildmcp": { "npx": ["xcodebuildmcp@latest", "mcp"], "on": false, "os": ["mac"] }
   }
 }

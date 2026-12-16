@@ -58,14 +58,16 @@ owns its two paths; don't hardcode `.<agent>/skills`.
   plugin bundles beyond that.
 - **MCP servers** — one catalog, `mcp/catalog.json`, rendered into each agent's own format.
   On by default: `github`, `memory`, `filesystem`, `context7`, `sequential-thinking`,
-  `brave-search`, `playwright`, `chrome-devtools`, `web-reader` (off in Codex). Off by default,
-  turned on per project: `supabase`, `vercel`, `railway`, `expo-mcp`, `magic`, `zai-mcp-server`,
-  `cloudflare-{docs,workers-builds,workers-bindings,observability}`, `revenuecat`, and on macOS
+  `brave-search`, `playwright`, `chrome-devtools`. Off by default,
+  turned on per project: `supabase`, `vercel`, `railway`, `expo-mcp`, `magic`,
+  `cloudflare-{docs,workers-builds,workers-bindings,observability}`, `revenuecat`, `lsp` (Codex
+  only), and on macOS
   `xcodebuildmcp`, `ios-simulator`. Your instructions say how to turn one on in your agent
   (Claude: templates in `~/.claude/mcp-templates/`).
 - **LSP** — symbol-level navigation. Claude: `pyright` (Python), `typescript`, `gopls`
   (Go), `rust-analyzer`. OpenCode: native (`"lsp": true`, 40+ langs incl. bash). Cursor:
-  built into the editor. Codex: no LSP mechanism.
+  built into the editor. Codex: no LSP mechanism, so the off-by-default `lsp` MCP server
+  bridges it (see `INSTALL.md`).
 - **Subagents** — delegate exploration so it doesn't crowd your edit context. Built-in
   types: `Explore` (read-only search), `Plan` (design), `general-purpose`,
   `claude-code-guide`. Spawn a read-only Explore agent to map a subsystem, then edit with

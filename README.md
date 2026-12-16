@@ -120,11 +120,11 @@ DESIGN-IT-TWICE、`improve-codebase-architecture`、`dispatching-parallel-agents
 
 唯一来源 `mcp/catalog.json`,安装时按各 agent 的格式和当前系统生成。API key 全走环境变量(见 `INSTALL.md`)。
 
-**默认开(9)**:`github` · `memory` · `filesystem` · `context7` · `sequential-thinking` ·
-`brave-search` · `playwright` · `chrome-devtools` · `web-reader`(Codex 里默认关)。
+**默认开(8)**:`github` · `memory` · `filesystem` · `context7` · `sequential-thinking` ·
+`brave-search` · `playwright` · `chrome-devtools`。
 
 **默认关,按项目打开(11)**:`supabase` · `vercel` · `railway` · `expo-mcp` · `magic` ·
-`zai-mcp-server` · `cloudflare-{docs,workers-builds,workers-bindings,observability}` · `revenuecat`;
+`cloudflare-{docs,workers-builds,workers-bindings,observability}` · `revenuecat` · `lsp`(只给 Codex);
 macOS 上另有 `xcodebuildmcp` · `ios-simulator`。
 
 怎么打开:每个 agent 的指令里都写了(Claude:`claude --mcp-config ~/.claude/mcp-templates/<名>.mcp.json`,

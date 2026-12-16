@@ -9,11 +9,13 @@
     "brave-search": { "npx": ["@brave/brave-search-mcp-server@2.0.80"], "env": { "BRAVE_API_KEY": "${BRAVE_API_KEY}" }, "on": true },
     "playwright": { "npx": ["@executeautomation/playwright-mcp-server@1.0.12"], "on": true },
     "chrome-devtools": { "npx": ["chrome-devtools-mcp@0.26.0"], "on": true },
-    "web-reader": {
-      "http": "https://api.z.ai/api/mcp/web_reader/mcp", "bearerEnv": "Z_AI_API_KEY", "on": true,
-      "agents": { "codex": { "on": false }, "opencode": { "extra": { "oauth": false } } }
+    "lsp": {
+      "npx": ["lsp-mcp-server@1.1.28"], "on": false,
+      "agents": {
+        "claude": { "skip": true }, "cursor": { "skip": true }, "opencode": { "skip": true }, "pi": { "skip": true },
+        "codex": { "extra": { "tool_timeout_sec": 120 } }
+      }
     },
-    "zai-mcp-server": { "npx": ["@z_ai/mcp-server@0.1.4"], "env": { "Z_AI_MODE": "ZAI", "Z_AI_API_KEY": "${Z_AI_API_KEY}" }, "on": false },
     "supabase": { "http": "https://mcp.supabase.com/mcp?project_ref=${SUPABASE_PROJECT_REF}", "bearerEnv": "SUPABASE_ACCESS_TOKEN", "on": false },
     "vercel": { "http": "https://mcp.vercel.com", "on": false },
     "railway": { "npx": ["@railway/mcp-server@0.1.8"], "on": false },

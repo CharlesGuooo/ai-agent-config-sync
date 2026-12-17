@@ -1,6 +1,6 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, mkdirSync, writeFileSync, renameSync, rmSync, chmodSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, mkdirSync, writeFileSync, renameSync, rmSync, chmodSync, realpathSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fixtureRepo, tempDir, put } from './helpers.mjs';
@@ -29,6 +29,88 @@ test('add links a pack skill into every installed agent and records it', () => {
   assert.ok(samePath(linkTarget(L('pi', 'delta')), join(repo, 'skills/project-packs/dev-project/frontend/skills/delta')));
   assert.deepEqual(state().projects[projectKey(state(), project)], ['delta', 'gamma']);
   assert.deepEqual(addSkills(ctx, { project, names: ['gamma'] }).changes, []);
+});
+
+test('Antigravity adds and removes a workspace copy through the project commands', () => {
+  git('init', '-q', project);
+  runInstall(ctx, { agents: ['antigravity'], packs: ['dev'] });
+  const copy = join(project, '.agents', 'skills', 'gamma');
+  assert.deepEqual(addSkills(ctx, { project, names: ['gamma'] }).conflicts, []);
+  assert.ok(existsSync(join(copy, 'SKILL.md')) && !isLink(copy));
+  assert.equal(git('-C', project, 'status', '--porcelain', '--untracked-files=all').stdout, '');
+  assert.deepEqual(addSkills(ctx, { project, names: ['gamma'] }).changes, []);
+  assert.deepEqual(removeSkills(ctx, { project, names: 'all' }).conflicts, []);
+  assert.equal(existsSync(copy), false);
+});
+
+test('Antigravity keeps an existing identical user copy until a conflict is resolved', () => {
+  runInstall(ctx, { agents: ['antigravity'], packs: ['dev'] });
+  const source = join(repo, 'skills', 'project-packs', 'dev-project', 'skills', 'gamma', 'SKILL.md');
+  const personal = put(project, '.agents/skills/gamma/SKILL.md', readFileSync(source));
+  assert.ok(addSkills(ctx, { project, names: ['gamma'] }).conflicts.some((c) => c.msg.includes('gamma')));
+  removeSkills(ctx, { project, names: 'all' });
+  assert.ok(existsSync(personal));
+});
+
+test('Antigravity treats a copy brought over by the user as personal content', () => {
+  runInstall(ctx, { agents: ['antigravity'], packs: ['dev'] });
+  const original = join(home, 'dev-project', '.agents', 'skills', 'gamma');
+  const personal = join(project, '.agents', 'skills', 'gamma');
+  cpSync(original, personal, { recursive: true });
+  assert.ok(addSkills(ctx, { project, names: ['gamma'] }).conflicts.some((c) => c.msg.includes('gamma')));
+  removeSkills(ctx, { project, names: 'all' });
+  assert.ok(existsSync(join(personal, 'SKILL.md')));
+});
+
+test('a real path to a pack reached through a home alias cannot be re-owned by add', () => {
+  const homeAlias = join(tempDir('harness-home-alias-'), 'home');
+  makeDirLink(home, homeAlias);
+  const aliasCtx = makeContext({ repo, home: homeAlias });
+  runInstall(aliasCtx, { agents: ['antigravity'], packs: ['dev'] });
+  const pack = join(realpathSync(home), 'dev-project');
+  assert.throws(() => addSkills(aliasCtx, { project: pack, names: ['gamma'] }), /not a project folder/);
+  assert.ok(existsSync(join(pack, '.agents', 'skills', 'gamma', 'SKILL.md')));
+});
+
+test('Antigravity leaves an edited workspace copy visible in Git on remove', () => {
+  git('init', '-q', project);
+  runInstall(ctx, { agents: ['antigravity'], packs: ['dev'] });
+  addSkills(ctx, { project, names: ['gamma'] });
+  const edited = put(project, '.agents/skills/gamma/SKILL.md', 'local edit\n');
+  removeSkills(ctx, { project, names: 'all' });
+  assert.equal(readFileSync(edited, 'utf8'), 'local edit\n');
+  assert.match(git('-C', project, 'status', '--porcelain', '--untracked-files=all').stdout, /\.agents\/skills\/gamma\/SKILL\.md/);
+});
+
+test('Antigravity skips a project skill folder that resolves outside the workspace', () => {
+  runInstall(ctx, { agents: ['antigravity'], packs: ['dev'] });
+  const outside = tempDir('harness-outside-project-');
+  makeDirLink(outside, join(project, '.agents', 'skills'));
+  const report = addSkills(ctx, { project, names: ['gamma'] });
+  assert.ok(report.warnings.some((warning) => /outside (?:its|the) workspace/.test(warning)));
+  assert.equal(existsSync(join(outside, 'gamma')), false);
+});
+
+test('uninstalling another agent leaves an Antigravity project conflict available to resolve', () => {
+  runInstall(ctx, { agents: ['antigravity'], packs: ['dev'] });
+  addSkills(ctx, { project, names: ['gamma'] });
+  const edited = put(project, '.agents/skills/gamma/SKILL.md', 'local edit\n');
+  runInstall(ctx, { agents: ['claude'], packs: ['dev'], uninstall: true });
+  const report = runInstall(ctx, { agents: ['antigravity'], packs: ['dev'], dryRun: true });
+  assert.ok(report.conflicts.some((conflict) => conflict.msg.includes('.agents')));
+  assert.equal(readFileSync(edited, 'utf8'), 'local edit\n');
+});
+
+test('a pinned missing Antigravity copy leaves Git exclusions idempotent', () => {
+  git('init', '-q', project);
+  runInstall(ctx, { agents: ['antigravity'], packs: ['dev'] });
+  addSkills(ctx, { project, names: ['gamma'] });
+  const copy = join(project, '.agents', 'skills', 'gamma');
+  rmSync(copy, { recursive: true });
+  const id = `antigravity:skill:${join(projectKey(state(), project), '.agents', 'skills', 'gamma')}`;
+  runInstall(ctx, { agents: ['antigravity'], packs: ['dev'], resolutions: { [id]: 'keep' } });
+  assert.deepEqual(runInstall(ctx, { agents: ['antigravity'], packs: ['dev'], dryRun: true }).changes, []);
+  assert.deepEqual(runInstall(ctx, { agents: ['antigravity'], packs: ['dev'] }).changes, []);
 });
 
 test('add refuses an unknown name, a global skill and a missing folder, and writes nothing', () => {

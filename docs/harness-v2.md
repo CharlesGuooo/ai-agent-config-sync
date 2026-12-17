@@ -19,7 +19,7 @@
 
 ## 已确认的决策
 
-1. **内容用链接**：skill 目录在本机是链接，指回 repo 工作区（Windows 用 junction，不需要管理员；Mac/Linux 用符号链接）。只有一份文件，本机改动直接出现在 `git status` 里。
+1. **skill 由 repo 同步**：全局和大多数项目 skill 使用指回 repo 的链接（Windows 用 junction，Mac/Linux 用符号链接）。Antigravity 的工作区 skill 使用受管副本，由 `update` 同步。
 2. **共享内容只放在 repo 克隆里**：每个 agent 有一个适配器，装哪个 agent 就只碰它自己的目录。home 下不再放共用文件。
 3. **一个 Node 安装器**：零第三方依赖，三个系统共用。命令：`install` / `update` / `doctor` / `resolve` / `uninstall` / `check`。
 4. **配置按条目归属**：repo 只管它定义的条目（某个 MCP 服务器、某个 hook、某个插件开关、提示词里的一段），按名字合并，其余归本机。repo 删掉的条目本机跟着删。模型、provider、登录、界面、信任目录、本机自己的插件都归本机。
@@ -39,6 +39,7 @@ lib/
   run.mjs                   一次运行：状态、命令行给的 resolve 选择、报告
   skills.mjs                列出全局 skill 和各 pack 的 skills 目录
   links.mjs                 把 skill 逐个链接进 agent 目录、清理断链
+  skillcopies.mjs           同步 Antigravity 工作区副本，按内容与副本来源追踪归属
   managed.mjs               受管文本块（提示词）和受管整文件（命令、模板）
   jsonfile.mjs              JSON 配置里的受管条目和受管 hook
   toml.mjs                  Codex config.toml 里的受管 [mcp_servers.*] 表
@@ -123,8 +124,8 @@ home 下的链接不记状态：链接自己就说明了它指向 repo 的哪里
 链接进项目的 skill：项目不在 home 下，不记就找不回来。
 
 `projects` 按项目的真实路径记（经过目录链接、或换了大小写的路径都算同一个项目），值是排好序的 skill 名。
-`add` 只往项目里写两样东西：skill 链接，和 `.git/info/exclude` 里带标记的受管块（项目是 git 仓库时，
-每个链接一行，如 `/.claude/skills/prototype`；只排除链接本身，不排除整个 `.claude/skills/`）。一个 git
+`add` 写入 skill 链接或 Antigravity 副本。Git 项目的 `.git/info/exclude` 受管块按 skill 目录添加一行，
+例如 `/.claude/skills/prototype`。一个 git
 仓库里的几个项目共用这一块，各自只改自己 skills 目录下的行。exclude 行在建链接之前写好、链接删掉之后才去掉，
 所以链接任何时候都不会出现在项目的 `git status` 里；exclude 写不进去时，这个项目这次不建新链接，只报警告。
 本机找不到 git 时链接照建，并警告它们没被排除。
@@ -208,12 +209,17 @@ skill 链接的规则：
 | Cursor | `~/.cursor/skills/<名>` | `<pack>/.cursor/skills/<名>` | 生成到 `<repo>/.local/cursor-rules.md`，手动粘贴到设置 → Rules | `~/.cursor/mcp.json`（只放默认开的：Cursor 的 `mcp.json` 没有"关闭"字段） | — |
 | OpenCode | `~/.config/opencode/skills/<名>` | `<pack>/.opencode/skills/<名>` | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/opencode.json` 的 `mcp`（全部）和 `lsp`（`$schema` 等其他键归本机） | `~/.config/opencode/commands/` |
 | Pi | `~/.pi/agent/skills/<名>` | `<pack>/.pi/skills/<名>` | `~/.pi/agent/AGENTS.md` | `~/.pi/agent/mcp.json`（全部） | — |
+| Antigravity App / `agy` | `~/.gemini/config/skills/<名>` | `<pack>/.agents/skills/<名>`（副本） | `~/.gemini/config/AGENTS.md` | `~/.gemini/config/mcp_config.json`（全部） | `~/.gemini/config/hooks.json` 的凭证 guard |
 
 hook 命令是 `node "<repo>/scripts/hooks/guard.mjs"`（format 同理），路径用正斜杠。guard 是
 `PreToolUse`，matcher `Bash|PowerShell|Read|Edit|Write|MultiEdit`；format 是 `PostToolUse`，matcher
 `Edit|Write|MultiEdit`。Codex 只运行用户在 Codex 里信任过的 hook：新装、或命令路径变了（挪了 clone）
 以后都要确认一次，安装器写入 hook 时会提示。Cursor、OpenCode、Pi 没有 hook：它们的
 `agents/<agent>/notes.md` 让它们在危险命令前先确认、不读凭证文件。
+
+Antigravity 在全局 `hooks.json` 里按名称管理一条 `PreToolUse` guard。文件和终端工具使用
+`toolCall.args`，guard 通过 stdout 返回 JSON `deny`。工作区技能副本用内容指纹追踪，本机有改动时保留并报告。
+副本记录源路径，需要相邻 skill 或仓库资源的脚本从源目录执行。
 
 ### MCP 清单
 
@@ -245,6 +251,7 @@ hook 命令是 `node "<repo>/scripts/hooks/guard.mjs"`（format 同理），路�
 | Cursor | `npx -y …` | `type: http` + `headers` | `${env:VAR}` | 不写 |
 | OpenCode | `type: local`，`command` 数组 | `type: remote` | `{env:VAR}` | `enabled: false` |
 | Pi | `npx -y …`（每个系统都一样：Pi 自己找得到 Windows 上的 `npx.cmd`，`cmd /c` 反而会重新解析参数里的 `&`、`%VAR%`、`^`） | `url` + `headers` | `${VAR}`（`url` 里的安装时代入） | `enabled: false` |
+| Antigravity | `npx -y …`（Windows 经 `cmd`） | 原生 `serverUrl`，需要环境变量的 HTTP 条目走仓库的 stdio 桥接 | 同名变量继承，URL 和 Bearer 在运行时解析 | `disabled: true` |
 
 `url` 里的变量需要安装时代入（Codex、Pi），变量不存在就跳过这个服务器，本机已有的条目原样保留。
 只有默认开的服务器会报警告；默认关的（比如 `supabase` 缺 `SUPABASE_PROJECT_REF`）悄悄跳过，否则

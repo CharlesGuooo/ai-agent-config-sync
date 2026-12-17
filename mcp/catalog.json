@@ -12,7 +12,7 @@
     "lsp": {
       "npx": ["lsp-mcp-server@1.1.28"], "on": false,
       "agents": {
-        "claude": { "skip": true }, "cursor": { "skip": true }, "opencode": { "skip": true }, "pi": { "skip": true },
+        "claude": { "skip": true }, "cursor": { "skip": true }, "opencode": { "skip": true }, "pi": { "skip": true }, "antigravity": { "skip": true },
         "codex": { "extra": { "tool_timeout_sec": 120 } }
       }
     },

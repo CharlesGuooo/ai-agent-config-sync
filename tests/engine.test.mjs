@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync, writeFileSync, rmSync, mkdirSync, lstatSync, readlinkSync, chmodSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync, rmSync, mkdirSync, lstatSync, readlinkSync, chmodSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { fixtureRepo, tempDir, put } from './helpers.mjs';
-import { makeContext, isLink, linkTarget, samePath, makeDirLink } from '../lib/platform.mjs';
+import { makeContext, isLink, linkTarget, realPath, samePath, makeDirLink } from '../lib/platform.mjs';
 import { runInstall } from '../lib/engine.mjs';
 import { BEGIN } from '../lib/managed.mjs';
 
@@ -64,6 +64,97 @@ test('a second run has nothing to do', () => {
   install(ctx, ['claude']);
   const r = install(ctx, ['claude']);
   assert.deepEqual([r.changes, r.conflicts], [[], []]);
+});
+
+test('Antigravity installs one shared set of configs and keeps personal entries', () => {
+  const { ctx, home } = setup();
+  const config = join(home, '.gemini', 'config');
+  const prompt = put(config, 'AGENTS.md', 'My instructions\n');
+  const mcp = put(config, 'mcp_config.json', JSON.stringify({ mcpServers: { personal: { command: 'personal' } } }));
+  const hooks = put(config, 'hooks.json', JSON.stringify({ 'my-hook': { Stop: [] } }));
+  const r = install(ctx, ['antigravity']);
+  assert.deepEqual(r.conflicts, []);
+  assert.match(readFileSync(prompt, 'utf8'), /\nMy instructions\n$/);
+  assert.match(readFileSync(prompt, 'utf8'), /Antigravity Global Instructions/);
+  assert.deepEqual(Object.keys(json(mcp).mcpServers).sort(), ['memory', 'personal', 'remote']);
+  assert.equal(json(mcp).mcpServers.remote.disabled, true);
+  const savedHooks = json(hooks);
+  assert.deepEqual(savedHooks['my-hook'], { Stop: [] });
+  const guard = savedHooks['ai-agent-config-sync-guard'].PreToolUse[0];
+  assert.match(guard.hooks[0].command, /scripts\/hooks\/guard\.mjs"$/);
+  assert.ok(new RegExp(guard.matcher).test('run_command'));
+  assert.deepEqual(install(ctx, ['antigravity']).changes, []);
+  install(ctx, ['antigravity'], { uninstall: true });
+  assert.equal(readFileSync(prompt, 'utf8'), 'My instructions\n');
+  assert.deepEqual(json(mcp).mcpServers, { personal: { command: 'personal' } });
+  assert.deepEqual(json(hooks), { 'my-hook': { Stop: [] } });
+});
+
+test('Antigravity keeps pack copies up to date and reports a conflict on local changes', () => {
+  const { ctx, home, repo } = setup();
+  const dst = join(home, 'dev-project', '.agents', 'skills', 'gamma');
+  const src = join(repo, 'skills', 'project-packs', 'dev-project', 'skills', 'gamma');
+  put(src, 'references/asset.bin', Buffer.from([0, 1, 2]));
+  const personal = put(home, 'dev-project/.agents/skills/personal/SKILL.md', 'mine\n');
+  install(ctx, ['antigravity']);
+  assert.ok(isLink(join(home, '.gemini', 'config', 'skills', 'alpha')));
+  assert.equal(isLink(dst), false);
+  assert.deepEqual(readFileSync(join(dst, 'references', 'asset.bin')), Buffer.from([0, 1, 2]));
+  const skill = readFileSync(join(src, 'SKILL.md'), 'utf8');
+  put(src, 'SKILL.md', `${skill}\nrepo update\n`);
+  assert.deepEqual(install(ctx, ['antigravity']).conflicts, []);
+  assert.match(readFileSync(join(dst, 'SKILL.md'), 'utf8'), /repo update/);
+  put(dst, 'SKILL.md', `${skill}\nmy change\n`);
+  assert.ok(install(ctx, ['antigravity']).conflicts.some((c) => c.msg.includes(dst)));
+  install(ctx, ['antigravity'], { uninstall: true });
+  assert.match(readFileSync(join(dst, 'SKILL.md'), 'utf8'), /my change/);
+  assert.equal(readFileSync(personal, 'utf8'), 'mine\n');
+  assert.equal(existsSync(join(home, 'dev-project', 'frontend', '.agents', 'skills', 'delta')), false);
+});
+
+test('Antigravity refuses pack skill folders linked outside the workspace before writing', () => {
+  const { ctx, home } = setup();
+  const outside = tempDir('harness-outside-pack-');
+  makeDirLink(outside, join(home, 'dev-project', '.agents', 'skills'));
+  assert.throws(() => install(ctx, ['antigravity']), /outside (?:its|the) workspace/);
+  assert.deepEqual(readdirSync(outside), []);
+  assert.equal(existsSync(join(home, '.gemini')), false);
+});
+
+test('resolving an Antigravity copy cannot replace an ancestor of the source checkout', () => {
+  const { home, repo } = setup();
+  const dst = join(home, 'dev-project', '.agents', 'skills', 'gamma');
+  const checkout = join(dst, 'source');
+  mkdirSync(dst, { recursive: true });
+  renameSync(repo, checkout);
+  const ctx = makeContext({ repo: checkout, home });
+  assert.throws(() => install(ctx, ['antigravity'], { resolutions: { [`antigravity:skill:${realPath(dst)}`]: 'repo' } }), /contains the repo/);
+  assert.ok(existsSync(join(checkout, 'prompt', 'core.md')));
+});
+
+test('Antigravity ignores generated Python bytecode in an otherwise clean copy', () => {
+  const { ctx, home, repo } = setup();
+  put(repo, 'skills/project-packs/dev-project/skills/gamma/scripts/tool.py', 'value = 1\n');
+  install(ctx, ['antigravity']);
+  const copy = join(home, 'dev-project', '.agents', 'skills', 'gamma');
+  put(copy, 'scripts/__pycache__/tool.cpython-313.pyc', 'simulated bytecode');
+  assert.deepEqual(install(ctx, ['antigravity']).conflicts, []);
+  install(ctx, ['antigravity'], { uninstall: true });
+  assert.equal(existsSync(copy), false);
+});
+
+test('Antigravity treats a retargeted skill asset link as a local edit', () => {
+  const { ctx, home, repo } = setup();
+  const original = tempDir('harness-link-origin-');
+  const changed = tempDir('harness-link-modified-');
+  makeDirLink(original, join(repo, 'skills', 'project-packs', 'dev-project', 'skills', 'gamma', 'asset'));
+  install(ctx, ['antigravity']);
+  const asset = join(home, 'dev-project', '.agents', 'skills', 'gamma', 'asset');
+  rmSync(asset);
+  makeDirLink(changed, asset);
+  assert.ok(install(ctx, ['antigravity']).conflicts.some((conflict) => conflict.msg.includes('gamma')));
+  install(ctx, ['antigravity'], { uninstall: true });
+  assert.ok(samePath(linkTarget(asset), changed));
 });
 
 test('a machine edit to an owned entry is a conflict until resolved', () => {

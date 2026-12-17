@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { serversFor, render, expand, MissingEnv, catalogProblems, mcpSection, envRefs, loadCatalog } from '../lib/mcp.mjs';
 import { fileURLToPath } from 'node:url';
 
@@ -50,6 +51,35 @@ test('pi: plain npx on every OS, ${VAR} in headers, url resolved now', () => {
   assert.deepEqual(render.pi(s.web, win), { url: 'https://x.dev/mcp?ref=r1', headers: { Authorization: 'Bearer ${TOKEN}' } });
 });
 
+test('Antigravity uses native disabled HTTP entries and inherits stdio credentials', () => {
+  const s = pick('antigravity', mac);
+  assert.deepEqual(render.antigravity(s.mem, mac), { command: 'npx', args: ['-y', 'pkg@1', '/Users/me'], env: { MODE: 'Z' } });
+  assert.deepEqual(render.antigravity({ ...s.web, http: 'https://x.dev/mcp', bearerEnv: undefined, on: false }, mac), {
+    serverUrl: 'https://x.dev/mcp', disabled: true,
+  });
+});
+
+test('Antigravity keeps credential and URL values out of the bridge configuration', () => {
+  const s = { ...pick('antigravity', mac).web, on: false };
+  const entry = render.antigravity(s, { ...mac, env: { REF: 'fixture-ref', TOKEN: 'fixture-token' } });
+  assert.equal(entry.command, 'node');
+  assert.equal(entry.disabled, true);
+  assert.ok(entry.args.includes('https://x.dev/mcp?ref=${REF}') && entry.args.includes('TOKEN'));
+  assert.doesNotMatch(JSON.stringify(entry), /fixture-ref|fixture-token/);
+  assert.deepEqual(render.antigravity(s, { ...mac, env: {} }), entry);
+});
+
+test('Antigravity bridge reports a missing variable by name before starting npm', () => {
+  const bridge = fileURLToPath(new URL('../scripts/mcp/antigravity-http.mjs', import.meta.url));
+  const name = 'HARNESS_TEST_MISSING_MCP_BEARER';
+  const env = { ...process.env };
+  delete env[name];
+  const result = spawnSync(process.execPath, [bridge, 'https://x.dev/mcp', name], { encoding: 'utf8', env });
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /environment variable HARNESS_TEST_MISSING_MCP_BEARER is not set/);
+  assert.equal(result.stdout, '');
+});
+
 test('expand, envRefs and catalogProblems', () => {
   assert.equal(expand('{HOME}/x ${A}', 'opencode', win), 'C:/Users/me/x {env:A}');
   assert.deepEqual(envRefs('a ${B} ${C}'), ['B', 'C']);
@@ -87,11 +117,12 @@ test('the real catalog is clean and renders for every agent on every OS', () => 
   assert.deepEqual(catalogProblems(real), []);
   const env = Object.fromEntries(Object.values(real.servers).flatMap((s) => envRefs(s.http ?? '')).map((v) => [v, 'x']));
   for (const os of ['windows', 'mac', 'linux']) {
-    for (const agent of ['claude', 'codex', 'cursor', 'opencode', 'pi']) {
+    for (const agent of ['claude', 'codex', 'cursor', 'opencode', 'pi', 'antigravity']) {
       const ctx = { repo: '/r', home: '/h', os, env };
       for (const s of serversFor(real, agent, os)) assert.doesNotThrow(() => render[agent](s, ctx), `${agent} ${os} ${s.name}`);
     }
   }
+  assert.ok(!serversFor(real, 'antigravity', 'mac').some((s) => s.name === 'lsp'));
 });
 
 test('catalogProblems: shape of the catalog and of each entry', () => {

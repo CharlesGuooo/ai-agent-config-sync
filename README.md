@@ -1,7 +1,7 @@
 # Agents Overview — 人看的总览手册
 
 本仓库把**一套** skill / 指令 / MCP / hook 配置装到任意电脑(Windows · macOS · Linux)上的任意几个
-AI agent:Claude Code · Codex · Cursor · OpenCode · Pi。这份 README 是**给人看的概览**。
+AI agent:Claude Code · Codex · Cursor · OpenCode · Pi · Antigravity。这份 README 是**给人看的概览**。
 
 > **👉 怎么用这些 skill(流程 + 该说什么话)在 `PLAYBOOK.md`** —— 装了不会用等于没装,先读它。
 > **给 agent 看的路由清单**在 `HARNESS.md`(pack 索引是生成的)。
@@ -20,8 +20,8 @@ node harness.mjs doctor                              # 体检:漂移、冲突、
 
 三条原理:
 
-- **skill 是链接,不是拷贝**:每个 agent 的 skill 目录里放的是指回本仓库的链接(Windows 用 junction),
-  只有一份文件;在本机改 skill 就是在改仓库,`git status` 里直接看得到。
+- **skill 由仓库同步**:全局和大多数项目 skill 链接回仓库(Windows 用 junction)。Antigravity 的
+  pack 和项目 skill 由 `update` 同步为工作区内的副本，保留本机编辑并报告冲突。
 - **按条目合并**:仓库只管它定义的条目(某个 MCP、某个 hook、提示词里标记圈出的一段),agent 配置
   文件里其他东西(模型、登录、你自己加的 MCP 和插件)一律不碰。
 - **三方比较**:本机改过仓库管的条目,安装器不覆盖,报冲突,用 `node harness.mjs resolve` 决定用哪边。
@@ -37,18 +37,19 @@ node harness.mjs doctor                              # 体检:漂移、冲突、
 | **Cursor** | 打开目录 | 设置 → Rules(粘贴一次) | `~/.cursor/skills/` | `~/.cursor/mcp.json` |
 | **OpenCode** | `opencode` | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/skills/` | `~/.config/opencode/opencode.json` |
 | **Pi** | `pi` | `~/.pi/agent/AGENTS.md` | `~/.pi/agent/skills/` | `~/.pi/agent/mcp.json` |
+| **Antigravity** | 桌面 App / `agy` | `~/.gemini/config/AGENTS.md` | `~/.gemini/config/skills/` | `~/.gemini/config/mcp_config.json` |
 
 **能力矩阵(诚实版)**:
 
-| | Claude Code | Codex | Cursor | OpenCode | Pi |
-| --- | :-: | :-: | :-: | :-: | :-: |
-| 6 条核心原则 | ✅ | ✅ | ✅(手动粘贴) | ✅ | ✅ |
-| 全局 skill | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 本地 pack skill | ✅ | ✅ | ✅ | ✅ | ✅ |
-| MCP | ✅ | ✅ | ✅ | ✅ | ✅ |
-| guard/format hooks | ✅ | ✅ | ❌ | ❌ | ❌ 无声明式 hooks |
-| 子 agent(并行扇出) | ✅ | ✅ | ✅ | ✅ | ❌ |
-| LSP | ✅ 4 语言 | ❌ | ✅ 内建 | ✅ 原生 40+ | ❌ |
+| | Claude Code | Codex | Cursor | OpenCode | Pi | Antigravity |
+| --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| 6 条核心原则 | ✅ | ✅ | ✅(手动粘贴) | ✅ | ✅ | ✅ |
+| 全局 skill | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 本地 pack skill | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ 工作区副本 |
+| MCP | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| guard/format hooks | ✅ | ✅ | ❌ | ❌ | ❌ 无声明式 hooks | ✅ guard |
+| 子 agent(并行扇出) | ✅ | ✅ | ✅ | ✅ | ❌ | ✅ |
+| LSP | ✅ 4 语言 | ❌ | ✅ 内建 | ✅ 原生 40+ | ❌ | 桌面内含语言服务组件 |
 
 Pi 上有 5 个 skill 会降级为顺序执行(`requesting-code-review` 双轴、`codebase-design`
 DESIGN-IT-TWICE、`improve-codebase-architecture`、`dispatching-parallel-agents`、
@@ -73,7 +74,7 @@ DESIGN-IT-TWICE、`improve-codebase-architecture`、`dispatching-parallel-agents
 
 ---
 
-## 🌐 Global Skills(19 个,5 agent 共享,每次会话都在)
+## 🌐 Global Skills(19 个,6 agent 共享,每次会话都在)
 
 每个 agent 的 skill 目录里各有一份指向仓库的链接。按分类(权威清单见 `skills/global/catalog.json`):
 
@@ -95,8 +96,8 @@ DESIGN-IT-TWICE、`improve-codebase-architecture`、`dispatching-parallel-agents
 ## 📦 Local Project Packs(10 个)
 
 按领域组织。**日常用法:在自己的项目里说要做什么,`skill-find` 从 pack 里推荐几个 skill,你同意后它跑
-`node harness.mjs add <skill>[,<skill>…] <项目目录>` 把它们链接进项目**(给本机每个已装的 agent;`remove` 撤掉;
-链接写进项目的 `.git/info/exclude`,不会被提交)。在 pack 目录里启动 agent(Cursor:打开那个目录)仍然能加载整个 pack;
+`node harness.mjs add <skill>[,<skill>…] <项目目录>` 把它们装进项目**(给本机每个已装的 agent;`remove` 撤掉;
+生成的链接和副本由项目的 `.git/info/exclude` 忽略)。在 pack 目录里启动 agent(Cursor:打开那个目录)仍然能加载整个 pack;
 已经开着的会话里 `cd` 过去不算。每个 pack 的完整 skill 清单和数量见 `HARNESS.md`(生成、不漂移):
 
 | Pack | 领域 / 何时进 |
@@ -138,6 +139,7 @@ macOS 上另有 `xcodebuildmcp` · `ios-simulator`。
 `.env*` / `auth.json` / `id_rsa*` / `*.pem|p12|pfx` / `secrets/`、`credentials/` 目录;危险命令不再拦,那交给 agent 自己判断)
 和 `format.mjs`(项目有 formatter 配置才格式化),直接从仓库运行,装在 Claude Code 和 Codex。
 Codex 要在它自己里面信任一次这些 hook 才会运行(装好后、clone 挪了位置后)。
+Antigravity 的桌面 App 和 CLI 共用 `~/.gemini/config/hooks.json` 中的凭证 guard。
 Cursor / OpenCode / Pi 没有 hook,它们的指令里写了:危险命令先确认,不读凭证文件。
 
 ---

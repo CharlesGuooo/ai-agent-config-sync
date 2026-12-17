@@ -5,17 +5,17 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { makeContext, isWorktree } from './lib/platform.mjs';
 import { loadState } from './lib/state.mjs';
-import { runInstall } from './lib/engine.mjs';
+import { ADAPTERS, runInstall } from './lib/engine.mjs';
 import { addSkills, removeSkills } from './lib/projects.mjs';
 import { PACKS } from './lib/skills.mjs';
 import { doctor, repoProblems } from './lib/doctor.mjs';
 import { loadSources, upstreamStatus } from './lib/upstream.mjs';
 
 const USAGE = `usage:
-  node harness.mjs install --agents claude,codex,cursor,opencode,pi [--packs ${Object.keys(PACKS).join(',')}] [--dry-run]
+  node harness.mjs install --agents ${Object.keys(ADAPTERS).join(',')} [--packs ${Object.keys(PACKS).join(',')}] [--dry-run]
   node harness.mjs update [--dry-run]
   node harness.mjs uninstall --agents <list> [--dry-run]
-  node harness.mjs add <skill>[,<skill>…] <project-dir> [--dry-run]     link pack skills into a project, for every installed agent
+  node harness.mjs add <skill>[,<skill>…] <project-dir> [--dry-run]     install pack skills in a project for every installed agent
   node harness.mjs remove <skill>[,<skill>…]|all <project-dir> [--dry-run]
   node harness.mjs resolve                            list conflicts and the items kept on this machine
   node harness.mjs resolve repo <id|all> [--dry-run]  use the repo's version

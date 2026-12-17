@@ -13,6 +13,41 @@ const exitFor = (payload) => spawnSync(process.execPath, [guard], {
 }).status;
 const bash = (command) => ({ tool_name: 'Bash', tool_input: { command } });
 const file = (tool_name, file_path) => ({ tool_name, tool_input: { file_path } });
+const antigravity = (name, args) => spawnSync(process.execPath, [guard], {
+  input: JSON.stringify({ hookEventName: 'PreToolUse', toolCall: { id: 'fixture-tool', name, args } }),
+  env,
+  encoding: 'utf8',
+});
+
+test('Antigravity denies credential reads and writes through its JSON hook protocol', () => {
+  const path = join('fixture', 'secrets', 'example-key.txt');
+  for (const [name, args] of [
+    ['read_file', { Path: path }],
+    ['write_file', { Path: path, Content: 'fixture' }],
+    ['edit_file', { Path: path, Target: 'old', Replacement: 'new' }],
+    ['run_command', { CommandLine: `cat "${path}" && echo unrelated-text` }],
+  ]) {
+    const result = antigravity(name, args);
+    assert.equal(result.status, 0);
+    const decision = JSON.parse(result.stdout);
+    assert.equal(decision.decision, 'deny');
+    assert.match(decision.reason, /example-key\.txt/);
+    assert.doesNotMatch(decision.reason, /unrelated-text/);
+    assert.equal(result.stderr, '');
+  }
+});
+
+test('Antigravity allows sample paths and ordinary commands', () => {
+  const path = join('fixture', 'secrets', 'example-key.txt');
+  for (const [name, args] of [
+    ['read_file', { Path: `${path}.example` }],
+    ['run_command', { CommandLine: `ls "${path}"` }],
+  ]) {
+    const result = antigravity(name, args);
+    assert.equal(result.status, 0);
+    assert.notEqual(JSON.parse(result.stdout).decision, 'deny');
+  }
+});
 
 test('a tool call that names a secret file is blocked', () => {
   for (const p of [

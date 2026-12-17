@@ -12,13 +12,17 @@
 // understand — a guard that breaks normal work is worse than no guard. It only
 // blocks on high-confidence matches.
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 function readStdin() {
   try { return readFileSync(0, 'utf8'); } catch { return ''; }
 }
 
 function block(reason) {
+  if (antigravity) {
+    writeFileSync(1, `${JSON.stringify({ decision: 'deny', reason })}\n`);
+    process.exit(0);
+  }
   process.stderr.write(`[guard] blocked: ${reason}\n`);
   process.exit(2);
 }
@@ -26,10 +30,11 @@ function block(reason) {
 let payload = {};
 try { payload = JSON.parse(readStdin() || '{}'); } catch { process.exit(0); }
 
-// Normalise across agents.
-const input = payload.tool_input || payload.toolInput || payload.input || payload.arguments || {};
-const filePath = input.file_path || input.path || input.filePath || input.notebook_path || '';
-const raw = input.command ?? input.cmd ?? '';
+// Normalise across agents. Antigravity carries arguments inside toolCall.
+const antigravity = payload?.hookEventName === 'PreToolUse' && Boolean(payload.toolCall);
+const input = (antigravity ? payload.toolCall.args : payload?.tool_input || payload?.toolInput || payload?.input || payload?.arguments) ?? {};
+const filePath = input.Path || input.file_path || input.path || input.filePath || input.notebook_path || '';
+const raw = input.CommandLine ?? input.command ?? input.cmd ?? '';
 // Codex sends a shell call as an argv array; Claude sends one string.
 const command = Array.isArray(raw) ? raw.join(' ') : String(raw || '');
 
@@ -66,9 +71,9 @@ if (command && READS.test(command)) {
   for (const part of command.replace(/["']/g, '').split(/[\s(),=;]+/)) {
     const bare = part.replace(/^[@=]+/, '');
     if (bare && isSecret(bare)) {
-      block(`command would read or send the secret-like file "${bare}" — "${command.trim().slice(0, 120)}"`);
+      block(`command would read or send the secret-like file "${bare}"`);
     }
   }
 }
 
-process.exit(0);
+if (antigravity) writeFileSync(1, '{}\n');

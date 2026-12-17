@@ -29,17 +29,17 @@ backed up. On Windows, some skill files sit deep in the tree; clone to a short p
 `C:\src`) or run `git config --global core.longpaths true` first, or the clone fails with
 "Filename too long".
 
-Name the agents you have — any of `claude`, `codex`, `cursor`, `opencode`, `pi`. Only those
-agents' files are touched, plus the pack folders in your home (`~/dev-project/`, …) where each
-pack's skills are linked. The first install takes every pack; narrow them with
+Name the agents you have. The supported names are `claude`, `codex`, `cursor`, `opencode`, `pi`, and
+`antigravity`. The installer updates those agents' files and their skills in your home pack folders
+(`~/dev-project/`, …). The first install takes every pack. Narrow them with
 `--packs dev,research`. A later `install` without `--packs` (to add an agent, say) keeps the packs
 this machine already has.
 
 Close Claude Code before installing if you can: while it runs it rewrites `~/.claude.json`, and it
 can drop an entry the installer has just written there.
 
-Where the clone lives matters: every agent's skills are links into it, and its `.local/` folder
-holds this machine's install state. Pick a stable place before installing. To move it later, move
+The clone is the source of skill links and generated copies, and its `.local/` holds this machine's
+install state. Pick a stable place before installing. To move it later, move
 the whole folder and run `node harness.mjs update` from the new place. For a fresh clone, copy
 `.local/` over from the old one, and remove or rename the old clone before running `update` from
 the new one; while the old clone exists, every skill link into it is a conflict (settle them with
@@ -77,6 +77,12 @@ An instruction file v1 wrote (the ones with `<!-- SKILLS:BEGIN -->` markers, suc
   destructive commands and to leave credential files alone instead.
 - **Claude Code**: the installer turns on four LSP plugins but does not install them;
   `doctor --deep` names the missing ones and the `/plugin install` command for each.
+- **Antigravity** uses the same `~/.gemini/config/` for the App and `agy`. Sign in with your Google
+  account. `agy mcp list` shows configured entries, and `/mcp` shows connection status in a session.
+  Run `update` to refresh the workspace skill copies in `.agents/skills/`. Edit the source skills in
+  the clone so the changes carry to every agent. A copy's `.ai-agent-config-sync-copy` file shows the
+  source path for commands that need sibling skills or repository files. The client controls its own
+  permission settings.
 
 ## Environment variables for MCP
 
@@ -110,6 +116,10 @@ time: set it before `install` or `update`. Until then their `supabase` entry is 
 quietly, because the server is off by default (a server that is on by default gets a warning).
 `node harness.mjs doctor` lists the variables that servers which are on by default need and that
 are not set.
+
+Antigravity reads credential and endpoint variables when its MCP processes start. Give the desktop
+app an environment that contains Node on `PATH` and the variables in the table. On macOS, that is the
+GUI launch environment. Restart the app after changing it. `agy` inherits the launching terminal's environment.
 
 ## Conflicts on the first install
 
@@ -175,7 +185,7 @@ place (`EPERM`): unhide it (`attrib -h <file>`) first. More known limits: `docs/
 node harness.mjs uninstall --agents codex
 ```
 
-Removes that agent's skill links and what the installer wrote for it; your own content stays. A
+Removes that agent's skill links, unchanged managed copies, and the settings it owns. Your own content stays. A
 file or entry you changed since it was installed is left as it is, and the report says so. For
 Cursor, also take the pasted rules out of Cursor Settings → Rules.
 

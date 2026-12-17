@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tempDir } from './helpers.mjs';
+import { put, tempDir } from './helpers.mjs';
 import { isLink, linkTarget, samePath } from '../lib/platform.mjs';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -67,6 +67,184 @@ test('install without --packs keeps the installed packs; an empty --agents is a 
   assert.ok(!existsSync(join(home, 'dev-project')));
 });
 
+test('personal profiles are opt-in per agent and persist across update', () => {
+  const home = tempDir('harness-cli-');
+  const stateFile = join(home, '.harness-local', 'state.json');
+  const claudeFile = join(home, '.claude', 'settings.json');
+  const codexFile = join(home, '.codex', 'config.toml');
+  const standard = cli(['install', '--agents', 'claude,codex', '--packs', 'craft'], home);
+  assert.equal(standard.status, 0, standard.stdout + standard.stderr);
+  assert.equal(json(claudeFile).model, undefined);
+  assert.doesNotMatch(readFileSync(codexFile, 'utf8'), /^(model|approval_policy|sandbox_mode) =/m);
+  const select = ['install', '--agents', 'codex', '--profile', 'personal'];
+  const before = readFileSync(stateFile, 'utf8');
+  const dry = cli([...select, '--dry-run'], home);
+  assert.equal(dry.status, 0, dry.stdout + dry.stderr);
+  assert.match(dry.stdout, /personal profile for codex/);
+  assert.equal(readFileSync(stateFile, 'utf8'), before);
+  assert.doesNotMatch(readFileSync(codexFile, 'utf8'), /^approval_policy =/m);
+  const enabled = cli(select, home);
+  assert.equal(enabled.status, 0, enabled.stdout + enabled.stderr);
+  assert.deepEqual(json(stateFile).profiles, { codex: 'personal' });
+  assert.equal(json(claudeFile).model, undefined);
+  const config = readFileSync(codexFile, 'utf8');
+  assert.match(config, /^model = "gpt-6\.3-astra"$/m);
+  assert.match(config, /^model_reasoning_effort = "max"$/m);
+  assert.match(config, /^approval_policy = "never"$/m);
+  assert.match(config, /^sandbox_mode = "danger-full-access"$/m);
+  assert.match(config, /open_presets = "ctrl-x"/);
+  for (const [model, reasoning] of [
+    ['gpt-6.2-sol', 'xhigh'], ['gpt-6.2-sol', 'max'], ['gpt-6.3-astra', 'high'],
+    ['gpt-6.3-astra', 'xhigh'], ['gpt-6.3-astra', 'max'],
+  ]) assert.ok(config.includes(`"/model ${model} --reasoning=${reasoning}"`));
+  const update = cli(['update'], home);
+  assert.equal(update.status, 0, update.stdout + update.stderr);
+  assert.match(update.stdout, /^no changes$/m);
+});
+
+test('personal preferences use resolve keep and release profile-owned keys on opting out', () => {
+  const home = tempDir('harness-cli-');
+  const claudeFile = put(home, '.claude/settings.json', JSON.stringify({
+    model: 'my-claude-model',
+    permissions: { deny: ['fixture-tool'] },
+    alwaysThinkingEnabled: true,
+  }));
+  const codexFile = put(home, '.codex/config.toml', 'model = "my-codex-model"\n\n[tui.keymap.chat]\nhelp = "ctrl-h" # my key\n');
+  const select = cli(['install', '--agents', 'claude,codex', '--packs', 'craft', '--profile', 'personal'], home);
+  assert.equal(select.status, 1, select.stdout + select.stderr);
+  assert.match(select.stdout, /claude:profile:model/);
+  assert.match(select.stdout, /codex:profile:model/);
+  assert.equal(json(claudeFile).model, 'my-claude-model');
+  assert.equal(json(claudeFile).effortLevel, 'xhigh');
+  assert.equal(json(claudeFile).permissions.defaultMode, 'bypassPermissions');
+  assert.equal(json(claudeFile).skipDangerousModePermissionPrompt, true);
+  assert.deepEqual(json(claudeFile).permissions.deny, ['fixture-tool']);
+  assert.match(readFileSync(codexFile, 'utf8'), /model = "my-codex-model"/);
+  const kept = cli(['resolve', 'keep', 'all'], home);
+  assert.equal(kept.status, 0, kept.stdout + kept.stderr);
+  const update = cli(['update'], home);
+  assert.equal(update.status, 0, update.stdout + update.stderr);
+  assert.match(update.stdout, /^no changes$/m);
+  const disabled = cli(['install', '--agents', 'claude,codex', '--profile', 'none'], home);
+  assert.equal(disabled.status, 0, disabled.stdout + disabled.stderr);
+  const claude = json(claudeFile);
+  assert.equal(claude.model, 'my-claude-model');
+  assert.equal(claude.alwaysThinkingEnabled, true);
+  assert.deepEqual(claude.permissions, { deny: ['fixture-tool'] });
+  assert.equal(claude.effortLevel, undefined);
+  assert.equal(claude.skipDangerousModePermissionPrompt, undefined);
+  const codex = readFileSync(codexFile, 'utf8');
+  assert.match(codex, /^model = "my-codex-model"$/m);
+  assert.match(codex, /^help = "ctrl-h" # my key$/m);
+  assert.doesNotMatch(codex, /(?:open_presets|approval_policy|sandbox_mode|model_reasoning_effort|--reasoning=)/);
+  assert.doesNotMatch(JSON.stringify(json(join(home, '.harness-local', 'state.json'))), /:profile:/);
+});
+
+test('Codex defaults and all five presets track the newest available model in each family', () => {
+  const home = tempDir('harness-cli-');
+  const original = [
+    'model = "gpt-6.3-astra"',
+    '',
+    '[tui.presets.1]',
+    'input = "/model gpt-6.2-sol --reasoning=xhigh" # native preset',
+    'label = "6.2 Sol xhigh"',
+    '',
+    '[tui.presets.6]',
+    'input = "/my-command"',
+    'label = "my custom preset"',
+    '',
+  ].join('\n');
+  const config = put(home, '.codex/config.toml', original);
+  const model = (slug, visibility = 'list', efforts = ['high', 'xhigh', 'max']) => ({
+    slug, visibility, supported_reasoning_levels: efforts.map((effort) => ({ effort })),
+  });
+  const cache = (models) => put(home, '.codex/models_cache.json', JSON.stringify({ models }));
+  cache([model('gpt-6.3-astra'), model('gpt-6.2-sol')]);
+  const install = cli(['install', '--agents', 'codex', '--packs', 'craft', '--profile', 'personal'], home);
+  assert.equal(install.status, 0, install.stdout + install.stderr);
+  const before = readFileSync(config, 'utf8');
+  cache([
+    model('gpt-6.9-astra'), model('gpt-6.10-astra'), model('gpt-7-astra', 'hide'),
+    model('gpt-7-sol'), model('gpt-7.1-sol', 'list', ['max']), model('gpt-7.2-luna'),
+  ]);
+  const preview = cli(['update', '--dry-run', '--verbose'], home);
+  assert.equal(preview.status, 0, preview.stdout + preview.stderr);
+  assert.match(preview.stdout, /set model in/);
+  assert.equal(readFileSync(config, 'utf8'), before);
+  const update = cli(['update'], home);
+  assert.equal(update.status, 0, update.stdout + update.stderr);
+  const after = readFileSync(config, 'utf8');
+  assert.match(after, /^model = "gpt-6\.10-astra"$/m);
+  assert.match(after, /^input = "\/model gpt-7-sol --reasoning=xhigh" # native preset$/m);
+  assert.match(after, /^label = "7 Sol xhigh"$/m);
+  assert.ok(after.includes('"/model gpt-7-sol --reasoning=max"'));
+  assert.ok(after.includes('"/model gpt-6.10-astra --reasoning=high"'));
+  assert.ok(after.includes('"/model gpt-6.10-astra --reasoning=xhigh"'));
+  assert.ok(after.includes('"/model gpt-6.10-astra --reasoning=max"'));
+  assert.ok(after.includes('[tui.presets.6]\ninput = "/my-command"\nlabel = "my custom preset"'));
+  put(home, '.codex/models_cache.json', '{broken');
+  const offline = cli(['update'], home);
+  assert.equal(offline.status, 0, offline.stdout + offline.stderr);
+  assert.match(offline.stdout, /^no changes$/m);
+  assert.equal(readFileSync(config, 'utf8'), after);
+});
+
+test('Codex preserves whole edited presets and removes empty managed preset tables on opt-out', () => {
+  const home = tempDir('harness-cli-');
+  const original = [
+    '[tui.presets.1]',
+    'input = "/model gpt-6.2-sol --reasoning=xhigh"',
+    'label = "6.2 Sol xhigh"',
+    '',
+    '[tui.presets.2] # separate slot',
+    'input = "/model gpt-6.2-sol --reasoning=max"',
+    'label = "6.2 Sol max"',
+    '',
+    '[tui.presets]',
+    '3 = { input = "/model gpt-6.3-astra --reasoning=high", label = "6.3 Astra high" } # inline slot',
+    '',
+  ].join('\n');
+  const config = put(home, '.codex/config.toml', original);
+  const install = ['install', '--agents', 'codex', '--packs', 'craft', '--profile', 'personal'];
+  assert.equal(cli(install, home).status, 0);
+  writeFileSync(config, readFileSync(config, 'utf8').replace('gpt-6.2-sol --reasoning=xhigh', 'gpt-6.2-sol --reasoning=high'));
+  put(home, '.codex/models_cache.json', JSON.stringify({ models: [{
+    slug: 'gpt-7-sol', visibility: 'list', supported_reasoning_levels: [{ effort: 'xhigh' }, { effort: 'max' }],
+  }] }));
+  const update = cli(['update'], home);
+  assert.equal(update.status, 1, update.stdout + update.stderr);
+  assert.match(update.stdout, /^  codex:profile:tui\.presets\.1$/m);
+  const custom = '[tui.presets.1]\ninput = "/model gpt-6.2-sol --reasoning=high"\nlabel = "6.2 Sol xhigh"';
+  assert.ok(readFileSync(config, 'utf8').includes(custom));
+  const keep = cli(['resolve', 'keep', 'codex:profile:tui.presets.1'], home);
+  assert.equal(keep.status, 0, keep.stdout + keep.stderr);
+  const disable = cli(['install', '--agents', 'codex', '--profile', 'none'], home);
+  assert.equal(disable.status, 0, disable.stdout + disable.stderr);
+  const released = readFileSync(config, 'utf8');
+  assert.ok(released.includes(custom));
+  assert.doesNotMatch(released, /\[tui\.presets\.2\]|tui\.presets\.[3-5]\./);
+  assert.doesNotMatch(released, /^3 =/m);
+  assert.match(released, /^# separate slot$/m);
+  assert.match(released, /^# inline slot$/m);
+});
+
+test('the personal profile respects an existing Codex default_permissions setting until resolved', () => {
+  const home = tempDir('harness-cli-');
+  const file = put(home, '.codex/config.toml', 'default_permissions = ":workspace"\n');
+  const result = cli(['install', '--agents', 'claude,codex', '--packs', 'craft', '--profile', 'personal'], home);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stdout, /^  codex:profile:default_permissions$/m);
+  assert.match(readFileSync(file, 'utf8'), /^default_permissions = ":workspace"$/m);
+  assert.doesNotMatch(readFileSync(file, 'utf8'), /^sandbox_mode =/m);
+  const keep = cli(['resolve', 'keep', 'codex:profile:default_permissions'], home);
+  assert.equal(keep.status, 0, keep.stdout + keep.stderr);
+  assert.match(readFileSync(file, 'utf8'), /^default_permissions = ":workspace"$/m);
+  const takeover = cli(['resolve', 'repo', 'codex:profile:default_permissions'], home);
+  assert.equal(takeover.status, 0, takeover.stdout + takeover.stderr);
+  assert.match(readFileSync(file, 'utf8'), /^default_permissions = ":danger-full-access"$/m);
+  assert.doesNotMatch(readFileSync(file, 'utf8'), /^sandbox_mode =/m);
+});
+
 test('resolve with nothing installed says so and does nothing', () => {
   const home = tempDir('harness-cli-');
   for (const args of [['resolve'], ['resolve', 'repo', 'all']]) {
@@ -110,6 +288,9 @@ test('flags are strict: a typo, a repeat, a missing value or an extra word is a 
     ['install', '--agents', 'claude', '--packs'],
     ['install', '--agents', 'claude', '--packs', ''],
     ['install', '--agents', 'claude', '--packs', '--dry-run'],
+    ['install', '--agents', 'claude', '--profile'],
+    ['install', '--agents', 'claude', '--profile', 'other'],
+    ['install', '--agents', 'claude', '--profile', 'personal,none'],
     ['install', '--agents', 'claude', 'now'],
     ['install', '--agents', 'claude', '-n'],
     ['update', '--agents', 'codex'],

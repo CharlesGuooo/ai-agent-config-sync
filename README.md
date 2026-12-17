@@ -22,8 +22,8 @@ node harness.mjs doctor                              # 体检:漂移、冲突、
 
 - **skill 由仓库同步**:全局和大多数项目 skill 链接回仓库(Windows 用 junction)。Antigravity 的
   pack 和项目 skill 由 `update` 同步为工作区内的副本，保留本机编辑并报告冲突。
-- **按条目合并**:仓库只管它定义的条目(某个 MCP、某个 hook、提示词里标记圈出的一段),agent 配置
-  文件里其他东西(模型、登录、你自己加的 MCP 和插件)一律不碰。
+- **按条目合并**：仓库只同步它定义的 MCP、hook、指令等条目。Claude 和 Codex 可按机器启用
+  [个人偏好](INSTALL.md#personal-preferences)，同步默认模型、推理等级、权限，以及 Codex 快捷键和五个模型预设。
 - **三方比较**:本机改过仓库管的条目,安装器不覆盖,报冲突,用 `node harness.mjs resolve` 决定用哪边。
 
 ---

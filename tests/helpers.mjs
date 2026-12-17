@@ -1,5 +1,5 @@
 // Throwaway directories and a minimal repo with every input the installer reads.
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { makeRun } from '../lib/run.mjs';
@@ -30,6 +30,7 @@ export function fixtureRepo() {
     memory: { npx: ['@modelcontextprotocol/server-memory@1.0.0'], on: true },
     remote: { http: 'https://example.com/mcp', bearerEnv: 'REMOTE_TOKEN', on: false },
   } }));
+  put(repo, 'profiles/personal.json', readFileSync(new URL('../profiles/personal.json', import.meta.url)));
   put(repo, 'prompt/core.md', '# {{TITLE}}\n\n| Dev | `~/dev-project/` |\n\n{{MCP}}\n\n{{NOTES}}\n\n{{NAMED}}\n\nRepo: {{REPO}}\n');
   put(repo, 'agents/pi/notes.md', '## Pi notes\n');
   put(repo, 'agents/claude/commands/hello.md', 'hello command\n');

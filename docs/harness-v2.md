@@ -22,7 +22,7 @@
 1. **skill 由 repo 同步**：全局和大多数项目 skill 使用指回 repo 的链接（Windows 用 junction，Mac/Linux 用符号链接）。Antigravity 的工作区 skill 使用受管副本，由 `update` 同步。
 2. **共享内容只放在 repo 克隆里**：每个 agent 有一个适配器，装哪个 agent 就只碰它自己的目录。home 下不再放共用文件。
 3. **一个 Node 安装器**：零第三方依赖，三个系统共用。命令：`install` / `update` / `doctor` / `resolve` / `uninstall` / `check`。
-4. **配置按条目归属**：repo 只管它定义的条目（某个 MCP 服务器、某个 hook、某个插件开关、提示词里的一段），按名字合并，其余归本机。repo 删掉的条目本机跟着删。模型、provider、登录、界面、信任目录、本机自己的插件都归本机。
+4. **配置按条目归属**：repo 按名字合并它定义的 MCP 服务器、hook、插件开关、指令块和所选 profile 的偏好。repo 删掉的受管条目本机跟着删。每台机器可为 Claude 和 Codex 显式选择 `personal`，其余配置由本机维护。
 5. **MCP 和提示词只写一份**：MCP 一个清单，按 agent 格式和系统生成；提示词是公共部分加各 agent 的一小段。生成结果只写到本机，不提交。Pi 也接上 MCP。Cursor 的规则生成好，由用户在设置里粘贴一次。
 6. **冲突用三方比较**：以"上次安装器写进去的内容"为基准。本机没动过就更新；本机改过就不覆盖、报出来，由 `resolve` 决定用 repo 的还是保留本机的。永远不悄悄覆盖。
 7. **不做备份**。
@@ -42,7 +42,8 @@ lib/
   skillcopies.mjs           同步 Antigravity 工作区副本，按内容与副本来源追踪归属
   managed.mjs               受管文本块（提示词）和受管整文件（命令、模板）
   jsonfile.mjs              JSON 配置里的受管条目和受管 hook
-  toml.mjs                  Codex config.toml 里的受管 [mcp_servers.*] 表
+  toml.mjs                  Codex config.toml 里的受管 MCP 表和偏好
+  profiles.mjs              校验、渲染 personal profile 和 Codex 模型预设
   mcp.mjs                   读 MCP 清单、按 agent 和系统渲染
   prompt.mjs                skill 表、MCP 小节、拼装提示词、清单自检
   legacy.mjs                清理 v1 同步脚本留下的东西（迁移完可删）
@@ -54,6 +55,7 @@ agents/<agent>/notes.md     该 agent 自己的一段（可选）
 agents/claude/commands/     Claude 的斜杠命令
 agents/opencode/commands/   OpenCode 的命令
 mcp/catalog.json            MCP 清单（唯一来源）
+profiles/personal.json      可选的 Claude 和 Codex 个人偏好
 skills/global/              全局 skill + catalog.json（不变）
 skills/project-packs/       各领域 pack（不变）
 scripts/hooks/              guard.mjs / format.mjs，各 agent 直接按路径引用
@@ -76,7 +78,7 @@ tests/                      node:test 测试
 ### 命令
 
 ```
-node harness.mjs install --agents claude,codex [--packs dev,research] [--dry-run]
+node harness.mjs install --agents claude,codex [--packs dev,research] [--profile personal|none] [--dry-run]
 node harness.mjs update [--dry-run]          # 按记住的 agent 和 pack 重新应用
 node harness.mjs doctor [--deep]             # 只读：等于 update 的 dry-run，再加几项检查
 node harness.mjs resolve                     # 列出冲突和 pin 住的条目
@@ -104,8 +106,10 @@ worktree 里跑测试，装机只在主目录跑。
 ```json
 {
   "version": 1,
-  "agents": ["claude", "pi"],
+  "agents": ["claude", "codex", "pi"],
   "packs": ["dev", "research"],
+  "profiles": { "codex": "personal" },
+  "codexProfileModels": { "astra": "gpt-6.3-astra", "sol": "gpt-6.2-sol" },
   "entries": {
     "claude:mcp:github": { "agent": "claude", "kind": "json", "file": "...", "path": ["mcpServers", "github"], "hash": "..." },
     "codex:mcp:github":  { "agent": "codex",  "kind": "toml", "file": "...", "name": "github", "hash": "..." },
@@ -118,6 +122,9 @@ worktree 里跑测试，装机只在主目录跑。
   }
 }
 ```
+
+`profiles` 记录这台机器为哪些 agent 启用了 `personal`。Codex 的默认和预设模型在每次 `update` 时
+按本机模型目录重新选择。`codexProfileModels` 保存最近解析出的型号，供目录不可用时沿用。
 
 home 下的链接不记状态：链接自己就说明了它指向 repo 的哪里。例外是 `resolve keep` 留下的 pin
 （`"link:<路径>": { "agent": "...", "kind": "link", "hash": null, "pinned": true }`），以及 `add`

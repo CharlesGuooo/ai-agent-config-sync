@@ -50,6 +50,30 @@ the old path — settle them as on a first install (below).
 Install from the main checkout, never from a `git worktree` — the installer refuses, because the
 worktree would become what your agents run.
 
+### Personal preferences
+
+Enable the [personal profile](profiles/personal.json) once per machine for Claude Code, Codex, or both.
+It sets the default models, reasoning levels, and unattended permissions. Claude uses
+`bypassPermissions` and Codex uses `approval_policy = "never"` with full access.
+For Codex, the profile follows the permission setting already in use. It supports both
+`sandbox_mode` and `default_permissions`.
+In Codex, `Ctrl+X` opens presets for Sol at `xhigh` and `max`, then Astra at
+`high`, `xhigh`, and `max`.
+
+```bash
+node harness.mjs install --agents claude,codex --profile personal --dry-run --verbose
+node harness.mjs install --agents claude,codex --profile personal
+```
+
+`update` remembers each agent's choice. Once Codex refreshes its local model catalog,
+the next harness update selects the newest available Astra and Sol versions that support
+the configured reasoning levels. If the catalog is unavailable, the harness uses its last
+selection or the profile's initial defaults.
+
+Use `resolve keep <id>` for a local preference you want to keep. To stop using the profile
+for selected agents, preview `install --agents claude,codex --profile none --dry-run --verbose`.
+Opting out removes unchanged managed preferences and reports conflicts for preferences edited locally.
+
 ### Coming from the old sync scripts
 
 On a machine that the v1 `sync` scripts set up, `install` also takes out what they left behind,

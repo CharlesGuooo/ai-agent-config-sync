@@ -103,6 +103,71 @@ test('applyCodexMcp: equal is a no-op, a first-run difference is a conflict, ski
   assert.deepEqual(readMcpTable(readFileSync(file, 'utf8'), 'memory').args, ['-y', 'x']);
 });
 
+test('Codex profile edits keep comments, dotted-key spellings, CRLF and unrelated fields', () => {
+  const file = join(tempDir(), 'config.toml');
+  const original = [
+    '# Local configuration',
+    'model = "my-model" # model note',
+    'tui.keymap.chat."open_presets" = ["ctrl-a", "ctrl-b"] # keys note',
+    'other_date = 2026-01-02',
+    'example = """',
+    'approval_policy = "untrusted"',
+    'default_permissions = ":workspace"',
+    '"""',
+    '',
+    '[tui.keymap.global]',
+    'help = "ctrl-h"',
+    '',
+  ].join('\r\n');
+  writeFileSync(file, original);
+  const settings = [
+    { id: 'codex:profile:model', path: ['model'], value: 'repo-model' },
+    { id: 'codex:profile:tui.keymap.chat.open_presets', path: ['tui', 'keymap', 'chat', 'open_presets'], value: 'ctrl-x' },
+    { id: 'codex:profile:sandbox_mode', path: ['sandbox_mode'], value: 'danger-full-access' },
+  ];
+  const run = newRun({ resolutions: { all: 'repo' } });
+  applyCodexMcp({ file, servers: [], settings }, run);
+  const result = readFileSync(file, 'utf8');
+  assert.ok(result.includes('model = "repo-model" # model note\r\n'));
+  assert.ok(result.includes('tui.keymap.chat."open_presets" = "ctrl-x" # keys note\r\n'));
+  assert.ok(result.includes('sandbox_mode = "danger-full-access"\r\n'));
+  assert.ok(result.includes('other_date = 2026-01-02\r\nexample = """\r\napproval_policy = "untrusted"\r\ndefault_permissions = ":workspace"\r\n"""\r\n'));
+  assert.ok(result.endsWith('[tui.keymap.global]\r\nhelp = "ctrl-h"\r\n'));
+  assert.ok(!result.replaceAll('\r\n', '').includes('\n'));
+  const again = newRun({ state: run.state });
+  applyCodexMcp({ file, servers: [], settings }, again);
+  assert.deepEqual(again.report.changes, []);
+  assert.deepEqual(again.report.conflicts, []);
+});
+
+test('Codex profile updates a binding inside an inline table and keeps sibling settings', () => {
+  const file = join(tempDir(), 'config.toml');
+  const original = 'tui = { keymap = { chat = { help = "ctrl-h", open_presets = "ctrl-z" } } } # local\n';
+  writeFileSync(file, original);
+  const settings = [
+    { id: 'codex:profile:model', path: ['model'], value: 'repo-model' },
+    { id: 'codex:profile:tui.keymap.chat.open_presets', path: ['tui', 'keymap', 'chat', 'open_presets'], value: 'ctrl-x' },
+  ];
+  const conflict = newRun();
+  applyCodexMcp({ file, settings }, conflict);
+  assert.equal(conflict.report.conflicts[0].id, settings[1].id);
+  const run = newRun({ state: conflict.state, resolutions: { all: 'repo' } });
+  applyCodexMcp({ file, settings }, run);
+  assert.match(readFileSync(file, 'utf8'), /tui = \{ keymap = \{ chat = \{ help = "ctrl-h", open_presets = "ctrl-x" \} \} \} # local/);
+  applyCodexMcp({ file, settings: [{ ...settings[1], value: undefined }] }, newRun({ state: run.state }));
+  assert.match(readFileSync(file, 'utf8'), /tui = \{ keymap = \{ chat = \{ help = "ctrl-h" \} \} \} # local/);
+});
+
+test('a multiline model with a TOML continuation compares equal to its single-line form', () => {
+  const file = join(tempDir(), 'config.toml');
+  const source = ['model = """', 'gpt-6.3-\\', '  astra"""', ''].join('\r\n');
+  writeFileSync(file, source);
+  const run = newRun();
+  applyCodexMcp({ file, settings: [{ id: 'codex:profile:model', path: ['model'], value: 'gpt-6.3-astra' }] }, run);
+  assert.deepEqual([run.report.changes, run.report.conflicts], [[], []]);
+  assert.equal(readFileSync(file, 'utf8'), source);
+});
+
 const crlf = (t) => t.replace(/\n/g, '\r\n');
 const lines = (...l) => l.join('\n');
 const configFile = (text) => {

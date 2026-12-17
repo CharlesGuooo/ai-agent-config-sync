@@ -1,0 +1,26 @@
+{
+  "claude": {
+    "model": "claude-fable-5-2[1m]",
+    "effortLevel": "xhigh",
+    "permissions.defaultMode": "bypassPermissions",
+    "skipDangerousModePermissionPrompt": true
+  },
+  "codex": {
+    "model": "astra",
+    "model_reasoning_effort": "max",
+    "approval_policy": "never",
+    "sandbox_mode": "danger-full-access",
+    "tui.keymap.chat.open_presets": "ctrl-x",
+    "fallback_models": {
+      "astra": "gpt-6.3-astra",
+      "sol": "gpt-6.2-sol"
+    },
+    "presets": {
+      "1": { "family": "sol", "reasoning": "xhigh" },
+      "2": { "family": "sol", "reasoning": "max" },
+      "3": { "family": "astra", "reasoning": "high" },
+      "4": { "family": "astra", "reasoning": "xhigh" },
+      "5": { "family": "astra", "reasoning": "max" }
+    }
+  }
+}

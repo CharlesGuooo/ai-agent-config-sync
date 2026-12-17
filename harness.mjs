@@ -9,10 +9,11 @@ import { ADAPTERS, runInstall } from './lib/engine.mjs';
 import { addSkills, removeSkills } from './lib/projects.mjs';
 import { PACKS } from './lib/skills.mjs';
 import { doctor, repoProblems } from './lib/doctor.mjs';
+import { PERSONAL_PROFILE } from './lib/profiles.mjs';
 import { loadSources, upstreamStatus } from './lib/upstream.mjs';
 
 const USAGE = `usage:
-  node harness.mjs install --agents ${Object.keys(ADAPTERS).join(',')} [--packs ${Object.keys(PACKS).join(',')}] [--dry-run]
+  node harness.mjs install --agents ${Object.keys(ADAPTERS).join(',')} [--packs ${Object.keys(PACKS).join(',')}] [--profile personal|none] [--dry-run]
   node harness.mjs update [--dry-run]
   node harness.mjs uninstall --agents <list> [--dry-run]
   node harness.mjs add <skill>[,<skill>…] <project-dir> [--dry-run]     install pack skills in a project for every installed agent
@@ -30,10 +31,10 @@ const USAGE = `usage:
 install without --packs keeps the packs already installed (all of them the first time)
 add --verbose to install, update, uninstall, resolve, add or remove to list every change`;
 
-// Each command's flags (true: takes a comma-separated list) and how many words may follow it. Anything else is refused,
+// Each command lists its flags (true: comma-separated list, array: choices) and its allowed word count. Anything else is refused,
 // so a misspelled --dry-run stops the command instead of letting it write.
 const COMMANDS = {
-  install: { flags: { agents: true, packs: true, 'dry-run': false, verbose: false }, words: [0] },
+  install: { flags: { agents: true, packs: true, profile: [PERSONAL_PROFILE, 'none'], 'dry-run': false, verbose: false }, words: [0] },
   update: { flags: { 'dry-run': false, verbose: false }, words: [0] },
   uninstall: { flags: { agents: true, 'dry-run': false, verbose: false }, words: [0] },
   add: { flags: { 'dry-run': false, verbose: false }, words: [2] },
@@ -75,6 +76,12 @@ function parse(cmd, argv) {
       continue;
     }
     const value = argv[++i];
+    const choices = spec.flags[name];
+    if (Array.isArray(choices)) {
+      if (!choices.includes(value)) usageError(`${cmd}: ${arg} needs ${choices.join(' or ')}`);
+      flags[name] = value;
+      continue;
+    }
     const items = value === undefined || value.startsWith('-') ? [] : [...new Set(value.split(',').map((s) => s.trim()).filter(Boolean))];
     if (!items.length) usageError(`${cmd}: ${arg} needs a comma-separated list`);
     flags[name] = items;
@@ -136,7 +143,7 @@ try {
       const state = loadState(ctx.local);
       // Adding an agent must not quietly widen the packs this machine chose; only a first install takes them all.
       const packs = flags.packs ?? (state.packs.length ? state.packs : Object.keys(PACKS));
-      process.exit(printReport(runInstall(ctx, { agents: flags.agents, packs, dryRun })));
+      process.exit(printReport(runInstall(ctx, { agents: flags.agents, packs, profile: flags.profile, dryRun })));
     }
     case 'update': {
       liveGuard();

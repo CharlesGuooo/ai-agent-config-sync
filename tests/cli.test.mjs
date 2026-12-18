@@ -75,7 +75,7 @@ test('personal profiles are opt-in per agent and persist across update', () => {
   const standard = cli(['install', '--agents', 'claude,codex', '--packs', 'craft'], home);
   assert.equal(standard.status, 0, standard.stdout + standard.stderr);
   assert.equal(json(claudeFile).model, undefined);
-  assert.doesNotMatch(readFileSync(codexFile, 'utf8'), /^(model|approval_policy|sandbox_mode) =/m);
+  assert.doesNotMatch(readFileSync(codexFile, 'utf8'), /^(model|plan_mode_reasoning_effort|approval_policy|sandbox_mode) =/m);
   const select = ['install', '--agents', 'codex', '--profile', 'personal'];
   const before = readFileSync(stateFile, 'utf8');
   const dry = cli([...select, '--dry-run'], home);
@@ -90,13 +90,20 @@ test('personal profiles are opt-in per agent and persist across update', () => {
   const config = readFileSync(codexFile, 'utf8');
   assert.match(config, /^model = "gpt-6\.3-astra"$/m);
   assert.match(config, /^model_reasoning_effort = "max"$/m);
+  assert.match(config, /^plan_mode_reasoning_effort = "max"$/m);
   assert.match(config, /^approval_policy = "never"$/m);
   assert.match(config, /^sandbox_mode = "danger-full-access"$/m);
   assert.match(config, /open_presets = "ctrl-x"/);
-  for (const [model, reasoning] of [
-    ['gpt-6.2-sol', 'xhigh'], ['gpt-6.2-sol', 'max'], ['gpt-6.3-astra', 'high'],
-    ['gpt-6.3-astra', 'xhigh'], ['gpt-6.3-astra', 'max'],
-  ]) assert.ok(config.includes(`"/model ${model} --reasoning=${reasoning}"`));
+  for (const [slot, model, label, effort] of [
+    [1, 'gpt-6.3-astra', '6.3 Astra', 'max'],
+    [2, 'gpt-6.3-astra', '6.3 Astra', 'persistent'],
+    [3, 'gpt-6.3-astra', '6.3 Astra', 'xhigh'],
+    [4, 'gpt-6.2-sol', '6.2 Sol', 'max'],
+    [5, 'gpt-6.2-sol', '6.2 Sol', 'xhigh'],
+  ]) {
+    assert.ok(config.includes(`tui.presets.${slot}.input = "/model ${model} --reasoning=${effort}"`));
+    assert.ok(config.includes(`tui.presets.${slot}.label = "${label} ${effort}"`));
+  }
   const update = cli(['update'], home);
   assert.equal(update.status, 0, update.stdout + update.stderr);
   assert.match(update.stdout, /^no changes$/m);
@@ -136,7 +143,7 @@ test('personal preferences use resolve keep and release profile-owned keys on op
   const codex = readFileSync(codexFile, 'utf8');
   assert.match(codex, /^model = "my-codex-model"$/m);
   assert.match(codex, /^help = "ctrl-h" # my key$/m);
-  assert.doesNotMatch(codex, /(?:open_presets|approval_policy|sandbox_mode|model_reasoning_effort|--reasoning=)/);
+  assert.doesNotMatch(codex, /(?:open_presets|approval_policy|sandbox_mode|model_reasoning_effort|plan_mode_reasoning_effort|--reasoning=)/);
   assert.doesNotMatch(JSON.stringify(json(join(home, '.harness-local', 'state.json'))), /:profile:/);
 });
 
@@ -145,7 +152,7 @@ test('Codex defaults and all five presets track the newest available model in ea
   const original = [
     'model = "gpt-6.3-astra"',
     '',
-    '[tui.presets.1]',
+    '[tui.presets.5]',
     'input = "/model gpt-6.2-sol --reasoning=xhigh" # native preset',
     'label = "6.2 Sol xhigh"',
     '',
@@ -155,7 +162,7 @@ test('Codex defaults and all five presets track the newest available model in ea
     '',
   ].join('\n');
   const config = put(home, '.codex/config.toml', original);
-  const model = (slug, visibility = 'list', efforts = ['high', 'xhigh', 'max']) => ({
+  const model = (slug, visibility = 'list', efforts = ['xhigh', 'max', 'persistent']) => ({
     slug, visibility, supported_reasoning_levels: efforts.map((effort) => ({ effort })),
   });
   const cache = (models) => put(home, '.codex/models_cache.json', JSON.stringify({ models }));
@@ -165,6 +172,7 @@ test('Codex defaults and all five presets track the newest available model in ea
   const before = readFileSync(config, 'utf8');
   cache([
     model('gpt-6.9-astra'), model('gpt-6.10-astra'), model('gpt-7-astra', 'hide'),
+    model('gpt-6.11-astra', 'list', ['high', 'xhigh', 'max']),
     model('gpt-7-sol'), model('gpt-7.1-sol', 'list', ['max']), model('gpt-7.2-luna'),
   ]);
   const preview = cli(['update', '--dry-run', '--verbose'], home);
@@ -178,7 +186,7 @@ test('Codex defaults and all five presets track the newest available model in ea
   assert.match(after, /^input = "\/model gpt-7-sol --reasoning=xhigh" # native preset$/m);
   assert.match(after, /^label = "7 Sol xhigh"$/m);
   assert.ok(after.includes('"/model gpt-7-sol --reasoning=max"'));
-  assert.ok(after.includes('"/model gpt-6.10-astra --reasoning=high"'));
+  assert.ok(after.includes('"/model gpt-6.10-astra --reasoning=persistent"'));
   assert.ok(after.includes('"/model gpt-6.10-astra --reasoning=xhigh"'));
   assert.ok(after.includes('"/model gpt-6.10-astra --reasoning=max"'));
   assert.ok(after.includes('[tui.presets.6]\ninput = "/my-command"\nlabel = "my custom preset"'));
@@ -192,16 +200,16 @@ test('Codex defaults and all five presets track the newest available model in ea
 test('Codex preserves whole edited presets and removes empty managed preset tables on opt-out', () => {
   const home = tempDir('harness-cli-');
   const original = [
-    '[tui.presets.1]',
+    '[tui.presets.5]',
     'input = "/model gpt-6.2-sol --reasoning=xhigh"',
     'label = "6.2 Sol xhigh"',
     '',
-    '[tui.presets.2] # separate slot',
+    '[tui.presets.4] # separate slot',
     'input = "/model gpt-6.2-sol --reasoning=max"',
     'label = "6.2 Sol max"',
     '',
     '[tui.presets]',
-    '3 = { input = "/model gpt-6.3-astra --reasoning=high", label = "6.3 Astra high" } # inline slot',
+    '3 = { input = "/model gpt-6.3-astra --reasoning=xhigh", label = "6.3 Astra xhigh" } # inline slot',
     '',
   ].join('\n');
   const config = put(home, '.codex/config.toml', original);
@@ -213,16 +221,16 @@ test('Codex preserves whole edited presets and removes empty managed preset tabl
   }] }));
   const update = cli(['update'], home);
   assert.equal(update.status, 1, update.stdout + update.stderr);
-  assert.match(update.stdout, /^  codex:profile:tui\.presets\.1$/m);
-  const custom = '[tui.presets.1]\ninput = "/model gpt-6.2-sol --reasoning=high"\nlabel = "6.2 Sol xhigh"';
+  assert.match(update.stdout, /^  codex:profile:tui\.presets\.5$/m);
+  const custom = '[tui.presets.5]\ninput = "/model gpt-6.2-sol --reasoning=high"\nlabel = "6.2 Sol xhigh"';
   assert.ok(readFileSync(config, 'utf8').includes(custom));
-  const keep = cli(['resolve', 'keep', 'codex:profile:tui.presets.1'], home);
+  const keep = cli(['resolve', 'keep', 'codex:profile:tui.presets.5'], home);
   assert.equal(keep.status, 0, keep.stdout + keep.stderr);
   const disable = cli(['install', '--agents', 'codex', '--profile', 'none'], home);
   assert.equal(disable.status, 0, disable.stdout + disable.stderr);
   const released = readFileSync(config, 'utf8');
   assert.ok(released.includes(custom));
-  assert.doesNotMatch(released, /\[tui\.presets\.2\]|tui\.presets\.[3-5]\./);
+  assert.doesNotMatch(released, /\[tui\.presets\.4\]|tui\.presets\.[1-3]\./);
   assert.doesNotMatch(released, /^3 =/m);
   assert.match(released, /^# separate slot$/m);
   assert.match(released, /^# inline slot$/m);

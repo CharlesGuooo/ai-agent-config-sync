@@ -16,11 +16,11 @@
       "sol": "gpt-6.2-sol"
     },
     "presets": {
-      "1": { "family": "sol", "reasoning": "xhigh" },
-      "2": { "family": "sol", "reasoning": "max" },
-      "3": { "family": "astra", "reasoning": "high" },
-      "4": { "family": "astra", "reasoning": "xhigh" },
-      "5": { "family": "astra", "reasoning": "max" }
+      "1": { "family": "astra", "reasoning": "max" },
+      "2": { "family": "astra", "reasoning": "persistent" },
+      "3": { "family": "astra", "reasoning": "xhigh" },
+      "4": { "family": "sol", "reasoning": "max" },
+      "5": { "family": "sol", "reasoning": "xhigh" }
     }
   }
 }

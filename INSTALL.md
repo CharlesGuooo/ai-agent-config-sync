@@ -57,8 +57,22 @@ It sets the default models, reasoning levels, and unattended permissions. Claude
 `bypassPermissions` and Codex uses `approval_policy = "never"` with full access.
 For Codex, the profile follows the permission setting already in use. It supports both
 `sandbox_mode` and `default_permissions`.
-In Codex, `Ctrl+X` opens presets for Sol at `xhigh` and `max`, then Astra at
-`high`, `xhigh`, and `max`.
+
+Codex starts both Standard and Plan with Astra at `max`. Press `Ctrl+X`, then a number
+to change the model and reasoning effort for the current session.
+
+| Key | Model | Reasoning effort |
+| --- | --- | --- |
+| 1 | Astra | `max` |
+| 2 | Astra | `persistent` |
+| 3 | Astra | `xhigh` |
+| 4 | Sol | `max` |
+| 5 | Sol | `xhigh` |
+
+Switching models in either mode changes the model in both. Codex CLI tracks reasoning
+effort separately for each mode. To match the effort, select the same preset after
+switching modes. For example, if you see Sol with a leftover `persistent` setting from
+Astra, press `Ctrl+X` and choose `4` or `5`. Sol 6.2 doesn't support `persistent`.
 
 ```bash
 node harness.mjs install --agents claude,codex --profile personal --dry-run --verbose
